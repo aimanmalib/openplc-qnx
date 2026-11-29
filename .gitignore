@@ -1,0 +1,16 @@
+# Internal notes and agent state (never published)
+/dalaman/
+/NEXT.md
+/CLAUDE.md
+/CLAUDE.local.md
+/PELAN-*.md
+/PASTE-*.md
+/.autopilot/
+# Upstream checkout and build output (upstream is referenced by URL, not vendored)
+/upstream/
+/build/
+# QNX images, binaries and keys must never enter this repository
+*.vmdk
+*.bin
+*.key
+*.pem
