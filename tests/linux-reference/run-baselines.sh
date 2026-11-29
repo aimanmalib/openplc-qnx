@@ -7,7 +7,7 @@
 #   /out/t2-<suite>.xml  pytest JUnit XML per suite in suites.conf, /out/t2-<suite>.log its console output
 set -uo pipefail
 
-CONF=/opt/linux-reference/suites.conf
+CONF=${CONF:-/opt/linux-reference/suites.conf}
 WORK=${WORK:-/work}
 OUT=${OUT:-/out}
 
