@@ -1,0 +1,36 @@
+# Notice
+
+## Licence
+
+The code in this repository (patches, scripts, plugins, demo, tests) is licensed under the
+GNU General Public License v3.0 only (`GPL-3.0-only`). The full text is in [LICENSE](LICENSE).
+The patches are derivative works of OpenPLC Runtime, which is also GPL-3.0.
+
+The codelab text under `codelab/` and the HTML built from it under `docs/codelab/` are also offered
+under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). Code blocks inside the
+codelab stay under GPL-3.0-only.
+
+## Upstream
+
+- OpenPLC Runtime v4, https://github.com/Autonomy-Logic/openplc-runtime (GPL-3.0). This repository
+  does not contain its source code or history. `scripts/fetch-upstream.sh` downloads it at the tag
+  pinned in the `UPSTREAM` file.
+- OpenPLC Editor, https://github.com/Autonomy-Logic/openplc-editor (GPL-3.0). Used as a tool to build
+  the demo program.
+
+## QNX
+
+QNX software is not part of this repository. No QNX binaries, headers, libraries, images or
+documentation are stored here. Building and running the port needs the QNX Software Development
+Platform 8.0 and the QNX Quick Start Target Image, obtained by each user from QNX under their own
+licence.
+
+## Trademarks
+
+QNX is a trademark of BlackBerry Limited. OpenPLC and Autonomy are names of their respective owners.
+This project is independent. It is not affiliated with, sponsored by or endorsed by BlackBerry,
+QNX or Autonomy Logic.
+
+## Status
+
+Educational prototype, not for controlling real machinery.
