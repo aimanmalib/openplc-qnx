@@ -19,6 +19,7 @@ Logic (thresholds and addresses come from program.json):
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
@@ -44,6 +45,9 @@ def load_spec(path=HERE / "program.json"):
     for name in ("LOW_LEVEL", "HIGH_LEVEL", "ALARM_LEVEL"):
         if name not in spec["thresholds"]:
             raise ValueError(f"program.json: thresholds.{name} is missing")
+    for key in ("plant", "server"):
+        if key not in spec.get("fieldbus", {}):
+            raise ValueError(f"program.json: fieldbus.{key} is missing")
     t = {k: v["value"] for k, v in spec["thresholds"].items()}
     if not t["LOW_LEVEL"] < t["HIGH_LEVEL"] <= t["ALARM_LEVEL"]:
         raise ValueError("program.json: need LOW_LEVEL < HIGH_LEVEL <= ALARM_LEVEL")
@@ -79,8 +83,65 @@ def render_st(spec):
             f"PROGRAM {spec['program']}\n{st_declarations(spec, False)}\n\n{st_body(spec)}END_PROGRAM\n")
 
 
+def _bit(address):
+    """'%IX0.3' -> 3 (byte 0 only: the plant's discrete inputs start at %IX0.0)."""
+    m = re.fullmatch(r"%IX0\.([0-7])", address)
+    if not m:
+        raise ValueError(f"program.json: {address} must be a bit of %IX0")
+    return int(m.group(1))
+
+
+def _word(address):
+    m = re.fullmatch(r"%IW(\d+)", address)
+    if not m:
+        raise ValueError(f"program.json: {address} must be an %IW word")
+    return int(m.group(1))
+
+
+def fieldbus(spec):
+    """Producers the Editor demands for located I/O (ADR 0004), as Editor v4 project entries.
+
+    Inputs: the plant simulator is a Modbus TCP remote device the PLC polls (FC4 input register ->
+    %IW, FC2 discrete inputs -> %IX0.x). Outputs: the runtime's Modbus server publishes %QX as coils
+    (and mirrors the inputs, read-only, so one connection sees the whole tank).
+    """
+    plant, server = spec["fieldbus"]["plant"], spec["fieldbus"]["server"]
+    inputs = {n: io for n, io in spec["io"].items() if io["address"].startswith("%I")}
+    words = sorted((_word(io["address"]), n) for n, io in inputs.items() if io["address"].startswith("%IW"))
+    bits = sorted((_bit(io["address"]), n) for n, io in inputs.items() if io["address"].startswith("%IX"))
+    names = dict(bits)
+
+    def group(gid, code, length, points):
+        return {"id": gid, "name": gid, "functionCode": code, "cycleTime": plant["cycle_ms"],
+                "offset": "0", "length": length, "errorHandling": "keep-last-value", "ioPoints": points}
+
+    registers = [{"id": f"ir_{i}", "name": f"ir_{i}", "type": "WORD", "iecLocation": f"%IW{i}", "alias": n}
+                 for i, n in words]
+    discrete = [{"id": f"di_{i}", "name": f"di_{i}", "type": "BOOL", "iecLocation": f"%IX0.{i}",
+                 "alias": names.get(i, "")} for i in range(bits[-1][0] + 1)] if bits else []
+    groups = []
+    if registers:
+        groups.append(group("input_registers", "4", words[-1][0] + 1, registers))
+    if discrete:
+        groups.append(group("discrete_inputs", "2", len(discrete), discrete))
+    remote = {"name": plant["name"], "protocol": "modbus-tcp", "modbusTcpConfig": {
+        "transport": "tcp", "host": plant["host"], "port": plant["port"], "timeout": plant["timeout_ms"],
+        "slaveId": plant["slave_id"], "ioGroups": groups}}
+    # Explicit counts: the Editor only treats a server as a producer for what it is told to publish
+    # (an absent count publishes nothing). Whole bytes of bits, one register per used word.
+    out_bytes = 1 + max(int(io["address"][3:].split(".")[0])
+                        for io in spec["io"].values() if io["address"].startswith("%QX"))
+    mapping = {"coils": {"qxBits": 8 * out_bytes}, "discreteInputs": {"ixBits": 8 * (1 if bits else 0)},
+               "inputRegisters": {"iwCount": words[-1][0] + 1 if words else 0}}
+    slave = {"name": server["name"], "protocol": "modbus-tcp", "modbusSlaveConfig": {
+        "enabled": True, "transports": ["tcp"], "networkInterface": server["interface"], "port": server["port"],
+        "bufferMapping": mapping}}
+    return [remote], [slave]
+
+
 def render_editor_project(spec):
     """Files of an OpenPLC Editor v4 project folder, as {relative path: text}."""
+    remote_devices, servers = fieldbus(spec)
     project = {
         "meta": {"name": spec["program"], "type": "plc-project"},
         "data": {
@@ -94,6 +155,8 @@ def render_editor_project(spec):
                 "globalVariables": [],
             }},
             "libraries": [],
+            "servers": servers,
+            "remoteDevices": remote_devices,
         },
     }
     device = {"deviceBoard": "OpenPLC Runtime v4", "communicationPort": "", "runtimeIpAddress": ""}

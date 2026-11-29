@@ -145,11 +145,42 @@ class TankProgramTest(unittest.TestCase):
 
     def test_wording_rules(self):
         banned = re.compile(r"e-?stop|emergency|safety", re.I)
+        # program.zip is the Editor's own output (STruC++ headers mention "real-time safety" in code
+        # comments); it is pinned by MANIFEST.txt, which is checked here like every other text file.
         for path in TANK.rglob("*"):
-            if path.is_file() and "__pycache__" not in path.parts:
+            if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".zip":
                 self.assertIsNone(banned.search(path.read_text()), path.name)
         for rel in ("st/tank.st", "editor/tank-ladder.xml"):
             self.assertIn("not for controlling real machinery", (TANK / rel).read_text())
+
+    def test_every_located_address_has_a_producer(self):
+        """Editor v4.3.3+ refuses a build when a located variable has nothing behind it (ADR 0004)."""
+        data = json.loads((TANK / "editor" / "tank-st" / "project.json").read_text())["data"]
+        produced = {point["iecLocation"]
+                    for device in data["remoteDevices"] if device["protocol"] == "modbus-tcp"
+                    for group in device["modbusTcpConfig"]["ioGroups"] for point in group["ioPoints"]}
+        server = next(s["modbusSlaveConfig"] for s in data["servers"] if s["protocol"] == "modbus-tcp")
+        self.assertTrue(server["enabled"])
+        qx_bits = server["bufferMapping"]["coils"]["qxBits"]
+        for name, io in self.spec["io"].items():
+            address = io["address"]
+            if address.startswith("%I"):
+                self.assertIn(address, produced, name)
+            else:
+                byte, bit = (int(x) for x in address[3:].split("."))
+                self.assertLess(8 * byte + bit, qx_bits, name)
+        plant = self.spec["fieldbus"]["plant"]
+        device = data["remoteDevices"][0]["modbusTcpConfig"]
+        self.assertEqual((device["host"], device["port"]), (plant["host"], plant["port"]))
+
+    def test_missing_fieldbus_rejected(self):
+        bad = json.loads((TANK / "program.json").read_text())
+        del bad["fieldbus"]["plant"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "program.json"
+            path.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError):
+                gen.load_spec(path)
 
     def test_bad_thresholds_rejected(self):
         bad = json.loads((TANK / "program.json").read_text())

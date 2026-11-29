@@ -16,7 +16,9 @@ codelab stay under GPL-3.0-only.
   does not contain its source code or history. `scripts/fetch-upstream.sh` downloads it at the tag
   pinned in the `UPSTREAM` file.
 - OpenPLC Editor, https://github.com/Autonomy-Logic/openplc-editor (GPL-3.0). Used as a tool to build
-  the demo program.
+  the demo program. `demo/tank/payload/program.zip` is the Editor's build output, unchanged: it
+  contains code generated from the tank program and the STruC++ runtime headers, which carry their own
+  licence line (`GPL-3.0-only WITH STruCpp-runtime-exception`, Copyright Autonomy).
 
 ## QNX
 

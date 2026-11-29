@@ -9,6 +9,11 @@
     "pump": {"type": "BOOL", "address": "%QX0.0", "comment": "pump running"},
     "alarm": {"type": "BOOL", "address": "%QX0.1", "comment": "high level alarm"}
   },
+  "fieldbus": {
+    "_comment": "Editor v4.3.3+ refuses located I/O with no producer (ADR 0004). The plant simulator is a Modbus TCP server the PLC polls for its inputs; the runtime's own Modbus server publishes the outputs.",
+    "plant": {"name": "plant", "host": "127.0.0.1", "port": 5020, "slave_id": 1, "timeout_ms": 1000, "cycle_ms": 20},
+    "server": {"name": "modbus_server", "interface": "0.0.0.0", "port": 502}
+  },
   "thresholds": {
     "LOW_LEVEL": {"value": 300, "comment": "pump starts below this level"},
     "HIGH_LEVEL": {"value": 800, "comment": "pump stops above this level"},

@@ -26,6 +26,103 @@
         "globalVariables": []
       }
     },
-    "libraries": []
+    "libraries": [],
+    "servers": [
+      {
+        "name": "modbus_server",
+        "protocol": "modbus-tcp",
+        "modbusSlaveConfig": {
+          "enabled": true,
+          "transports": [
+            "tcp"
+          ],
+          "networkInterface": "0.0.0.0",
+          "port": 502,
+          "bufferMapping": {
+            "coils": {
+              "qxBits": 8
+            },
+            "discreteInputs": {
+              "ixBits": 8
+            },
+            "inputRegisters": {
+              "iwCount": 1
+            }
+          }
+        }
+      }
+    ],
+    "remoteDevices": [
+      {
+        "name": "plant",
+        "protocol": "modbus-tcp",
+        "modbusTcpConfig": {
+          "transport": "tcp",
+          "host": "127.0.0.1",
+          "port": 5020,
+          "timeout": 1000,
+          "slaveId": 1,
+          "ioGroups": [
+            {
+              "id": "input_registers",
+              "name": "input_registers",
+              "functionCode": "4",
+              "cycleTime": 20,
+              "offset": "0",
+              "length": 1,
+              "errorHandling": "keep-last-value",
+              "ioPoints": [
+                {
+                  "id": "ir_0",
+                  "name": "ir_0",
+                  "type": "WORD",
+                  "iecLocation": "%IW0",
+                  "alias": "level"
+                }
+              ]
+            },
+            {
+              "id": "discrete_inputs",
+              "name": "discrete_inputs",
+              "functionCode": "2",
+              "cycleTime": 20,
+              "offset": "0",
+              "length": 4,
+              "errorHandling": "keep-last-value",
+              "ioPoints": [
+                {
+                  "id": "di_0",
+                  "name": "di_0",
+                  "type": "BOOL",
+                  "iecLocation": "%IX0.0",
+                  "alias": ""
+                },
+                {
+                  "id": "di_1",
+                  "name": "di_1",
+                  "type": "BOOL",
+                  "iecLocation": "%IX0.1",
+                  "alias": ""
+                },
+                {
+                  "id": "di_2",
+                  "name": "di_2",
+                  "type": "BOOL",
+                  "iecLocation": "%IX0.2",
+                  "alias": ""
+                },
+                {
+                  "id": "di_3",
+                  "name": "di_3",
+                  "type": "BOOL",
+                  "iecLocation": "%IX0.3",
+                  "alias": "stop_input"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
   }
 }

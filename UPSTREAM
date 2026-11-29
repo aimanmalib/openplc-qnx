@@ -5,7 +5,7 @@ url=https://github.com/Autonomy-Logic/openplc-runtime.git
 commit=9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
 tag_object=c2f3e9350415ab74bceb23b123ba66f79c4f145c
 license=GPL-3.0-only
-# OpenPLC Editor (used as a tool to build the demo program payload). Version is pinned once the
-# payload is built and checked against the runtime's minimum supported Editor version.
+# OpenPLC Editor (used as a tool to build the demo program payload, scripts/editor-build.sh).
+# The runtime at the pinned tag advertises minEditorVersion 4.3.3; 4.3.5 is the release used (ADR 0004).
 editor_url=https://github.com/Autonomy-Logic/openplc-editor
-editor_version=
+editor_version=4.3.5
