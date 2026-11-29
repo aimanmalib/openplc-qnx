@@ -1,0 +1,20 @@
+# uname -a: Linux 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:33:16 UTC 2026 x86_64 GNU/Linux
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: b6ee58430242def0370046a20889b1bf8a375796
+# utc: 2026-11-29T16:52:38Z
+# cc: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+PASS 25 dlopen/init/start/stop/cleanup/dlclose pairs
+PASS plugin logs through the runtime log functions
+PASS shadow lock with priority inheritance
+PASS set iw/0 = 512
+PASS set ix/0.3 = 1
+PASS cycle_start copies client inputs
+PASS inputs never written by a client are left alone
+PASS cycle_end publishes qx/0.0
+PASS cycle_end publishes qw/2
+PASS bit 8 is ENOENT
+PASS word past range is ENOENT
+PASS bit value 2 is EINVAL
+PASS word value 65536 is EINVAL
+OK: 0 failure(s)
