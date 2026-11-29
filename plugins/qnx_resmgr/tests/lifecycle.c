@@ -34,9 +34,20 @@ static int failures;
         }                                                                                     \
     } while (0)
 
+static int log_lines;
+static void quiet_log(const char *fmt, ...)
+{
+    (void)fmt;
+    log_lines++; /* the runtime's log functions; the harness only counts calls */
+}
+
 static void fake_args(plugin_runtime_args_t *a)
 {
     memset(a, 0, sizeof(*a));
+    a->log_info = quiet_log;
+    a->log_debug = quiet_log;
+    a->log_warn = quiet_log;
+    a->log_error = quiet_log;
     for (int i = 0; i < N; i++)
     {
         for (int b = 0; b < 8; b++)
@@ -99,6 +110,7 @@ int main(int argc, char **argv)
     plugin_runtime_args_t a;
     fake_args(&a);
     CHECK(lifecycle(argv[1], &a) == 0, "25 dlopen/init/start/stop/cleanup/dlclose pairs");
+    CHECK(log_lines > 0, "plugin logs through the runtime log functions");
 
     qnx_shadow_t s;
     CHECK(qnx_shadow_init(&s) == 0, "shadow lock with priority inheritance");

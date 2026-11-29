@@ -44,3 +44,4 @@ make OPENPLC_SRC=../../upstream test             # lifecycle harness on a Linux 
 
 `tests/lifecycle.c` loads and unloads the plugin 25 times in a row with the thread running, and
 checks the shadow image rules (`ENOENT` for addresses out of range, `EINVAL` for bad values).
+`scripts/resmgr-lifecycle.sh` runs it and writes `results/linux/resmgr-lifecycle.log`.

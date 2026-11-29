@@ -33,7 +33,9 @@ that drive the target, the `qnx_resmgr` plugin stub (PRD 4.5, red-team P5) and t
   idle `/dev/openplc` does not overwrite inputs from another plugin. The README still says not to share them.
 - **Lifecycle proof on the host.** `plugins/qnx_resmgr/tests/lifecycle.c` loads, starts, stops, cleans up and
   unloads the plugin 25 times with its thread running; removing the `stop_loop()` call from `cleanup()` makes it
-  crash, which is the failure red-team P5 describes. The same harness runs on the target in P12a.
+  crash, which is the failure red-team P5 describes. `scripts/resmgr-lifecycle.sh` runs it against the upstream
+  checkout and keeps `results/linux/resmgr-lifecycle.log`; it is not a unit test because a clean `git archive`
+  has no upstream headers, and a skipped test would read as green. The same harness runs on the target in P12a.
 - **Draft patches stay internal.** Planned hunks for PRD 4.4 items 1-12 are notes outside the repository until
   each one is proven by a real error on the target; `patches/` stays empty.
 

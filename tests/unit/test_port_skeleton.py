@@ -2,7 +2,7 @@
 """Tests for the QNX port skeleton: port/qnx, scripts/*-qnx.sh, plugins/qnx_resmgr, codelab/en.
 
 Nothing here reaches the QNX target. Scripts run in their dry-run or argument-check paths;
-the plugin lifecycle harness runs only where a C compiler and the upstream checkout exist.
+the plugin lifecycle harness runs through scripts/resmgr-lifecycle.sh (needs the upstream checkout).
 """
 import os
 import re
@@ -17,7 +17,6 @@ REPO = Path(__file__).resolve().parents[2]
 PORT = REPO / "port" / "qnx"
 PLUGIN = REPO / "plugins" / "qnx_resmgr"
 CODELAB = REPO / "codelab" / "en" / "run-openplc-on-qnx.md"
-UPSTREAM_DRIVERS = REPO / "upstream" / "core" / "src" / "drivers"
 
 
 def env(**extra):
@@ -177,18 +176,8 @@ class PluginTest(unittest.TestCase):
         for key in ("ix_bytes", "iw_words", "qx_bytes", "qw_words", "service_priority"):
             self.assertIsInstance(cfg[key], int)
 
-    def test_lifecycle_harness(self):
-        if not shutil.which("cc") or not shutil.which("make"):
-            self.skipTest("no C compiler or make")
-        if not (UPSTREAM_DRIVERS / "plugin_types.h").exists():
-            self.skipTest("upstream checkout not present (scripts/fetch-upstream.sh)")
-        with tempfile.TemporaryDirectory() as tmp:
-            work = Path(tmp) / "qnx_resmgr"
-            shutil.copytree(PLUGIN, work, ignore=shutil.ignore_patterns("*.so", "*.o", "lifecycle"))
-            r = subprocess.run(["make", "-s", f"OPENPLC_SRC={REPO / 'upstream'}", "test"], cwd=work,
-                               capture_output=True, text=True, timeout=120)
-        self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
-        self.assertIn("OK: 0 failure(s)", r.stdout)
+    # The lifecycle harness (tests/lifecycle.c) needs the upstream checkout, which a clean
+    # git archive does not have; scripts/resmgr-lifecycle.sh runs it and keeps the log in results/.
 
 
 class CodelabTest(unittest.TestCase):
