@@ -14,3 +14,5 @@
 *.bin
 *.key
 *.pem
+# Rendered videos are large; video/JANA.json records their sha256
+video/*.mp4

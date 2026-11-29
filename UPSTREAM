@@ -1,0 +1,11 @@
+# Upstream project. Referenced by URL at a pinned tag; not vendored, not a fork.
+# Read by scripts/fetch-upstream.sh and scripts/apply-patches.sh (key=value, one per line).
+tag=v4.3.2
+url=https://github.com/Autonomy-Logic/openplc-runtime.git
+commit=9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+tag_object=c2f3e9350415ab74bceb23b123ba66f79c4f145c
+license=GPL-3.0-only
+# OpenPLC Editor (used as a tool to build the demo program payload). Version is pinned once the
+# payload is built and checked against the runtime's minimum supported Editor version.
+editor_url=https://github.com/Autonomy-Logic/openplc-editor
+editor_version=
