@@ -1,0 +1,17 @@
+{
+  "_comment": "Single source for the tank control program. Edit here, then run: python3 demo/tank/generate.py",
+  "program": "tank",
+  "instance": "tank0",
+  "task": {"name": "task0", "interval_ms": 20, "priority": 1},
+  "io": {
+    "level": {"type": "INT", "address": "%IW0", "comment": "tank level, 0..1000"},
+    "stop_input": {"type": "BOOL", "address": "%IX0.3", "comment": "stop input (simulated): forces the pump off"},
+    "pump": {"type": "BOOL", "address": "%QX0.0", "comment": "pump running"},
+    "alarm": {"type": "BOOL", "address": "%QX0.1", "comment": "high level alarm"}
+  },
+  "thresholds": {
+    "LOW_LEVEL": {"value": 300, "comment": "pump starts below this level"},
+    "HIGH_LEVEL": {"value": 800, "comment": "pump stops above this level"},
+    "ALARM_LEVEL": {"value": 950, "comment": "alarm above this level"}
+  }
+}
