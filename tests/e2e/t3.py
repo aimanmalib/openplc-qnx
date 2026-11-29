@@ -6,7 +6,7 @@
       --payload demo/tank/payload/program.zip --out t3.json
 
 The runtime must be empty (no user yet), and its remote device `plant` must reach the plant stub
-(`tests/e2e/modbus.py serve`) that --plant points at. Steps: create the first user, log in (JWT),
+(`demo/tank/modbus.py serve`) that --plant points at. Steps: create the first user, log in (JWT),
 upload the payload, wait for the compile, start; drive the tank inputs through the stub over Modbus
 TCP and read the outputs from the runtime's Modbus server and its debug WebSocket; write a coil the
 program does not use; stop and start, and check the program starts again from its initial state.
@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(REPO / "demo" / "tank"))
 import debugws  # noqa: E402
 import modbus  # noqa: E402
 from rtclient import Runtime, say, wait_until, zip_payload  # noqa: E402

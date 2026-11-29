@@ -5,10 +5,10 @@
 Client: function codes 1 (coils), 2 (discrete inputs), 4 (input registers), 5 (write coil) and
 6 (write register), unit id 1.
 
-Stub (`python3 modbus.py serve --port 5020`): the tank plant as the PLC's remote device expects it
-(ADR 0004). It serves input register 0 (level) and discrete inputs 0..3 (3 = stop input) to the PLC,
-and lets a test set them with function code 6 (register) and 5 (discrete input, by address). It is a
-test fixture, not the plant simulator of the tank demo.
+Server (`PlantImage` + `make_server`): the tank plant as the PLC's remote device expects it (ADR 0004).
+It serves input register 0 (level) and discrete inputs 0..3 (3 = stop input) to the PLC, and lets a
+client set them with function code 6 (register) and 5 (discrete input, by address). `plant.py` runs
+it with the simulation behind it; `python3 modbus.py serve --port 5020` runs it bare, as the T3 stub.
 """
 import argparse
 import socket

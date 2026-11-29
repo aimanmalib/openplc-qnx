@@ -31,4 +31,18 @@ server on port 502 publishes the outputs. Details: `docs/decisions/0004-editor-p
   `payload/MANIFEST.txt` lists the Editor and STruC++ versions and a sha256 per file. Rebuild with
   `scripts/editor-build.sh`; run it on a Linux runtime with `scripts/linux-run-payload.sh`.
 
+## Running the demo
+
+- `tank.toml`: plant rates, ports, `/dev/openplc` paths and page settings. `teks.json`: page text, English and
+  Malay. The marks on the page come from `program.json`.
+- `plant.py --io modbus`: the simulator. The tank drains at a constant rate and the pump fills it. It serves the
+  PLC's inputs on port 5020 and reads the pump from the runtime's Modbus server. Without `--io modbus` it uses
+  `/dev/openplc` (the QNX resource manager plugin).
+- `web.py --io modbus`: one page on port 8080 with the tank, the pump, the alarm, the runtime state and the
+  simulated stop input. Set `OPENPLC_USER` and `OPENPLC_PASSWORD` to show the runtime state.
+- `scripts/linux-tank.py --shots`: runs all of it on the Linux reference runtime and writes
+  `results/linux/tank-demo.md`. Design notes: `docs/decisions/0006-tank-demo-plant-and-page.md`.
+
+![Tank page at 1280 px](../../docs/img/tank-1280.png)
+
 Why the ladder is XML and not an Editor `.ld` file: `docs/decisions/0003-tank-program-sources.md`.

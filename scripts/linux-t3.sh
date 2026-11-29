@@ -4,7 +4,7 @@
 # write results/linux/T3.md. Linux reference only: no QNX software is involved.
 #
 # The runtime image is the one scripts/linux-run-payload.sh builds from the upstream Dockerfile.
-# The plant stub (tests/e2e/modbus.py) runs inside the same container, where the payload's remote
+# The plant stub (demo/tank/modbus.py) runs inside the same container, where the payload's remote
 # device expects it (127.0.0.1:5020).
 # Env: RUNTIME_IMAGE (default openplc-qnx-runtime:<tag>), PAYLOAD_DIR (default demo/tank/payload),
 #      T3_REPORT (default results/linux/T3.md).
@@ -27,7 +27,7 @@ cleanup() { docker rm -fv "$CONTAINER" >/dev/null 2>&1 || true; rm -rf "$work"; 
 trap cleanup EXIT
 docker run -d --name "$CONTAINER" -p 127.0.0.1::8443 -p 127.0.0.1::502 -p 127.0.0.1::5020 "$IMAGE" >/dev/null
 port() { docker port "$CONTAINER" "$1/tcp" | head -n 1 | sed 's/.*://'; }
-docker cp "$REPO_ROOT/tests/e2e/modbus.py" "$CONTAINER:/tmp/plant-stub.py" >/dev/null
+docker cp "$REPO_ROOT/demo/tank/modbus.py" "$CONTAINER:/tmp/plant-stub.py" >/dev/null
 docker exec -d "$CONTAINER" python3 /tmp/plant-stub.py serve --port 5020
 
 rc=0

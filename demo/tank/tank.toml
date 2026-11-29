@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Tank demo settings: plant simulation, I/O paths and the web page. Code reads this file; edit here.
+# Educational prototype, not for controlling real machinery.
+
+[plant]
+tick_ms = 100            # simulation step
+start_level = 500        # level at start, 0..max_level
+max_level = 1000         # full tank (the PLC reads %IW0 in this range)
+outflow_per_s = 40       # constant draw out of the tank, level units per second
+pump_inflow_per_s = 110  # what the pump adds while %QX0.0 is on
+
+[modbus]
+# --io modbus: the plant serves the PLC's inputs; outputs are read from the runtime's Modbus server.
+plant_host = "0.0.0.0"
+plant_port = 5020        # the PLC's remote device polls this (ADR 0004)
+runtime_host = "127.0.0.1"
+runtime_port = 502
+timeout_s = 2
+
+[devfs]
+# --io devfs: the qnx_resmgr plugin's files (slice P12).
+root = "/dev/openplc"
+
+[signals]
+# Modbus addresses on the plant (inputs) and runtime (outputs); devfs names under [devfs].root.
+level = { register = 0, devfs = "iw/0" }
+stop_input = { bit = 3, devfs = "ix/0.3" }
+pump = { coil = 0, devfs = "qx/0.0" }
+alarm = { coil = 1, devfs = "qx/0.1" }
+
+[web]
+host = "0.0.0.0"
+port = 8080
+poll_ms = 500            # how often the page asks for the tank state
+default_lang = "en"      # en or ms; the page has a switch
+runtime_url = "https://127.0.0.1:8443"   # for /api/status; login from OPENPLC_USER / OPENPLC_PASSWORD
+status_every_s = 2       # how often web.py asks the runtime for its status

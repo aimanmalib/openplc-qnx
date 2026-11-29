@@ -1,0 +1,249 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Tank demo</title>
+<style>
+  /* Control-room page in the high-performance HMI manner: neutral greys, colour only for abnormal states. */
+  :root {
+    --panel: #dcdeda; --surface: #eceeea; --ink: #1a221f; --quiet: #535c57; --rule: #a3a9a4;
+    --liquid: #5a7f94; --steel: #7c847f;
+    --alarm: #a8221a; --alarm-wash: #f3dcd8; --hold: #8a5300; --hold-wash: #f4e4c8;
+    --focus: #1f5f8b;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--panel); color: var(--ink); font: 16px/1.45 var(--font); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+  ::selection { background: var(--liquid); color: var(--surface); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  header, main, footer { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 var(--s5); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding-top: var(--s5); }
+  h1 { font-size: 1.75rem; line-height: 1.15; margin: 0; letter-spacing: -0.01em; font-weight: 650; }
+  .intro { margin: var(--s2) 0 0; color: var(--quiet); max-width: 60ch; }
+  .lang { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; flex: none; }
+  .lang button { font: inherit; font-size: .875rem; font-weight: 600; padding: var(--s2) var(--s3); min-width: 48px; min-height: 40px;
+    border: 0; background: var(--surface); color: var(--quiet); cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .lang button + button { border-left: 1px solid var(--rule); }
+  main { flex: 1; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); column-gap: var(--s7);
+    grid-template-areas: "vessel figure" "vessel readouts"; grid-template-rows: auto 1fr;
+    align-items: start; padding-top: var(--s6); padding-bottom: var(--s6); }
+  .vessel { grid-area: vessel; }
+  .figure { grid-area: figure; min-width: 0; }
+  .readouts { grid-area: readouts; }
+  .vessel svg { display: block; width: 100%; height: auto; max-height: 70vh; }
+  .vessel text { font: 600 12px var(--font); fill: var(--quiet); }
+  .readouts { min-width: 0; }
+  .level-figure { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); margin: 0 0 var(--s5); }
+  .level-figure output { font-size: 4.5rem; line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+  .level-figure span { color: var(--quiet); }
+  .level-label { font-size: 1rem; font-weight: 600; margin: 0 0 var(--s1); color: var(--quiet); }
+  dl { margin: 0; border-top: 1px solid var(--rule); }
+  dl div { display: flex; justify-content: space-between; align-items: center; gap: var(--s4);
+    padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+  dt { color: var(--quiet); }
+  dd { margin: 0; font-weight: 600; display: flex; align-items: center; gap: var(--s2); text-align: right; }
+  .lamp { width: 12px; height: 12px; flex: none; border-radius: 2px; border: 2px solid var(--steel); background: transparent; }
+  [data-on="true"] .lamp { background: var(--ink); border-color: var(--ink); }
+  .is-alarm { color: var(--alarm); }
+  .is-alarm .lamp { background: var(--alarm); border-color: var(--alarm); }
+  .notice { margin: var(--s4) 0 0; padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+  .notice.alarm { border-color: var(--alarm); background: var(--alarm-wash); color: var(--alarm); font-weight: 600; }
+  .notice[hidden] { display: none; }
+  .stop { margin-top: var(--s6); padding-top: var(--s5); border-top: 2px solid var(--ink); }
+  .stop h2 { font-size: 1.125rem; margin: 0 0 var(--s1); }
+  .stop p { margin: 0 0 var(--s4); color: var(--quiet); max-width: 60ch; }
+  .stop button { font: inherit; font-weight: 650; min-height: 48px; padding: var(--s3) var(--s5); border-radius: 6px; cursor: pointer;
+    border: 2px solid var(--ink); background: var(--surface); color: var(--ink); max-width: 100%; }
+  .stop button:hover:not(:disabled) { background: var(--panel); }
+  .stop button[aria-pressed="true"] { border-color: var(--hold); background: var(--hold-wash); color: var(--hold); }
+  .stop button:disabled { opacity: .55; cursor: progress; }
+  .stop .notice.hold { border-color: var(--hold); background: var(--hold-wash); color: var(--hold); font-weight: 600; }
+  .updated { margin-top: var(--s4); font-size: .875rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
+  footer { padding-bottom: var(--s5); color: var(--quiet); font-size: .875rem; }
+  footer p { margin: 0; padding-top: var(--s4); border-top: 1px solid var(--rule); }
+  .pipe { fill: none; stroke: var(--steel); stroke-width: 8; }
+  .shell { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+  #liquid { fill: var(--liquid); }
+  #pump-body { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+  #pump-mark { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  #pump[data-on="true"] #pump-body { fill: var(--ink); }
+  #pump[data-on="true"] #pump-mark { stroke: var(--surface); }
+  .mark { stroke: var(--ink); stroke-width: 2; }
+  path.mark-alarm { stroke: var(--alarm); }
+  .vessel text.mark-alarm { fill: var(--alarm); }
+  #liquid, #pump-body { transition: y .4s ease-out, height .4s ease-out, fill .2s; }
+  @media (prefers-reduced-motion: reduce) { #liquid, #pump-body { transition: none; } }
+  @media (max-width: 720px) {
+    header, main, footer { padding-left: var(--s4); padding-right: var(--s4); }
+    header { align-items: flex-start; }
+    h1 { font-size: 1.5rem; }
+    main { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); column-gap: var(--s4); row-gap: var(--s5);
+      grid-template-areas: "vessel figure" "readouts readouts"; grid-template-rows: auto auto; align-items: end;
+      padding-top: var(--s5); }
+    .vessel svg { max-height: 44vh; }
+    .level-figure { margin-bottom: var(--s2); }
+    .level-figure output { font-size: clamp(2.5rem, 13vw, 3.5rem); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-t="heading">Tank</h1>
+    <p class="intro" data-t="intro"></p>
+  </div>
+  <div class="lang" role="group" data-t-label="lang_switch">
+    <button type="button" data-lang="en" lang="en">EN</button>
+    <button type="button" data-lang="ms" lang="ms">BM</button>
+  </div>
+</header>
+<main>
+  <section class="vessel" aria-labelledby="level-label">
+    <svg viewBox="0 0 260 420" role="img" aria-labelledby="level-label">
+      <!-- inlet pipe with the pump, vessel, outlet pipe -->
+      <path class="pipe" d="M0 52 H60 V40 H74"/>
+      <g id="pump">
+        <circle id="pump-body" cx="30" cy="52" r="20"/>
+        <path id="pump-mark" d="M22 40 L44 52 L22 64 Z"/>
+      </g>
+      <rect class="shell" x="74" y="24" width="120" height="356" rx="6"/>
+      <rect id="liquid" x="77" y="377" width="114" height="0"/>
+      <path class="pipe" d="M194 368 H240"/>
+      <g id="marks"></g>
+    </svg>
+  </section>
+  <div class="figure">
+    <p class="level-label" id="level-label" data-t="level">Level</p>
+    <div class="level-figure"><output id="level" aria-live="off">—</output><span id="of-max"></span></div>
+  </div>
+  <section class="readouts">
+    <dl>
+      <div id="row-pump"><dt data-t="pump"></dt><dd><span class="lamp" aria-hidden="true"></span><span id="pump-text"></span></dd></div>
+      <div id="row-alarm"><dt data-t="alarm"></dt><dd><span class="lamp" aria-hidden="true"></span><span id="alarm-text"></span></dd></div>
+      <div id="row-runtime"><dt data-t="runtime"></dt><dd><span id="runtime-text"></span></dd></div>
+    </dl>
+    <p class="notice alarm" id="alarm-banner" role="alert" data-t="alarm_banner" hidden></p>
+    <p class="notice" id="link-notice" role="status" hidden></p>
+    <div class="stop">
+      <h2 data-t="stop_heading"></h2>
+      <p data-t="stop_note"></p>
+      <button type="button" id="stop-btn" aria-pressed="false"></button>
+      <p class="notice hold" id="stop-notice" role="status" hidden></p>
+    </div>
+    <p class="updated" id="updated" aria-live="off"></p>
+  </section>
+</main>
+<footer><p data-t="footer"></p></footer>
+<script>
+"use strict";
+const TEKS = /*TEKS*/null;
+const CONFIG = /*CONFIG*/null;
+const $ = (id) => document.getElementById(id);
+const SVG = "http://www.w3.org/2000/svg";
+const TANK = { top: 27, bottom: 377 };
+let lang = localStorage.getItem("tank-lang") || CONFIG.default_lang;
+if (!TEKS[lang]) lang = CONFIG.default_lang;
+let state = {}, stopFailed = false;
+
+const t = (key, vars) => (TEKS[lang][key] || "").replace(/\{(\w+)\}/g, (_, k) => (vars || {})[k] ?? "");
+const yFor = (v) => TANK.bottom - (TANK.bottom - TANK.top) * Math.max(0, Math.min(1, v / CONFIG.max_level));
+
+function drawMarks() {
+  const g = $("marks");
+  g.replaceChildren();
+  for (const [key, value] of [["alarm", CONFIG.marks.alarm], ["high", CONFIG.marks.high], ["low", CONFIG.marks.low]]) {
+    const y = yFor(value);
+    const line = document.createElementNS(SVG, "path");
+    line.setAttribute("d", `M186 ${y} H206`);
+    line.setAttribute("class", "mark mark-" + key);
+    const label = document.createElementNS(SVG, "text");
+    label.setAttribute("x", "210"); label.setAttribute("y", String(y + 4));
+    label.setAttribute("class", "mark-" + key);
+    label.textContent = value;
+    const name = document.createElementNS(SVG, "title");
+    name.textContent = t("mark_" + key);
+    label.append(name);
+    g.append(line, label);
+  }
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t("page_title");
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll("[data-t-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.tLabel)));
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("of-max").textContent = t("of_max", { max: CONFIG.max_level });
+  drawMarks();
+  render();
+}
+
+function setRow(row, on, text, alarm) {
+  row.dataset.on = String(on === true);
+  row.classList.toggle("is-alarm", Boolean(alarm && on));
+  row.querySelector("dd span:last-child").textContent = text;
+}
+
+function render() {
+  const s = state;
+  const hasLevel = typeof s.level === "number";
+  $("level").textContent = hasLevel ? s.level : "—";
+  const y = hasLevel ? yFor(s.level) : TANK.bottom;
+  $("liquid").setAttribute("y", String(y));
+  $("liquid").setAttribute("height", String(TANK.bottom - y));
+  const outputs = typeof s.pump === "boolean";
+  setRow($("row-pump"), s.pump, outputs ? t(s.pump ? "on" : "off") : t("unknown"));
+  setRow($("row-alarm"), s.alarm, outputs ? t(s.alarm ? "alarm_on" : "alarm_off") : t("unknown"), true);
+  $("runtime-text").textContent = s.runtime || t("unknown");
+  $("pump").dataset.on = String(s.pump === true);
+  $("alarm-banner").hidden = s.alarm !== true;
+  const link = !hasLevel ? t("no_plant") : !outputs ? t("no_plc") : "";
+  $("link-notice").hidden = !link;
+  $("link-notice").textContent = link;
+  const held = s.stop === true;
+  const btn = $("stop-btn");
+  btn.setAttribute("aria-pressed", String(held));
+  btn.textContent = t(held ? "stop_release" : "stop_hold");
+  btn.disabled = btn.dataset.busy === "1" || s.stop == null;
+  $("stop-notice").hidden = !held && !stopFailed;
+  $("stop-notice").textContent = stopFailed ? t("stop_failed") : t("stop_held");
+  if (s.at) $("updated").textContent = t("updated", { time: s.at.toLocaleTimeString(lang === "ms" ? "ms-MY" : "en-GB") });
+}
+
+async function poll() {
+  try {
+    const r = await fetch("/api/tank", { cache: "no-store" });
+    state = Object.assign(await r.json(), { at: new Date() });
+  } catch (_) {
+    state = { at: state.at };
+  }
+  render();
+  setTimeout(poll, CONFIG.poll_ms);
+}
+
+$("stop-btn").addEventListener("click", async () => {
+  const btn = $("stop-btn");
+  btn.dataset.busy = "1"; render();
+  try {
+    const r = await fetch("/api/stop", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ on: state.stop !== true }) });
+    const body = await r.json();
+    stopFailed = !r.ok;
+    if (r.ok) state.stop = body.stop;
+  } catch (_) { stopFailed = true; }
+  btn.dataset.busy = ""; render();
+});
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
+  lang = b.dataset.lang; localStorage.setItem("tank-lang", lang); applyLang();
+}));
+applyLang();
+poll();
+</script>
+</body>
+</html>
