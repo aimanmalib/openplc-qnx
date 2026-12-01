@@ -115,14 +115,19 @@ int init(void *args)
     return 0;
 }
 
-void start_loop(void)
+/* The runtime's plugin_start_loop_func_t returns int: 0 = started; anything else marks the
+ * plugin as not running and its cycle hooks are never called. */
+int start_loop(void)
 {
-    if (!g_have_args || g_thread_alive)
-        return;
+    if (!g_have_args)
+        return -1;
+    if (g_thread_alive)
+        return 0;
     if (service_start() != 0)
-        return;
+        return -1;
     g_thread_alive = true;
     plugin_logger_info(&g_log, "service thread started");
+    return 0;
 }
 
 void stop_loop(void)

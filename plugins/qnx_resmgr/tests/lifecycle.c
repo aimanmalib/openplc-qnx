@@ -82,7 +82,7 @@ static void fake_args(plugin_runtime_args_t *a)
 
 /* On QNX as root the plugin really attaches tests/lifecycle.json's mount point. */
 #define MOUNT_STATUS "/dev/openplc-lifecycle/status"
-static int attach_checked, attach_seen, detach_seen;
+static int attach_checked, attach_seen, detach_seen, starts_ok;
 
 static int lifecycle(const char *so, plugin_runtime_args_t *a)
 {
@@ -100,14 +100,14 @@ static int lifecycle(const char *so, plugin_runtime_args_t *a)
             return -1;
         }
         int (*init)(void *) = (int (*)(void *))dlsym(h, "init");
-        void (*start)(void) = (void (*)(void))dlsym(h, "start_loop");
+        int (*start)(void) = (int (*)(void))dlsym(h, "start_loop");
         void (*stop)(void) = (void (*)(void))dlsym(h, "stop_loop");
         void (*clean)(void) = (void (*)(void))dlsym(h, "cleanup");
         void (*cs)(void) = (void (*)(void))dlsym(h, "cycle_start");
         void (*ce)(void) = (void (*)(void))dlsym(h, "cycle_end");
         if (!init || !start || !stop || !clean || !cs || !ce || init(a) != 0)
             return -1;
-        start();
+        starts_ok += start() == 0;
         for (int c = 0; c < 10; c++)
         {
             cs();
@@ -141,6 +141,7 @@ int main(int argc, char **argv)
     plugin_runtime_args_t a;
     fake_args(&a);
     CHECK(lifecycle(argv[1], &a) == 0, "25 dlopen/init/start/stop/cleanup/dlclose pairs");
+    CHECK(starts_ok == PAIRS, "start_loop returns 0 (the runtime marks the plugin running only then)");
     CHECK(log_lines > 0, "plugin logs through the runtime log functions");
     if (attach_checked)
     {
