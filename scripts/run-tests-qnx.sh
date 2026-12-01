@@ -67,8 +67,11 @@ qnx_ssh "rm -rf $tmp && mkdir -p $tmp/out && cd '$OPENPLC_PREFIX' &&
   '$OPENPLC_VENV/bin/python3' -m pip install -q --disable-pip-version-check --target $tmp/pylib \
     \$r $OPENPLC_TEST_PIP_EXTRA > $tmp/pip.log 2>&1 || { tail -n 20 $tmp/pip.log; exit 1; }" \
   || die "could not install the test packages on $QNX_HOST"
+# TMPDIR is the physical path: on the QSTI /tmp is a link to /data/var/tmp, and symlink() through
+# that link returns ENOSYS (ADR 0012).
 # shellcheck disable=SC2029
-qnx_ssh "tar -c -f - -C '$OPENPLC_PREFIX' --exclude=./build --exclude=./venvs --exclude='./webserver/*.pem' . |
+qnx_ssh "mkdir -p $tmp/tmpdir && TMPDIR=\$(cd $tmp/tmpdir && pwd -P) && export TMPDIR &&
+  tar -c -f - -C '$OPENPLC_PREFIX' --exclude=./build --exclude=./venvs --exclude='./webserver/*.pem' . |
   PATH='$OPENPLC_VENV/bin':\$PATH PYTHONPATH=$tmp/pylib \
   CONF='$port/suites.conf' WORK=$tmp/work OUT=$tmp/out \
   bash '$port/run-baselines.sh'; echo \"run-baselines exit=\$?\"" | tee "$out/console.log"

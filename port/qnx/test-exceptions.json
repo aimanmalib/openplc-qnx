@@ -1,0 +1,71 @@
+{
+ "_note": "Reviewed explanations for upstream test failures on the QNX target, read by scripts/testreport.py through scripts/run-tests-qnx.sh. One rule per failure (fnmatch on the test id; T1 uses the program name). Classes: 'upstream baseline' = the same test fails in the Linux reference at the pinned commit; 'platform difference' = documented QNX behaviour; 'port gap' = feature not provided yet (name the slice or ADR). A port bug is fixed, not listed here.",
+ "t1": [],
+ "t2": [
+  {
+   "match": "tests.pytest.modbus_master.test_modbus_master_plugin::test_init_success",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference (results/linux/T2.md): the test mocks SafeBufferAccess, which the v4.3.2 plugin no longer calls this way."
+  },
+  {
+   "match": "tests.pytest.modbus_master.test_modbus_master_plugin::test_start_loop_success",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference (results/linux/T2.md): the test mocks SafeBufferAccess, which the v4.3.2 plugin no longer calls this way."
+  },
+  {
+   "match": "tests.pytest.modbus_master.test_modbus_master_plugin::test_stop_loop_success",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference (results/linux/T2.md): the test mocks SafeBufferAccess, which the v4.3.2 plugin no longer calls this way."
+  },
+  {
+   "match": "tests.pytest.modbus_master.test_modbus_slave_device::*",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference: the fixture builds ModbusSlaveDevice without the plugin_logger argument the v4.3.2 class requires."
+  },
+  {
+   "match": "tests.pytest.modbus_slave.test_openplc_input_registers_datablock::test_datablock_invalid_sba",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference: the test expects a 'Warning' message the v4.3.2 datablock does not print."
+  },
+  {
+   "match": "core.src.drivers.plugins.python.modbus_slave.test_openplc_input_registers_datablock::test_datablock_invalid_sba",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference: the test expects a 'Warning' message the v4.3.2 datablock does not print."
+  },
+  {
+   "match": "tests.pytest.modbus_slave.test_openplc_input_registers_datablock::test_read_zero_length",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference: the test's FakeRuntimeArgs has no image_lock, which the v4.3.2 datablock takes."
+  },
+  {
+   "match": "core.src.drivers.plugins.python.modbus_slave.test_openplc_input_registers_datablock::test_read_zero_length",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference: the test's FakeRuntimeArgs has no image_lock, which the v4.3.2 datablock takes."
+  },
+  {
+   "match": "core.src.drivers.plugins.python.modbus_slave.test_modbus_slave::test_input_registers_out_of_range",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference: pymodbus 3.11.2 returns ILLEGAL_ADDRESS where the test expects zero-filled registers."
+  },
+  {
+   "match": "core.src.drivers.plugins.python.modbus_slave.test_openplc_input_registers_datablock::test_datablock_read_out_of_range",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference: pymodbus 3.11.2 returns ILLEGAL_ADDRESS where the test expects zero-filled registers."
+  },
+  {
+   "match": "core.src.drivers.plugins.python.modbus_slave.test_openplc_input_registers_datablock::test_read_negative_index",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference: pymodbus 3.11.2 returns ILLEGAL_ADDRESS where the test expects zero-filled registers."
+  },
+  {
+   "match": "core.src.drivers.plugins.python.modbus_slave.test_openplc_input_registers_datablock::test_read_past_modbus_block_size",
+   "class": "upstream baseline",
+   "reason": "Also fails in the Linux reference: pymodbus 3.11.2 returns ILLEGAL_ADDRESS where the test expects zero-filled registers."
+  },
+  {
+   "match": "tests.pytest.discovery.test_etherdog_manager::test_leftover_etherdog_is_killed",
+   "class": "port gap",
+   "reason": "EtherCAT is disabled in the QNX configuration (results/status-port.md). The leftover search reads the /proc/<pid>/exe link, which QNX procfs does not have; it has /proc/<pid>/exefile (ADR 0012)."
+  }
+ ]
+}
