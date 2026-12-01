@@ -73,6 +73,32 @@ class PackTest(unittest.TestCase):
         self.assertEqual(payload.check(REPO / "demo" / "tank" / "payload"), [])
 
 
+class VariantTest(unittest.TestCase):
+    def test_adds_and_drops_entries_in_packed_form(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "program.zip"
+            src.write_bytes(payload.build_zip({"defines.h": DEFINES, "conf/modbus_master.json": b"[]"}))
+            conf = Path(tmp) / "qnx_resmgr.json"
+            conf.write_text('{"ix_bytes": 1}\n')
+            out = Path(tmp) / "out.zip"
+            rc = payload.main(["variant", str(src), str(out), "--add", f"conf/qnx_resmgr.json={conf}",
+                               "--drop", "conf/modbus_master.json"])
+            self.assertEqual(rc, 0)
+            files = payload.read_zip(out)
+            self.assertEqual(sorted(files), ["conf/qnx_resmgr.json", "defines.h"])
+            self.assertEqual(files["conf/qnx_resmgr.json"], conf.read_bytes())
+            self.assertEqual(payload.build_zip(files), out.read_bytes())
+
+    def test_refuses_unknown_drop_and_unsafe_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "program.zip"
+            src.write_bytes(payload.build_zip({"defines.h": DEFINES}))
+            out = str(Path(tmp) / "out.zip")
+            self.assertEqual(payload.main(["variant", str(src), out, "--drop", "conf/x.json"]), 1)
+            self.assertEqual(payload.main(["variant", str(src), out, "--add", f"../x={src}"]), 1)
+            self.assertFalse(Path(out).exists())
+
+
 class UploadHelpersTest(unittest.TestCase):
     def test_zip_payload_reads_a_file_or_zips_a_folder(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -4,10 +4,13 @@
 
   python3 scripts/payload.py pack <build/OpenPLC Runtime v4/src> <out dir> --editor 4.3.5 --appimage-sha <sha>
   python3 scripts/payload.py check <out dir>
+  python3 scripts/payload.py variant <program.zip> <out.zip> [--add NAME=FILE]... [--drop NAME]...
 
 `pack` writes <out dir>/program.zip (files at the zip root, sorted, fixed timestamps, so the same
 input gives the same bytes) and <out dir>/MANIFEST.txt (versions, PROGRAM_MD5, sha256 per file).
-`check` re-reads both and fails if they disagree. The files inside the zip are the Editor's own
+`check` re-reads both and fails if they disagree. `variant` writes a copy of a program.zip with
+files added or dropped (in the same packed form), e.g. conf/qnx_resmgr.json: an upload enables
+exactly the plugins whose conf/<plugin>.json is in the bundle (upstream plcapp_management.py). The files inside the zip are the Editor's own
 output and keep their own licence lines (STruC++ runtime headers: GPL-3.0-only WITH
 STruCpp-runtime-exception); nothing in them is edited here.
 """
@@ -91,6 +94,21 @@ def check(out_dir):
     return problems
 
 
+def variant(src_zip, adds, drops):
+    """program.zip bytes: src_zip with NAME=FILE entries added (or replaced) and NAME entries dropped."""
+    files = read_zip(src_zip)
+    for name in drops:
+        if name not in files:
+            raise ValueError(f"{name} is not in {src_zip}")
+        del files[name]
+    for item in adds:
+        name, sep, path = item.partition("=")
+        if not sep or not name or name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"--add takes NAME=FILE with a relative NAME, not {item!r}")
+        files[name] = Path(path).read_bytes()
+    return build_zip(files)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -102,7 +120,21 @@ def main(argv=None):
     p.add_argument("--strucpp", default="")
     c = sub.add_parser("check")
     c.add_argument("out")
+    v = sub.add_parser("variant")
+    v.add_argument("src_zip")
+    v.add_argument("out_zip")
+    v.add_argument("--add", action="append", default=[], metavar="NAME=FILE")
+    v.add_argument("--drop", action="append", default=[], metavar="NAME")
     args = parser.parse_args(argv)
+    if args.cmd == "variant":
+        try:
+            archive = variant(args.src_zip, args.add, args.drop)
+        except (ValueError, OSError) as exc:
+            print(f"payload: {exc}", file=sys.stderr)
+            return 1
+        Path(args.out_zip).write_bytes(archive)
+        print(f"payload: {args.out_zip} ({len(read_zip(args.out_zip))} files)")
+        return 0
     if args.cmd == "check":
         problems = check(args.out)
         for line in problems:
