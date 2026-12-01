@@ -1,0 +1,25 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 80d933b46e856125a9cddd52624e186ea7de1d3c
+# utc: 2026-12-01T12:42:06Z
+# Educational prototype, not for controlling real machinery.
+
+## port/qnx/tests/affinity_test.c against thread_affinity.h from patches/0008
+> id -un
+qnxuser
+> $CC --version | head -n 1
+QNX clang version 22.1.8
+> grep -c "_NTO_TCTL_RUNMASK" "$SRC/thread_affinity.h"
+2
+> $CC -Wall -Wextra -Werror -I"$SRC" -o "$W/affinity_test" "$W/affinity_test.c" -lpthread
+> "$W/affinity_test"
+online CPUs: 4
+ok   pin to CPU 0: rc=0 (No error), kernel mask 0x1
+ok   pin to CPU 1: rc=0 (No error), kernel mask 0x2
+ok   pin to CPU 2: rc=0 (No error), kernel mask 0x4
+ok   pin to CPU 3: rc=0 (No error), kernel mask 0x8
+ok   pin to all CPUs 0xf: rc=0, kernel mask 0xf
+ok   zero mask is a no-op: rc=0, kernel mask 0xf
+ok   absent CPU 31 refused: rc=22 (Invalid argument), kernel mask 0xf
+affinity_test: PASS
+exit=0
