@@ -40,20 +40,20 @@ remote_part() {
   echo "PKG='$1'; WORK=\"\$HOME/$WORK\"; export PKG WORK"
   cat <<'R'
 c() { echo "> $*"; sh -c "$*" 2>&1; r=$?; [ "$r" = 0 ] || echo "(exit $r)"; return $r; }
-plain() { sed -e 's/\x1b\[[0-9;]*m//g'; }
 cd "$WORK/aports/extra/$PKG" || exit 1
 eval "$(. ./APKBUILD; echo "ver='$pkgver-r$pkgrel'; opts='$options'; subs='$subpackages'")"
 names=$PKG; for s in $subs; do names="$names ${s%%:*}"; done
 echo "packages: $names ($ver)"
 c "apk search -e $PKG | grep . || echo 'not in the configured apk repositories'"
-c 'abuild fetch >/dev/null 2>&1 && abuild verify 2>&1 | plain'
-c 'abuild clean >/dev/null && abuild -K unpack prepare 2>&1 | plain | grep -E "\.patch|ERROR|FAILED|\.rej" ; find src -name "*.rej" | grep . && exit 1; echo "unpack + prepare ok"'
-abuild clean >/dev/null
-case " $opts " in *" !check "*) echo "options: !check — reason in the APKBUILD:"; grep -B1 -A3 '^# The upstream suite' APKBUILD ;; esac
+c 'abuild -m fetch >/dev/null 2>&1 && abuild -m verify 2>&1'
+c 'abuild -m clean >/dev/null 2>&1 && abuild -m -K unpack prepare 2>&1 | grep -E "\.patch|ERROR|FAILED|\.rej" ; find src -name "*.rej" | grep . && exit 1; echo "unpack + prepare ok"'
+abuild -m clean >/dev/null 2>&1
+case " $opts " in *" !check "*) echo "options: !check — reason in the APKBUILD:"; grep -A3 '^# The upstream suite' APKBUILD ;; esac
 echo "> abuild -r -c -K"
-abuild -r -c -K > build.log 2>&1; rc=$?
-plain < build.log | grep -E '[0-9]+ (passed|failed)|WARNING|ERROR|Tracing|^	|Create .*\.apk|Build complete' | grep -v 'setuptools.config\|coveragerc'
-[ "$rc" = 0 ] || { echo "(exit $rc)"; tail -n 30 build.log; exit 1; }
+blog="$WORK/build-$PKG.log"
+abuild -m -r -c -K > "$blog" 2>&1; rc=$?
+grep -E '[0-9]+ (passed|failed)|WARNING|ERROR|Tracing|^	|Create .*\.apk|Build complete' < "$blog" | grep -v 'setuptools.config\|coveragerc'
+[ "$rc" = 0 ] || { echo "(exit $rc)"; tail -n 30 "$blog"; exit 1; }
 c 'echo "shared objects: $(find pkg -name "*.so*" | wc -l)"'
 for n in $names; do
   a="$HOME/packages/extra/x86_64/$n-$ver.apk"
@@ -64,7 +64,7 @@ c "sudo -n apk add -q --repository \"\$HOME/packages/extra\" $names" &&
 c "cd / && python3 \"$WORK/tests/apk/smoke.py\" $PKG"; smoke=$?
 c "sudo -n apk del -q $names"
 sudo -n apk del -q ".makedepends-$PKG" 2>/dev/null   # abuild -K keeps the build dependencies
-abuild clean >/dev/null; rm -f build.log
+abuild -m clean >/dev/null 2>&1; rm -f "$blog"
 exit "$smoke"
 R
 }

@@ -62,6 +62,7 @@ def pymodbus():
         context = ModbusServerContext(devices=ModbusDeviceContext(hr=block), single=True)
         server = ModbusTcpServer(context, address=("127.0.0.1", port))
         task = asyncio.create_task(server.serve_forever())
+        await asyncio.sleep(0.3)  # let serve_forever() open the listening socket
         client = AsyncModbusTcpClient("127.0.0.1", port=port)
         for _ in range(50):
             if await client.connect():
