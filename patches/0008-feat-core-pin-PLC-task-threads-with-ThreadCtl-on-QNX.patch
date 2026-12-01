@@ -1,0 +1,120 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Aiman Malib <84276911+aimanmalib@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 12:37:07 +0000
+Subject: [PATCH 8/8] feat(core): pin PLC task threads with ThreadCtl on QNX
+
+Task threads already honour a CPU affinity mask on Linux through
+pthread_setaffinity_np(); every other platform logs "unsupported". The
+pinning now sits in plc_set_thread_affinity() (thread_affinity.h), which
+adds a QNX branch using ThreadCtl(_NTO_TCTL_RUNMASK) over the same CPU
+range (0..63). The function returns the error number, so the warning now
+reports the real cause: pthread_setaffinity_np() returns its error and
+does not set errno. Linux behaviour is otherwise unchanged.
+---
+ core/src/plc_app/plc_state_manager.cpp | 22 +++++-------
+ core/src/plc_app/thread_affinity.h     | 49 ++++++++++++++++++++++++++
+ 2 files changed, 57 insertions(+), 14 deletions(-)
+ create mode 100644 core/src/plc_app/thread_affinity.h
+
+diff --git a/core/src/plc_app/plc_state_manager.cpp b/core/src/plc_app/plc_state_manager.cpp
+index 92a0ef3..1effa78 100644
+--- a/core/src/plc_app/plc_state_manager.cpp
++++ b/core/src/plc_app/plc_state_manager.cpp
+@@ -38,6 +38,7 @@ extern "C" {
+ #include "plcapp_manager.h"
+ #include "scan_cycle_manager.h"
+ #include "task_policy.h"
++#include "thread_affinity.h"
+ #include "utils/log.h"
+ #include "utils/rt_mutex.h"
+ #include "utils/utils.h"
+@@ -227,24 +228,17 @@ static void plc_task_body(PlcTaskCtx *ctx)
+ 
+     if (ctx->cpu_affinity_mask != 0)
+     {
+-        // CPU affinity is Linux-only (cpu_set_t family). SCHED_FIFO is
+-        // also unavailable on Windows, so skip silently off-Linux.
+-#if !defined(__CYGWIN__) && !defined(__MSYS__) && defined(__linux__)
+-        cpu_set_t cs;
+-        CPU_ZERO(&cs);
+-        for (int cpu = 0; cpu < 64 && cpu < CPU_SETSIZE; ++cpu)
++        int af_rc = plc_set_thread_affinity(ctx->cpu_affinity_mask);
++        if (af_rc == ENOTSUP)
+         {
+-            if (ctx->cpu_affinity_mask & (1ULL << cpu)) CPU_SET(cpu, &cs);
++            log_info("[task %s] CPU affinity requested but unsupported on this platform",
++                     ctx->name);
+         }
+-        if (pthread_setaffinity_np(pthread_self(), sizeof cs, &cs) != 0)
++        else if (af_rc != 0)
+         {
+-            log_warn("[task %s] pthread_setaffinity_np failed: %s",
+-                     ctx->name, strerror(errno));
++            log_warn("[task %s] setting CPU affinity 0x%llx failed: %s", ctx->name,
++                     (unsigned long long)ctx->cpu_affinity_mask, strerror(af_rc));
+         }
+-#else
+-        log_info("[task %s] CPU affinity requested but unsupported on this platform",
+-                 ctx->name);
+-#endif
+     }
+ 
+     /* Recovery point for SIGSEGV/SIGFPE from IEC code and for the watchdog abort
+diff --git a/core/src/plc_app/thread_affinity.h b/core/src/plc_app/thread_affinity.h
+new file mode 100644
+index 0000000..3c98ac2
+--- /dev/null
++++ b/core/src/plc_app/thread_affinity.h
+@@ -0,0 +1,49 @@
++// SPDX-License-Identifier: GPL-3.0-only
++// Copyright (c) 2026 Autonomy®
++
++#ifndef THREAD_AFFINITY_H
++#define THREAD_AFFINITY_H
++
++/* Pin the calling thread to the CPUs set in a 64-bit mask (bit n = CPU n).
++ *
++ * Returns 0 on success, ENOTSUP where the platform has no affinity call, or the
++ * error number from the platform call. A zero mask is a no-op that returns 0.
++ *
++ * Linux: pthread_setaffinity_np(). QNX: ThreadCtl(_NTO_TCTL_RUNMASK), which
++ * takes the run mask by value; on 64-bit QNX that covers CPUs 0..63, the same
++ * range as the Linux branch. */
++
++#include <errno.h>
++#include <stdint.h>
++
++#if defined(__QNX__)
++#include <sys/neutrino.h>
++#elif !defined(__CYGWIN__) && !defined(__MSYS__) && defined(__linux__)
++#include <pthread.h>
++#include <sched.h>
++#endif
++
++static inline int plc_set_thread_affinity(uint64_t mask)
++{
++    if (mask == 0)
++    {
++        return 0;
++    }
++#if defined(__QNX__)
++    /* ThreadCtl_r() returns the error number instead of setting errno. */
++    int rc = ThreadCtl_r(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)mask);
++    return rc < 0 ? -rc : rc;
++#elif !defined(__CYGWIN__) && !defined(__MSYS__) && defined(__linux__)
++    cpu_set_t cs;
++    CPU_ZERO(&cs);
++    for (int cpu = 0; cpu < 64 && cpu < CPU_SETSIZE; ++cpu)
++    {
++        if (mask & (1ULL << cpu)) CPU_SET(cpu, &cs);
++    }
++    return pthread_setaffinity_np(pthread_self(), sizeof cs, &cs);
++#else
++    return ENOTSUP;
++#endif
++}
++
++#endif /* THREAD_AFFINITY_H */
+-- 
+2.43.0
+
