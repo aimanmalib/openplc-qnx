@@ -17,7 +17,8 @@
       "copied": "Copied",
       "source": "Source on GitHub",
       "home": "All codelabs",
-      "other_lang": "Bahasa Melayu"
+      "other_lang": "Bahasa Melayu",
+      "built_for": "Built for the QNX Global Hackathon 2026."
     },
     "ms": {
       "steps": "Langkah",
@@ -29,14 +30,14 @@
       "copied": "Disalin",
       "source": "Sumber di GitHub",
       "home": "Semua codelab",
-      "other_lang": "English"
+      "other_lang": "English",
+      "built_for": "Dibina untuk QNX Global Hackathon 2026."
     }
   },
   "index": {
     "title": "OpenPLC Runtime v4 on QNX 8.0",
     "intro": "I ported OpenPLC Runtime v4, an open-source PLC, to QNX 8.0. The PLC core builds natively with clang on the QNX Quick Start Target Image, and a QNX resource manager shows every PLC input and output as a file under /dev/openplc. These codelabs walk you through it in QEMU, with no hardware.",
-    "codelabs_heading": "Codelabs",
-    "built_for": "Built for the QNX Global Hackathon 2026."
+    "codelabs_heading": "Codelabs"
   },
   "pages": [
     {"lang": "en", "source": "codelab/en/run-openplc-on-qnx.md", "output": "docs/codelab/en/index.html", "other": "docs/codelab/ms/index.html"},

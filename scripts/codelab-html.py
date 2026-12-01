@@ -29,7 +29,7 @@ FENCE = re.compile(r"^```(\S*)\s*$")
 DURATION = re.compile(r"^Duration:\s*(\d+):(\d{2})\s*$")
 IMAGE = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)\s*$")
 ITEM = re.compile(r"^(\s*)(-|\d+\.)\s+(.*)$")
-INLINE = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)")
+INLINE = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\s][^*]*?)\*")
 SAFE_URL = re.compile(r"^(https://|http://|#|[A-Za-z0-9_./-]+$)")
 
 
@@ -38,7 +38,7 @@ class PageError(ValueError):
 
 
 def inline(text):
-    """Escape text and render `code`, **bold** and [links](url)."""
+    """Escape text and render `code`, **bold**, *italic* (foreign terms in the Malay page) and [links](url)."""
     out, pos = [], 0
     for m in INLINE.finditer(text):
         out.append(html.escape(text[pos:m.start()], quote=False))
@@ -46,6 +46,8 @@ def inline(text):
             out.append(f"<code>{html.escape(m.group(1), quote=False)}</code>")
         elif m.group(2) is not None:
             out.append(f"<strong>{inline(m.group(2))}</strong>")
+        elif m.group(5) is not None:
+            out.append(f"<em>{inline(m.group(5))}</em>")
         else:
             url = m.group(4)
             if not SAFE_URL.match(url):
@@ -171,8 +173,9 @@ def render_blocks(blocks, labels, out_dir):
             alt, src = value
             if not SAFE_URL.match(src) or src.startswith("http"):
                 raise PageError(f"images must be files next to the page: {src}")
-            if not (out_dir / src).is_file():
-                raise PageError(f"image not found: {out_dir / src}")
+            target = Path(os.path.normpath(out_dir / src))
+            if not target.is_file():
+                raise PageError(f"image not found: {target}")
             out.append(f'<figure><img src="{html.escape(src)}" alt="{html.escape(alt)}" loading="lazy">'
                        f"<figcaption>{inline(alt)}</figcaption></figure>")
     if see:
@@ -259,7 +262,7 @@ def render_page(page, site, out_path, other_exists):
             f'<div class="page"><details class="toc" open><summary>{html.escape(labels["steps"])}</summary>'
             f'<ol>{toc}</ol></details>\n<main>\n' + "\n".join(sections) + "\n</main></div>\n"
             f'<footer class="foot"><div class="foot-in"><p>{html.escape(site["disclaimer"][lang])}</p>'
-            f'<p>{html.escape(site["index"]["built_for"])}</p></div></footer>\n'
+            f'<p>{html.escape(labels["built_for"])}</p></div></footer>\n'
             f'<script type="application/json" id="labels">{json.dumps({"copy": labels["copy"], "copied": labels["copied"]})}</script>\n'
             f"{SCRIPT}\n</body>\n</html>\n")
 
@@ -282,7 +285,7 @@ def render_index(site, written):
             f'<p class="summary">{html.escape(idx["intro"])}</p>\n'
             f'<p class="warn">{html.escape(site["disclaimer"]["en"])}</p></div>\n'
             f'<main><h2>{html.escape(idx["codelabs_heading"])}</h2>\n<ul class="labs">{"".join(items)}</ul></main></div>\n'
-            f'<footer class="foot"><div class="foot-in"><p>{html.escape(idx["built_for"])}</p></div></footer>\n</body>\n</html>\n')
+            f'<footer class="foot"><div class="foot-in"><p>{html.escape(site["labels"]["en"]["built_for"])}</p></div></footer>\n</body>\n</html>\n')
 
 
 def build(site):
