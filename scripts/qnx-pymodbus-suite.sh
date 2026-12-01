@@ -34,23 +34,29 @@ c() { echo "> $*"; sh -c "$*" 2>&1; r=$?; [ "$r" = 0 ] || echo "(exit $r)"; retu
 # One physical directory: /tmp is a link on this image and symlink() through it fails (venv).
 rm -rf "$S" && mkdir -p "$S" && cd "$S" || exit 1
 # examples/helper.py finds the TLS test certificates only when the checkout directory is named
-# "pymodbus" (as in a git clone), so the release tree is unpacked under that name.
-tar -xzf "$DIST" && mv "$TOP" pymodbus || exit 1
+# "pymodbus" (as in a git clone), so the release tree is unpacked under that name. Only the tests,
+# examples and pyproject.toml are unpacked: without the source package next to them, "import
+# pymodbus" resolves to the installed package (the next lines print which file it loads).
+tar -xzf "$DIST" "$TOP/test" "$TOP/examples" "$TOP/pyproject.toml" && mv "$TOP" pymodbus || exit 1
 c "sudo -n apk add -q --repository \"$REPO\" python3-pymodbus python3-pyserial" || exit 1
 c 'python3 -m venv --system-site-packages venv' || exit 1
-tools=$(venv/bin/python3 - <<'P'
+tools=$("$S/venv/bin/python3" - <<'P'
 import tomllib
 dev = tomllib.load(open("pymodbus/pyproject.toml", "rb"))["project"]["optional-dependencies"]["development"]
 print(" ".join(d for d in dev if d.split(">")[0] in ("pytest-asyncio", "pytest-timeout")))
 P
 )
 [ "$(echo "$tools" | wc -w)" = 2 ] || { echo "expected 2 test tools in pyproject.toml, got: $tools"; exit 1; }
-c "venv/bin/pip install -q --disable-pip-version-check '${tools% *}' '${tools#* }'" || exit 1
-c 'venv/bin/pip list --disable-pip-version-check 2>/dev/null | grep -E "^(pytest|pytest-asyncio|pytest-timeout) "'
+c "\"$S/venv/bin/pip\" install -q --disable-pip-version-check '${tools% *}' '${tools#* }'" || exit 1
+c '"$S/venv/bin/pip" list --disable-pip-version-check 2>/dev/null | grep -E "^(pytest|pytest-asyncio|pytest-timeout) "'
 cd pymodbus || exit 1
-c '../venv/bin/python3 -c "import pymodbus; print(pymodbus.__version__, pymodbus.__file__)"'
+c '"$S/venv/bin/python3" -c "import pymodbus; print(pymodbus.__version__, pymodbus.__file__)"'
+case $("$S/venv/bin/python3" -c "import pymodbus; print(pymodbus.__file__)" 2>/dev/null) in
+  /usr/lib/python3*/site-packages/pymodbus/*) ;;
+  *) echo "pymodbus is not imported from the installed package; stopping"; exit 1 ;;
+esac
 echo "> pytest (simulator tests left out: aiohttp is not packaged for QNX)"
-../venv/bin/python3 -m pytest -q -p no:cacheprovider -o addopts= --timeout=120 --tb=line -rfE \
+"$S/venv/bin/python3" -m pytest -q -p no:cacheprovider -o addopts= --timeout=120 --tb=line -rfE \
   --ignore=test/simulator --ignore=test/server/test_simulator_api.py --ignore=test/server/test_simulator.py \
   > "$S/pytest.out" 2>&1; prc=$?
 grep -E '^(FAILED|ERROR) |^E  |^/.*Error|[0-9]+ (passed|failed)' "$S/pytest.out"

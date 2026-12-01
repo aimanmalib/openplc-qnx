@@ -52,7 +52,7 @@ case " $opts " in *" !check "*) echo "options: !check — reason in the APKBUILD
 echo "> abuild -r -c -K"
 blog="$WORK/build-$PKG.log"
 abuild -m -r -c -K > "$blog" 2>&1; rc=$?
-grep -E '[0-9]+ (passed|failed)|WARNING|ERROR|Tracing|^	|Create .*\.apk|Build complete' < "$blog" | grep -v 'setuptools.config\|coveragerc'
+sed 's/\x1b\[[0-9;]*m//g' "$blog" | grep -E '[0-9]+ (passed|failed)|WARNING|ERROR|Tracing|^	|Create .*\.apk|Build complete' | grep -v 'setuptools.config\|coveragerc'
 [ "$rc" = 0 ] || { echo "(exit $rc)"; tail -n 30 "$blog"; exit 1; }
 c 'echo "shared objects: $(find pkg -name "*.so*" | wc -l)"'
 for n in $names; do
