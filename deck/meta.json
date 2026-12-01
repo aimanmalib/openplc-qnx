@@ -1,0 +1,46 @@
+[
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nOpenPLC Runtime v4 on QNX 8.0\n\nAn open-source PLC, built and running natively on QNX, with its inputs and outputs served as QNX files.\n\nThe tank demo page, served by the QNX target\n\nCategory: Open-Source Contribution & Ports. Built in Malaysia by Aiman Malib.\n\nEducational prototype, not for controlling real machinery.",
+  "links": []
+ },
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nWhat I ported\n\nOpenPLC is an open-source PLC. Its v4 runtime already uses a real-time scheduler, so I brought it to QNX 8.0.\n\nThe PLC core and the user's program are compiled on the target with QNX clang. Nothing is cross-compiled.\nThe REST server, program upload, Modbus TCP and the debug WebSocket run on the target.\nUpstream is pinned at tag v4.3.2; this repository holds patches and scripts only.\nThe tank program in OpenPLC Editor; its build is what the target compiles",
+  "links": []
+ },
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nEight patches, each from an error on the target\n\nEach patch is guarded for QNX, so Linux builds are unchanged.\n\nSockets live in libsocket; QNX clang ignores -rdynamic, so runtime symbols are exported another way.\nNo /proc/meminfo on QNX: the compile script reads total memory with pidin.\nQNX refuses SCHED_OTHER priority 0, so the transition worker gets a valid priority.\nCPU affinity for PLC task threads uses ThreadCtl next to upstream's Linux branch.\nHow the port fits together on the target",
+  "links": []
+ },
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nInnovation & AI Creativity\nPLC inputs and outputs as QNX files\n\nThe qnx_resmgr plugin is a QNX resource manager inside the runtime. Any program, even a shell script, can be a sensor.\n\nresmgr_attach with io_read and io_write handlers serves status, ix, qx, iw and qw.\nIts channel uses a fixed priority, so a busy client cannot raise the service thread above the PLC threads.\nBad paths, values and writes to outputs each get their own error code.\nCommands from the codelab, output from the fresh image run",
+  "links": []
+ },
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nA crash in one service leaves the PLC running\n\nOn QNX each driver and service is an ordinary process, and the port is built the same way.\n\nWhen I kill the REST server with kill -9, the PLC core keeps scanning.\nThe service supervisor (slm) starts the server again and it reattaches to the same PLC core.\nI show the mechanisms, not their timing; this project publishes no timing figures.\nLines from the target log of the tank scenarios",
+  "links": []
+ },
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nChecked with OpenPLC's own tests, on the target\n21 of 21\nend-to-end steps passed (T3)\n6 of 6\nupstream C++ host test programs passed (T1)\n466 of 489\napplicable upstream pytest tests passed (T2); each failure has a written reason\n\nSources: results/status-port.md, results/qnx/T1.md, results/qnx/T2.md",
+  "links": []
+ },
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nDesign\nMade to be learned from\n\nA student with no hardware can follow it from a fresh QSTI image to a running tank.\n\nA codelab in English and in Bahasa Melayu, with \"what you should see\" after each step.\nThe English codelab's commands were run in order on a fresh image and ended with the tank running (T5).\nOne settings file; an idempotent installer with a dry run; a service that starts at boot.\nA tank page with no outside assets, in English and Malay.\nThe tank page on a phone-sized screen",
+  "links": []
+ },
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nPotential Impact\nWhat runs on the port today\n\nA script generates this table from the test results.\n\nEnabled: PLC core, REST API, program upload, run and stop, Modbus TCP server and master, debug WebSocket, HTTPS, service, retain variables, /dev/openplc.\nOff by choice: OPC UA, S7comm and EtherCAT, outside this port's scope.\nresults/status-port.md, drawn as a card",
+  "links": []
+ },
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nPotential Impact\nWho it helps\n\nStudents and engineers who want to learn real-time control on QNX with a PLC they can read.\n\nOpen-source PLC code, a real-time microkernel and a free emulator: no hardware needed to start.\nPrepared for upstream, not yet opened: three aports recipes, a pyserial QNX patch, a psutil QNX patch and a lesson draft for qnx-agent-skills.\nCode under GPL-3.0-only; codelab text also under CC BY 4.0.",
+  "links": []
+ },
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nInnovation & AI Creativity\nHow this was built\n\nI built this with AI coding agents, and I want to be clear about who did what.\n\nClaude Code, an AI coding agent from Anthropic, wrote the patches, scripts, plugin, demo and documentation.\nIt worked over SSH on a QNX target in QEMU on my laptop and followed the porting rules in qnx/qnx-agent-skills.\nA separate reviewer agent checked every slice of work before it counted as done.\nI decided the scope, set the rules, and approve every public step. Every claim links to a target log.",
+  "links": []
+ },
+ {
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nHonest scope\nLimitations\nTested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.\nQEMU is an emulator. This project makes no timing claims about QNX.\nAfter a kill -9 of the REST server, a later program upload can stall until a restart (open issue).\nNo public CI: QNX software cannot run on public CI under its licence.\nEducational prototype, not for controlling real machinery.",
+  "links": []
+ }
+]

@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Deck theme: the codelab and tank page palette (codelab/site/codelab.css) under the names the deck engine reads.
+   Display face: Barlow Semi Condensed 700 (OFL, docs/codelab/fonts/OFL.txt). */
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 700;
+  src: url("../docs/codelab/fonts/barlow-semi-condensed-700-latin.woff2") format("woff2");
+}
+:root {
+  --panel: #dcdeda; --surface: #eceeea; --ink: #1a221f; --quiet: #4c5550; --rule: #a3a9a4;
+  --liquid: #5a7f94; --link: #1f5f8b;
+  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --background: var(--panel); --paper: var(--panel); --bg: var(--panel);
+  --foreground: var(--ink); --text: var(--ink);
+  --accent: var(--link); --primary: var(--link);
+  --muted: var(--quiet); --muted-foreground: var(--quiet);
+  --border: var(--rule); --line: var(--rule);
+  --font-display: var(--display); --font-heading: var(--display);
+  --font-sans: var(--font); --font-body: var(--font);
+  --font-mono: var(--mono);
+}
