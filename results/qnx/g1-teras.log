@@ -1,0 +1,31 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 8560d15b62cf6406fc96a5fcded6f81c7fef93e9
+# utc: 2026-12-01T08:59:18Z
+# Educational prototype, not for controlling real machinery.
+
+## on the target (root through sudo)
+> git -C "$PREFIX" log --oneline "$TAG..HEAD"
+59742b4 fix(socket): give the transition worker a valid priority on QNX
+1dd6f1e fix(compile): pass -fno-gnu-unique to GCC only
+cb693ca fix(compile): read total memory with pidin on QNX
+67cf109 build: link libsocket and export runtime symbols on QNX
+5de5559 fix(retain): compare the blob length as size_t
+45d267d fix(utils): skip prctl timer slack on QNX
+9b14104 build: skip _FORTIFY_SOURCE on QNX
+> ls -l "$PREFIX/build/plc_main"
+-rwxr-xr-x  1 root root 167320 2026-12-01 08:52 /opt/openplc-runtime/build/plc_main
+> cc --version | head -n 1
+QNX clang version 22.1.8
+> openplc-ctl start
+started (pid 17096734); https://<guest>:8443
+> openplc-ctl status
+running (pid 17096734)
+
+## REST API from this machine, through an SSH tunnel to the target
+[08:59:30Z] runtime version: {"version": "v4.3.2"}
+[08:59:30Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[08:59:32Z] create the first admin: HTTP 201, log in: HTTP 200
+[08:59:32Z] login: JWT received
+[08:59:32Z] ping: HTTP 200 {"status": "PING:OK"}
+exit=0
