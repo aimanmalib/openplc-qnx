@@ -8,7 +8,7 @@
 #             between its thresholds (the program: pump on below 300, off above 800, alarm above 950)
 #   (c)       echo 1 > /dev/openplc/ix/0.3: the stop input (simulated) holds the pump off; back to 0
 #             and the PLC runs the pump again
-#   (b)       busy loops at a low priority on every CPU; the tank keeps regulating
+#   (b)       LOAD_N busy loops (default 4) at a low priority; the tank keeps regulating
 #   (a)       kill -9 of the REST server; the supervisor restarts it and the tank regulates again
 #
 # Settings by env: DEVFS, TANK_DIR, PYTHON, CTL, LOW/HIGH/MARGIN (level bounds), LOAD_PRIO,

@@ -15,8 +15,15 @@ Educational prototype, not for controlling real machinery.
 ## Status
 
 Works on the QNX 8.0 target with the tank demo program: `scripts/qnx-resmgr.sh` builds it there,
-uploads the program and runs `tests/devfs.sh` (`results/qnx/resmgr-fungsi.log`). The stress test
-under load is still to come. Decisions: `docs/decisions/0014-dev-openplc-resource-manager.md`.
+uploads the program and runs `tests/devfs.sh` (`results/qnx/resmgr-fungsi.log`).
+`scripts/qnx-resmgr-stress.sh` adds the stress run (`results/qnx/resmgr-tekanan.log`: 25 stop/start
+pairs while a client holds files open, two processes doing 1,000 write/read cycles each) and the
+tank plant on the target through these files with three resilience scenarios
+(`results/qnx/tangki-devfs.log`). Decisions: `docs/decisions/0014-dev-openplc-resource-manager.md`,
+`docs/decisions/0015-dev-openplc-stress-and-resilience.md`.
+
+Reads answer plain `read()` from the file offset; `pread()` gets `ENOSYS`. After the plugin stops,
+a descriptor a client still holds fails with `EBADF` (it does not hang).
 
 ```sh
 ls /dev/openplc                 # iw  ix  qw  qx  status
@@ -67,6 +74,7 @@ make OPENPLC_SRC=../../upstream test             # lifecycle harness on a Linux 
 `tests/lifecycle.c` loads and unloads the plugin 25 times in a row with the thread running, and
 checks the shadow image rules (`ENOENT` for addresses out of range, `EINVAL` for bad values) and
 the settings parser. On QNX as root each pair really attaches and detaches
-`/dev/openplc-lifecycle` (`tests/lifecycle.json`). `tests/devfs.sh` is the functional test on the
-target. On the Linux host the resource manager is not built and the thread only waits for stop
+`/dev/openplc-lifecycle` (`tests/lifecycle.json`); `tests/lifecycle ./libqnx_resmgr.so --hold-open`
+repeats the 25 pairs with a child process holding files open through each stop. `tests/devfs.sh` is
+the functional test on the target and `tests/rw2.sh` the two-process test. On the Linux host the resource manager is not built and the thread only waits for stop
 (`scripts/resmgr-lifecycle.sh` → `results/linux/resmgr-lifecycle.log`).

@@ -1,0 +1,72 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 82c380a4c47c821da81ad488c6d43c457a64d06f
+# utc: 2026-12-01T11:11:35Z
+# Educational prototype, not for controlling real machinery.
+
+## tank: plant.py --io devfs on the target
+PASS plant.py --io devfs started (plant: running, io=devfs)
+PASS normal: pump seen on and off
+PASS normal: level stayed in 200..900 (305..803)
+PASS normal: alarm qx/0.1 stayed 0
+PASS normal: plc RUNNING throughout
+## (c) stop input (simulated): echo 1 > /dev/openplc/ix/0.3
+PASS (c) pump qx/0.0 stayed 0 while ix/0.3 = 1
+PASS (c) level fell (736 -> 350)
+PASS (c) ix/0.3 back to 0: the PLC ran the pump again
+## (b) 4 busy loops at priority 5 (the PLC core runs SCHED_FIFO above them)
+INFO busy loops running: 4
+PASS (b) under load: pump seen on and off
+PASS (b) under load: level stayed in 200..900 (296..802)
+PASS (b) under load: alarm qx/0.1 stayed 0
+PASS (b) under load: plc RUNNING throughout
+PASS (b) scan cycles counted under load (the count grew)
+## (a) kill -9 of the REST server
+INFO REST server pid 21168162, PLC core plc_main pid(s) 21270563 
+INFO 2 s after kill -9 21168162: /dev/openplc/status plc=RUNNING
+PASS (a) supervisor restarted the REST server (pid 21168162 -> 25022497) and it answers
+PASS (a) /dev/openplc/status plc=RUNNING after the restart
+PASS (a) one PLC core, the same process before and after (plc_main 21270563 )
+PASS (a) after the restart: pump seen on and off
+PASS (a) after the restart: level stayed in 200..900 (302..792)
+PASS (a) after the restart: alarm qx/0.1 stayed 0
+PASS (a) after the restart: plc RUNNING throughout
+PASS plant.py ran through every scenario
+scenarios: 0 failure(s)
+
+## after (a): a program upload to the PLC core the restarted server reattached to
+# Open issue (ADR 0015): the core can stay TRANSITIONING here. Recorded, not counted.
+[11:14:12Z] runtime version: {"version": "v4.3.2"}
+[11:14:12Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[11:14:13Z] log in as the stored admin: HTTP 200
+[11:14:13Z] login: JWT received
+[11:14:15Z] upload program.zip (99674 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[11:14:31Z] compilation: SUCCESS exit_code=0
+[11:14:32Z] start-plc: HTTP 200 {"status": "START:OK"}
+[11:15:03Z] PLC did not reach RUNNING within 30 s
+INFO upload after (a): did not reach RUNNING (open issue, ADR 0015); PLC core threads:
+pid-tid     thread name          STATE          Blocked                     
+21270563-01 1                    NANOSLEEP                                  
+21270563-02 2                    NANOSLEEP                                  
+21270563-03 plc_watchdog         NANOSLEEP                                  
+21270563-04 4                    REPLY          81931                       
+21270563-05 5                    NANOSLEEP                                  
+21270563-06 6                    REPLY          81931                       
+21270563-07 hread-7 (run_server) REPLY          21270563                    
+21270563-08 epoll-mgr            RECEIVE        1                           
+ls: /dev/openplc: No such file or directory
+
+## recovery: openplc-ctl restart, then the same upload must reach RUNNING
+stopped
+started (pid 26685474); https://<guest>:8443
+[11:15:16Z] runtime version: {"version": "v4.3.2"}
+[11:15:17Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[11:15:18Z] log in as the stored admin: HTTP 200
+[11:15:18Z] login: JWT received
+[11:15:19Z] upload program.zip (99674 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[11:15:32Z] compilation: SUCCESS exit_code=0
+[11:15:32Z] start-plc: HTTP 200 {"status": "START:OK"}
+[11:15:32Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[11:15:43Z] status after  10.2 s: STATUS:RUNNING
+[11:15:43Z] hold: 1 status reads over 10.0 s, all RUNNING: yes
+exit=0

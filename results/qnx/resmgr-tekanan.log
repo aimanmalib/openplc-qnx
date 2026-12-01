@@ -1,0 +1,36 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 82c380a4c47c821da81ad488c6d43c457a64d06f
+# utc: 2026-12-01T11:10:49Z
+# Educational prototype, not for controlling real machinery.
+
+## build on the target; 25 start/stop pairs with a client holding files open (root)
+> QNX clang version 22.1.8
+PASS 25 stops returned while a client held files open
+PASS mount point gone after every stop
+PASS every holder opened status and ix/0.0, read status, and reported back
+PASS busy holders read status until the stop
+PASS read on a held descriptor after the stop fails
+PASS write on a held descriptor after the stop fails
+PASS stale descriptor errors: read Bad file descriptor, write Bad file descriptor
+PASS hold-open run set up
+OK: 0 failure(s)
+
+## upload the tank program with conf/qnx_resmgr.json (REST API through an SSH tunnel)
+[11:11:02Z] runtime version: {"version": "v4.3.2"}
+[11:11:02Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[11:11:03Z] log in as the stored admin: HTTP 200
+[11:11:03Z] login: JWT received
+[11:11:04Z] upload program.zip (99674 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[11:11:20Z] compilation: SUCCESS exit_code=0
+[11:11:21Z] start-plc: HTTP 200 {"status": "START:OK"}
+[11:11:21Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[11:11:31Z] status after  10.2 s: STATUS:RUNNING
+[11:11:31Z] hold: 1 status reads over 10.0 s, all RUNNING: yes
+
+## two processes, 1,000 write/read cycles each, PLC running (root)
+PASS process 1: 1000 cycles on iw/1, 0 I/O errors, 0 wrong values
+PASS process 2: 1000 cycles on iw/2, 0 I/O errors, 0 wrong values
+PASS plc still RUNNING after the two processes
+rw2: 0 failure(s)
+exit=0
