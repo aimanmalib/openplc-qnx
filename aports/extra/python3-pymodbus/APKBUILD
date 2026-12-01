@@ -1,0 +1,43 @@
+# Maintainer:
+pkgname=python3-pymodbus
+_pyname=pymodbus
+pkgver=3.16.2
+pkgrel=0
+pkgdesc="A fully featured Modbus protocol stack in Python"
+url="https://github.com/pymodbus-dev/pymodbus"
+arch="noarch"
+license="BSD-3-Clause"
+depends="python3"
+makedepends="
+    python3-gpep517
+    python3-setuptools
+    python3-wheel
+    "
+# The upstream suite needs pytest-asyncio and pytest-timeout (pyproject.toml
+# "development" extra). Neither is packaged for QNX yet, so the suite cannot be
+# collected here; the package is checked with a Modbus TCP client/server round
+# trip on the target instead (see the package notes).
+options="!check"
+checkdepends="python3-pytest python3-pytest-asyncio python3-pytest-timeout python3-pyserial"
+source="$_pyname-$pkgver.tar.gz::https://github.com/pymodbus-dev/pymodbus/archive/v$pkgver.tar.gz"
+builddir="$srcdir/$_pyname-$pkgver"
+
+build() {
+    gpep517 build-wheel \
+        --wheel-dir .dist \
+        --output-fd 3 3>&1 >&2
+}
+
+check() {
+    python3 -m venv --clear --without-pip --system-site-packages .testenv
+    .testenv/bin/python3 -m installer .dist/*.whl
+    .testenv/bin/python3 -m pytest test
+}
+
+package() {
+    python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+91a6714ffeff2086d7400d8d6dec3d7df2230e00c842633437d24d9e338ebecd985ed0b7bd8679503934fd9826b2282c62181ba6a4a017f1ae445f8e1f65b590  pymodbus-3.16.2.tar.gz
+"
