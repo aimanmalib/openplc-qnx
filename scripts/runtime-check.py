@@ -9,7 +9,8 @@ password, never printed; --admin-file keeps it for the next run), log in for a J
 GET /api/ping (--ping), upload the payload as program.zip, wait for the
 runtime's compile to finish, start the PLC, then read /api/status every --every seconds for
 --hold seconds. Every step prints one timestamped line. Exit 0 only if every status read during
-the hold says RUNNING.
+the hold says RUNNING. --watch skips the upload and start: it logs in and reads the status of the
+program that is already running (the T4 soak, scripts/qnx-t4.sh).
 
 The runtime serves a self-signed certificate on localhost; this script talks to a throwaway local
 runtime, so it does not verify the certificate.
@@ -52,6 +53,8 @@ def run(args):
         say(f"ping: HTTP {status} {json.dumps(body)}")
         if status != 200:
             return 1
+    if args.watch:
+        return hold(rt, args)
     if not args.payload:
         return 0
 
@@ -80,6 +83,11 @@ def run(args):
         say("PLC did not reach RUNNING within 30 s")
         return 1
     say(f"status: {json.dumps(body)}")
+    return hold(rt, args)
+
+
+def hold(rt, args):
+    """Read /api/status every --every seconds for --hold seconds; 0 only if every read says RUNNING."""
     start, ok, reads = time.monotonic(), True, 0
     while time.monotonic() - start < args.hold:
         time.sleep(args.every)
@@ -89,8 +97,7 @@ def run(args):
         say(f"status after {time.monotonic() - start:5.1f} s: {state}")
         ok = ok and "RUNNING" in str(state)
     say(f"hold: {reads} status reads over {args.hold} s, all RUNNING: {'yes' if ok else 'no'}")
-    return 0 if ok else 1
-
+    return 0 if ok and (reads > 0 or not args.watch) else 1
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -101,6 +108,8 @@ def main(argv=None):
                         "or create the first admin and store them there")
     parser.add_argument("--ping", action="store_true", help="GET /api/ping after login (REST server to PLC core)")
     parser.add_argument("--hold", type=float, default=60, help="seconds the PLC must stay RUNNING")
+    parser.add_argument("--watch", action="store_true",
+                        help="no upload or start: read the status of the running program for --hold seconds")
     parser.add_argument("--every", type=float, default=10, help="seconds between status reads")
     parser.add_argument("--ready-timeout", type=float, default=120)
     parser.add_argument("--compile-timeout", type=float, default=300)
