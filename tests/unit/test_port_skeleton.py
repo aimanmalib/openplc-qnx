@@ -153,8 +153,17 @@ class InstallScriptTest(unittest.TestCase):
 
         first = self.run_install("--patches")
         self.assertEqual(first.returncode, 0, first.stderr)
+        # A failed earlier run leaves an am session behind; root on the target has no git identity.
+        first_patch = sorted((port / "patches").iterdir())[0]
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@localhost", "am", str(first_patch)],
+                       cwd=prefix, env=env(), capture_output=True)
+        self.assertTrue((prefix / ".git" / "rebase-apply").exists())
         second.write_text(held)
-        grown = self.run_install("--patches")
+        grown = subprocess.run(["sh", str(PORT / "install-qnx.sh"), "--patches"], capture_output=True,
+                               text=True, timeout=60,
+                               env=env(OPENPLC_QNX_CONF=str(self.conf), HOME=str(self.tmp),
+                                       GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1",
+                                       EMAIL="", GIT_AUTHOR_EMAIL="", GIT_COMMITTER_EMAIL=""))
         self.assertEqual(grown.returncode, 0, grown.stderr)
         self.assertIn(f"1 applied, the repository has 2: back to {tag} first", grown.stdout)
         self.assertEqual((prefix / "a.txt").read_text(), "one\ntwo\nthree\n")

@@ -145,7 +145,8 @@ step_patches() {
       || fail "cannot count the patches already applied in $OPENPLC_PREFIX"
     if [ "$applied" = "$#" ]; then echo "    already applied"; return 0; fi
     # A different series (a patch added or dropped) goes onto a clean tag, not on top of the old one.
-    git -C "$OPENPLC_PREFIX" am --abort >/dev/null 2>&1 || true
+    git -C "$OPENPLC_PREFIX" -c user.name=openplc-qnx -c user.email=openplc-qnx@localhost \
+      am --abort >/dev/null 2>&1 || true
     if [ "$applied" != 0 ]; then
       echo "    $applied applied, the repository has $#: back to $UP_TAG first"
       git -C "$OPENPLC_PREFIX" reset --quiet --hard "$UP_TAG" || fail "could not reset $OPENPLC_PREFIX to $UP_TAG"
