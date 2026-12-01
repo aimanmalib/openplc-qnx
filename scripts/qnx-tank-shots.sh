@@ -3,11 +3,12 @@
 # Screenshots of the tank page served by the QNX target, for the codelab (slice P17).
 #
 #   scripts/qnx-tank-shots.sh          writes docs/codelab/en/img/tank-on-qnx.png and results/qnx/tank-shots.log
+#   scripts/qnx-tank-shots.sh --gif    writes docs/img/tank-on-qnx.gif and results/qnx/tank-gif.log (README, slice P20)
 #
 # Copies the committed tree to the target, restarts the runtime and uploads the tank program as
 # the Editor built it (modbus_master on), then runs demo/tank/plant.py and demo/tank/web.py
 # (--io modbus) on the target as the login user for HOLD_S seconds. The page is reached through
-# an SSH tunnel and captured by scripts/tank-shots.py (host Playwright; run this script through the
+# an SSH tunnel and captured by scripts/tank-shots.py or scripts/tank-gif.py (host Playwright; run this script through the
 # host's browser-test queue). The runtime login for web.py goes over stdin, never on a command line.
 # Educational prototype, not for controlling real machinery.
 set -euo pipefail
@@ -17,13 +18,20 @@ set -euo pipefail
 HOLD_S=${HOLD_S:-150}
 WEB_PORT=${OPENPLC_TANK_WEB_PORT:-8080}
 ADMIN_FILE=${OPENPLC_QNX_ADMIN_FILE:-$HOME/.local/state/openplc-qnx/runtime-admin.json}
+MODE=shots
+case "${1:-}" in
+  '') ;;
+  --gif) MODE=gif ;;
+  *) die "usage: $0 [--gif]" ;;
+esac
 IMG_DIR=$REPO_ROOT/docs/codelab/en/img
+[ "$MODE" = gif ] && IMG_DIR=$REPO_ROOT/docs/img
 case "$HOLD_S" in ''|*[!0-9]*|0) die "HOLD_S is whole seconds above 0" ;; esac
 [ -f "$ADMIN_FILE" ] || die "no runtime admin file at $ADMIN_FILE; run scripts/qnx-t4.sh or qnx-check.sh first"
 
 qnx_require_target
 mkdir -p "$RESULTS_QNX" "$IMG_DIR"
-log="$RESULTS_QNX/tank-shots.log"
+log="$RESULTS_QNX/tank-$MODE.log"
 work=$(mktemp -d)
 tank_pid=
 trap 'rm -rf "$work"; [ -n "$tank_pid" ] && kill "$tank_pid" 2>/dev/null; [ -n "${QNX_TUNNEL_PID:-}" ] && kill "$QNX_TUNNEL_PID" 2>/dev/null; true' EXIT
@@ -32,7 +40,8 @@ rc=0
 {
   qnx_log_header
   echo "# Educational prototype, not for controlling real machinery."
-  echo "# Tank page served by the QNX target, captured for the codelab."
+  if [ "$MODE" = gif ]; then echo "# Tank page served by the QNX target, recorded as a GIF for the README."
+  else echo "# Tank page served by the QNX target, captured for the codelab."; fi
   echo
   echo "## restart the runtime and upload the tank program (demo/tank/payload/program.zip)"
   qnx_push_repo
@@ -61,9 +70,14 @@ rc=0
     if [ "$up" = 1 ]; then
       echo "page answers through the tunnel"
       sleep 20   # a few pump cycles, so the page shows a moving level and a PLC state
-      python3 "$REPO_ROOT/scripts/tank-shots.py" "http://127.0.0.1:${!lp}" "$work/shots" || rc=$?
-      cp "$work/shots/tank-1280.png" "$IMG_DIR/tank-on-qnx.png"
-      echo "wrote docs/codelab/en/img/tank-on-qnx.png"
+      if [ "$MODE" = gif ]; then
+        python3 "$REPO_ROOT/scripts/tank-gif.py" "http://127.0.0.1:${!lp}" "$IMG_DIR/tank-on-qnx.gif" || rc=$?
+        echo "wrote docs/img/tank-on-qnx.gif"
+      else
+        python3 "$REPO_ROOT/scripts/tank-shots.py" "http://127.0.0.1:${!lp}" "$work/shots" || rc=$?
+        cp "$work/shots/tank-1280.png" "$IMG_DIR/tank-on-qnx.png"
+        echo "wrote docs/codelab/en/img/tank-on-qnx.png"
+      fi
     else
       echo "the tank page did not answer"; rc=1
     fi
