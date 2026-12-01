@@ -39,6 +39,13 @@ class StepsFiles(unittest.TestCase):
         at = [next(i for i, c in enumerate(cmds) if c.startswith(o)) for o in order]
         self.assertEqual(at, sorted(at))
 
+    def test_no_scan_counter_on_screen(self):
+        # /dev/openplc/status carries cycles=N; the take may only show its plc= line (PRD K0 M1)
+        for path in STEPS:
+            for ln in lines(path):
+                if "/dev/openplc/status" in ln:
+                    self.assertTrue(ln.startswith("grep plc= "), f"{path.name}: {ln}")
+
     def test_stop_input_is_released_in_the_take(self):
         text = STEPS[1].read_text()
         self.assertLess(text.index("echo 1 > /dev/openplc/ix/0.3"), text.index("echo 0 > /dev/openplc/ix/0.3"))

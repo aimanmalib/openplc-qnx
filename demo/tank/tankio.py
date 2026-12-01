@@ -135,10 +135,17 @@ class DevfsIo:
         return {"pump": bool(pump), "alarm": bool(alarm)}
 
     def runtime_status(self):
+        """The PLC state word from the status file's "plc=" line (for example RUNNING), as the REST
+        path shows it. The other lines (plugin state, scan counter, image sizes) are not shown."""
         try:
-            return (self.root / "status").read_text().strip() or None
+            text = (self.root / "status").read_text()
         except OSError:
             return None
+        for line in text.splitlines():
+            key, _, value = line.partition("=")
+            if key.strip() == "plc" and value.strip():
+                return value.strip()
+        return None
 
 
 def _local(host):

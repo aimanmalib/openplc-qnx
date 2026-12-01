@@ -172,7 +172,7 @@ class Devfs(unittest.TestCase):
                 Path(root, name).mkdir()
             Path(root, "qx", "0.0").write_text("1\n")
             Path(root, "qx", "0.1").write_text("0\n")
-            Path(root, "status").write_text("RUNNING\n")
+            Path(root, "status").write_text("plugin=running\nplc=RUNNING\ncycles=12\nversion=0.1.0\n")
             s = tankio.load_settings()
             s["devfs"]["root"] = root
             io = tankio.DevfsIo(s)
@@ -182,6 +182,17 @@ class Devfs(unittest.TestCase):
             self.assertEqual(Path(root, "ix", "0.3").read_text(), "1\n")
             self.assertEqual(io.read_outputs(), {"pump": True, "alarm": False})
             self.assertEqual(web.tank_state(io, None)["runtime"], "RUNNING")
+
+    def test_status_shows_only_the_plc_state(self):
+        # the resmgr status file (plugins/qnx_resmgr) has key=value lines; the page shows the plc word only,
+        # never the scan counter (no timing or count figures in public material, PRD K0 M1)
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "status").write_text("plugin=running\nplc=STOPPED\ncycles=3681\nix_bytes=8\n")
+            s = tankio.load_settings()
+            s["devfs"]["root"] = root
+            self.assertEqual(tankio.DevfsIo(s).runtime_status(), "STOPPED")
+            Path(root, "status").write_text("plugin=running\n")
+            self.assertIsNone(tankio.DevfsIo(s).runtime_status())
 
     def test_missing_device_reads_as_none(self):
         s = tankio.load_settings()
