@@ -84,10 +84,11 @@ sh port/qnx/install-qnx.sh
 
 ### What you should see
 
-One `==>` line per step: `apk` packages, upstream tag, patches, native build, Python venv, psutil,
-HTTPS certificate, then data directories, `plugins.conf` and the control script. The last line
-names the next command.
-Run the installer again and every step reports that its result is already there.
+One `==>` line per step: `apk` packages, a copy of this repository in `/opt/openplc-qnx`, upstream
+tag, patches, native build, Python venv, psutil, HTTPS certificate, then data directories,
+`plugins.conf` and the control script. The last line names the next command.
+Run the installer again and every step reports that its result is already there, except the
+repository copy, which is refreshed so that a `git pull` brings in new patches.
 
 ## Start the service
 Duration: 3:00

@@ -89,11 +89,28 @@ class InstallScriptTest(unittest.TestCase):
         r = self.run_install("--dry-run")
         self.assertEqual(r.returncode, 0, r.stderr)
         steps = [line for line in r.stdout.splitlines() if line.startswith("==> ")]
-        self.assertEqual(len(steps), 10)
-        for word, step in zip(("apk", "upstream", "patches", "native build", "venv", "psutil",
+        self.assertEqual(len(steps), 11)
+        for word, step in zip(("apk", "this repository", "upstream", "patches", "native build", "venv", "psutil",
                                "HTTPS certificate", "plugins.conf", "start at boot", "done"), steps):
             self.assertIn(word, step)
         self.assertFalse((self.tmp / "prefix").exists())
+
+    def test_dry_run_copies_a_clone_into_the_port_dir(self):
+        """T5 regression: a reader's clone in ~ must reach OPENPLC_PORT_DIR, or no patch is applied."""
+        port = self.tmp / "port"
+        self.conf.write_text(self.conf.read_text() + f"OPENPLC_PORT_DIR={port}\n")
+        r = self.run_install("--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(f"[dry-run] cp -R {REPO}/. {port}.new/", r.stdout)
+        self.assertIn(f"[dry-run] mv {port}.new {port}", r.stdout)
+        self.assertFalse(port.exists())
+
+    def test_dry_run_skips_the_copy_when_run_from_the_port_dir(self):
+        self.conf.write_text(self.conf.read_text() + f"OPENPLC_PORT_DIR={REPO}\n")
+        r = self.run_install("--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("already there", r.stdout)
+        self.assertNotIn("cp -R", r.stdout)
 
     def test_boot_hook_goes_before_the_final_exit_and_is_idempotent(self):
         orig = self.tmp / "post_startup.sh"

@@ -136,6 +136,22 @@ step_upstream() {
   [ "$base" = "$UP_COMMIT" ] || fail "tag $UP_TAG is $base, UPSTREAM pins $UP_COMMIT"
 }
 
+# step_port_dir: the patches, the plugin and the control script are used from OPENPLC_PORT_DIR,
+# so a repository cloned anywhere (a reader's ~/openplc-qnx) is copied there first. The copy is
+# refreshed on every run, so a pull followed by the installer brings in new patches.
+step_port_dir() {
+  say "this repository into $OPENPLC_PORT_DIR"
+  if [ -d "$OPENPLC_PORT_DIR" ] && [ "$(cd "$OPENPLC_PORT_DIR" && pwd -P)" = "$(cd "$ROOT" && pwd -P)" ]; then
+    echo "    already there"; return 0
+  fi
+  run rm -rf "$OPENPLC_PORT_DIR.new"
+  run mkdir -p "$OPENPLC_PORT_DIR.new"
+  run cp -R "$ROOT/." "$OPENPLC_PORT_DIR.new/" || fail "could not copy $ROOT to $OPENPLC_PORT_DIR.new"
+  run rm -rf "$OPENPLC_PORT_DIR"
+  run mv "$OPENPLC_PORT_DIR.new" "$OPENPLC_PORT_DIR"
+  [ "$DRY" = 1 ] || echo "    copied from $ROOT"
+}
+
 step_patches() {
   say "patches from $OPENPLC_PORT_DIR/patches"
   set -- "$OPENPLC_PORT_DIR"/patches/*.patch
@@ -283,6 +299,7 @@ main() {
   load_conf
   [ "$DRY" = 1 ] || need_target
   step_packages
+  step_port_dir
   step_upstream
   step_patches
   step_build

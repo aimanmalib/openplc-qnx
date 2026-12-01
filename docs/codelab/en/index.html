@@ -168,7 +168,7 @@ sh port/qnx/install-qnx.sh --dry-run</code></pre></div>
 sh port/qnx/install-qnx.sh</code></pre></div>
 <section class="see">
 <h3>What you should see</h3>
-<p>One <code>==&gt;</code> line per step: <code>apk</code> packages, upstream tag, patches, native build, Python venv, psutil, HTTPS certificate, then data directories, <code>plugins.conf</code> and the control script. The last line names the next command. Run the installer again and every step reports that its result is already there.</p>
+<p>One <code>==&gt;</code> line per step: <code>apk</code> packages, a copy of this repository in <code>/opt/openplc-qnx</code>, upstream tag, patches, native build, Python venv, psutil, HTTPS certificate, then data directories, <code>plugins.conf</code> and the control script. The last line names the next command. Run the installer again and every step reports that its result is already there, except the repository copy, which is refreshed so that a <code>git pull</code> brings in new patches.</p>
 </section>
 </div>
 </section>
