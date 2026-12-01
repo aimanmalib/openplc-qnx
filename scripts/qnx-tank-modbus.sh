@@ -37,7 +37,7 @@ plugins_part() {
   cat <<'R'
 c() { echo "> $*"; sh -c "$*" 2>&1; r=$?; [ "$r" = 0 ] || echo "(exit $r)"; }
 c 'grep -E "^(qnx_resmgr|modbus_master|modbus_slave)" "$PREFIX/plugins.conf"'
-c 'grep "MODBUS_MASTER" /var/log/openplc-runtime.log | tail -n 3'
+c 'grep -a "MODBUS_MASTER\] Successfully started" /var/log/openplc-runtime.log | tail -n 1'
 R
 }
 
@@ -59,9 +59,6 @@ rc=0
   plugins_part | qnx_root || true
   echo
   qnx_ssh "python3 '$OPENPLC_PORT_DIR/demo/tank/tests/modbus-scenarios.py'" || rc=$?
-  echo
-  echo "## runtime log lines from the Modbus master during the run"
-  plugins_part | qnx_root || true
   echo "exit=$rc"
 } 2>&1 | tr -d '\r' | tee "$log"
 echo "log: $log"
