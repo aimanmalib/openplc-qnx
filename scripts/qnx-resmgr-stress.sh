@@ -74,7 +74,11 @@ tank="$RESULTS_QNX/tangki-devfs.log"
   qnx_https_tunnel
   if python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
     --payload "$work/program.zip" --hold "$HOLD_S"; then echo "INFO upload after (a): RUNNING"
-  else echo "INFO upload after (a): did not reach RUNNING (open issue, ADR 0015)"; fi
+  else
+    echo "INFO upload after (a): did not reach RUNNING (open issue, ADR 0015); PLC core threads:"
+    as_root 'pidin -f an | while read -r p n; do case "$n" in *plc_main) pidin -p "$p" -F "%I %h %J %B" ;; esac; done
+ls /dev/openplc 2>&1 | head -n 1' || true
+  fi
   echo
   echo "## recovery: openplc-ctl restart, then the same upload must reach RUNNING"
   as_root 'openplc-ctl restart 2>&1' || trc=$?
