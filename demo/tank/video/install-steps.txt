@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The install take of the demo video (scripts/qnx-video-takes.sh, slice P22). Same format as terminal-steps.txt.
+# The lab image already has the port, so this is the installer's second run: finished steps say so and are kept.
+# results/qnx/install-bersih.log is the full run on a clean image.
+@say one command installs the port; this is a second run on the lab image
+cd /opt/openplc-qnx && sh port/qnx/install-qnx.sh
+openplc-ctl status

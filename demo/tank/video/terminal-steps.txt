@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The terminal take of the demo video (scripts/qnx-video-takes.sh, slice P22).
+# One command per line, run as root on the QNX target while the tank runs through /dev/openplc.
+# "@pause N" waits N seconds on camera; "@say TEXT" prints a comment line; blank lines and "#" lines are skipped.
+# Educational prototype, not for controlling real machinery.
+@say the target: QNX 8.0 in QEMU (QNX Software Center target image)
+uname -a
+openplc-ctl status
+@say the PLC I/O image as files: the qnx_resmgr resource manager
+ls /dev/openplc /dev/openplc/ix /dev/openplc/qx
+cat /dev/openplc/status
+@pause 1
+cat /dev/openplc/iw/0 /dev/openplc/qx/0.0
+@pause 2
+cat /dev/openplc/iw/0 /dev/openplc/qx/0.0
+@say stop input (simulated) on: the PLC holds the pump off
+echo 1 > /dev/openplc/ix/0.3
+@pause 4
+cat /dev/openplc/ix/0.3 /dev/openplc/qx/0.0 /dev/openplc/iw/0
+@pause 3
+cat /dev/openplc/qx/0.0 /dev/openplc/iw/0
+echo 0 > /dev/openplc/ix/0.3
+@say outputs belong to the PLC: a write is refused
+echo 1 > /dev/openplc/qx/0.0
+@say resilience: kill -9 the REST server; the PLC core keeps running
+pidin -f an | grep -E 'plc_main|python3'
+kill -9 $(cat /var/run/openplc-qnx/webserver.pid)
+grep plc= /dev/openplc/status
+@pause 8
+openplc-ctl status
+pidin -f an | grep -E 'plc_main|python3'
+grep plc= /dev/openplc/status
