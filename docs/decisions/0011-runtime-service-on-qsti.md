@@ -1,6 +1,6 @@
 # ADR 0011: Run the runtime on the QSTI without OpenRC
 
-- Status: accepted (boot start: open, slice P11)
+- Status: accepted (boot start: ADR 0013)
 - Date: 2026-12-01
 - Replaces the service part of ADR 0007
 
