@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this port. The format follows [Keep a Changelog](https://keepachangelog.com/),
+and versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-01
+
+First complete version, built for the QNX Global Hackathon 2026. Upstream: OpenPLC Runtime `v4.3.2`.
+
+### Added
+
+- Eight patches that build and run OpenPLC Runtime v4.3.2 natively on QNX 8.0 with clang (`patches/`).
+- An installer that builds everything on the target from one settings file (`port/qnx/`).
+- Service control with `openplc-ctl`, start at boot and restart after a crash under QNX's `slm`.
+- The `qnx_resmgr` plugin: the PLC's inputs and outputs as files under `/dev/openplc`.
+- The tank demo: a simulated tank, an IEC 61131-3 program, a web page in English and Malay.
+- Test scripts for the target (T1 to T5) and their logs in `results/qnx/`.
+- A codelab in English and Malay, with HTML pages under `docs/codelab/`.
+- Three `aports` recipes built on the target with `abuild` (not yet sent upstream).
+- `README.md`, `EVIDENCE.md`, `AI_USAGE.md` and community files.
+
+### Known issues
+
+- After a `kill -9` of the REST server, a later program upload can stall until `openplc-ctl restart`
+  (ADR 0015).
