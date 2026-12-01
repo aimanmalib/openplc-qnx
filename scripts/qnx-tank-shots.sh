@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Screenshots of the tank page served by the QNX target, for the codelab (slice P17).
+#
+#   scripts/qnx-tank-shots.sh          writes docs/codelab/en/img/tank-on-qnx.png and results/qnx/tank-shots.log
+#
+# Copies the committed tree to the target, restarts the runtime and uploads the tank program as
+# the Editor built it (modbus_master on), then runs demo/tank/plant.py and demo/tank/web.py
+# (--io modbus) on the target as the login user for HOLD_S seconds. The page is reached through
+# an SSH tunnel and captured by scripts/tank-shots.py (host Playwright; run this script through the
+# host's browser-test queue). The runtime login for web.py goes over stdin, never on a command line.
+# Educational prototype, not for controlling real machinery.
+set -euo pipefail
+# shellcheck source=scripts/lib-qnx.sh
+. "$(dirname "$0")/lib-qnx.sh"
+
+HOLD_S=${HOLD_S:-150}
+WEB_PORT=${OPENPLC_TANK_WEB_PORT:-8080}
+ADMIN_FILE=${OPENPLC_QNX_ADMIN_FILE:-$HOME/.local/state/openplc-qnx/runtime-admin.json}
+IMG_DIR=$REPO_ROOT/docs/codelab/en/img
+case "$HOLD_S" in ''|*[!0-9]*|0) die "HOLD_S is whole seconds above 0" ;; esac
+[ -f "$ADMIN_FILE" ] || die "no runtime admin file at $ADMIN_FILE; run scripts/qnx-t4.sh or qnx-check.sh first"
+
+qnx_require_target
+mkdir -p "$RESULTS_QNX" "$IMG_DIR"
+log="$RESULTS_QNX/tank-shots.log"
+work=$(mktemp -d)
+tank_pid=
+trap 'rm -rf "$work"; [ -n "$tank_pid" ] && kill "$tank_pid" 2>/dev/null; [ -n "${QNX_TUNNEL_PID:-}" ] && kill "$QNX_TUNNEL_PID" 2>/dev/null; true' EXIT
+
+rc=0
+{
+  qnx_log_header
+  echo "# Educational prototype, not for controlling real machinery."
+  echo "# Tank page served by the QNX target, captured for the codelab."
+  echo
+  echo "## restart the runtime and upload the tank program (demo/tank/payload/program.zip)"
+  qnx_push_repo
+  printf '%s\n' "openplc-ctl restart >/dev/null && sleep 5 && openplc-ctl status" | qnx_root 2>&1 || rc=$?
+  qnx_tunnel "$OPENPLC_HTTPS_PORT" "$WEB_PORT"
+  python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
+    --payload "$REPO_ROOT/demo/tank/payload/program.zip" --hold 5 --every 5 || rc=$?
+  if [ "$rc" = 0 ]; then
+    echo
+    echo "## plant.py and web.py on the target for $HOLD_S s"
+    # shellcheck disable=SC2016  # expanded on the target
+    python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); print(d["user"]); print(d["password"])' "$ADMIN_FILE" \
+      | qnx_ssh "cd '$OPENPLC_PORT_DIR/demo/tank' && read -r OPENPLC_USER && read -r OPENPLC_PASSWORD &&
+          export OPENPLC_USER OPENPLC_PASSWORD &&
+          { python3 plant.py --io modbus > /tmp/shots-plant.log 2>&1 & p1=\$!;
+            python3 web.py --io modbus --port '$WEB_PORT' > /tmp/shots-web.log 2>&1 & p2=\$!;
+            sleep '$HOLD_S'; kill \$p1 \$p2; wait; echo 'plant.py and web.py stopped'; }" \
+      > "$work/tank" 2>&1 &
+    tank_pid=$!
+    lp=QNX_LOCAL_$WEB_PORT
+    up=0
+    for _ in $(seq 1 30); do
+      if curl -fsS -o /dev/null "http://127.0.0.1:${!lp}/"; then up=1; break; fi
+      sleep 1
+    done
+    if [ "$up" = 1 ]; then
+      echo "page answers through the tunnel"
+      sleep 20   # a few pump cycles, so the page shows a moving level and a PLC state
+      python3 "$REPO_ROOT/scripts/tank-shots.py" "http://127.0.0.1:${!lp}" "$work/shots" || rc=$?
+      cp "$work/shots/tank-1280.png" "$IMG_DIR/tank-on-qnx.png"
+      echo "wrote docs/codelab/en/img/tank-on-qnx.png"
+    else
+      echo "the tank page did not answer"; rc=1
+    fi
+    wait "$tank_pid" || rc=$?
+    tank_pid=
+    cat "$work/tank"
+  fi
+  echo "exit=$rc"
+} 2>&1 | tr -d '\r' | tee "$log"
+echo "log: $log"
+grep -q '^exit=0$' "$log"
