@@ -1,0 +1,34 @@
+
+=== test_plc_retain_file_store ===
+plc_retain_file_store — identity handling
+all cases passed
+
+=== test_rt_mutex ===
+rt_mutex: priority-inheritance initialisation
+all cases passed
+
+=== test_task_policy ===
+task_policy: IEC priority mapping
+all cases passed
+
+=== test_image_outputs ===
+image_tables: outputs forced to 0 on stop
+all cases passed
+
+=== test_plc_boot ===
+switch in STOP at power-on
+switch in RUN at power-on
+no switch-aware plugin
+switch flips to RUN between plugin init and the auto-start
+request hold released after the decision
+plugin bring-up order
+safe mode
+no plugin driver
+all cases passed
+
+=== test_debug_write_journal ===
+debug_write_journal — queued and immediate writes
+all cases passed
+
+host tests: all passed
+exit=0

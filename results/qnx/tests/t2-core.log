@@ -1,0 +1,606 @@
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 15%]
+..............F.F....................................................... [ 30%]
+.....F.F.F..EEEEEEEEEE..........F..F...............ssssssssssssssss..... [ 45%]
+........................................................................ [ 61%]
+........................................................................ [ 76%]
+........................................................................ [ 91%]
+........................................                                 [100%]
+==================================== ERRORS ====================================
+____________ ERROR at setup of test_get_sba_access_details_boolean _____________
+
+fixturedef = <FixtureDef argname='modbus_slave' scope='function' baseid='tests/pytest/modbus_master'>
+request = <SubRequest 'modbus_slave' for <Function test_get_sba_access_details_boolean>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:934: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
+fake_sba = <MagicMock id='332975824176'>
+
+    @pytest.fixture
+    def modbus_slave(fake_device_config, fake_sba):
+        """Fixture returning a ModbusSlaveDevice instance."""
+>       return ModbusSlaveDevice(fake_device_config, fake_sba)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ModbusSlaveDevice.__init__() missing 1 required positional argument: 'plugin_logger'
+
+tests/pytest/modbus_master/conftest.py:52: TypeError
+__________ ERROR at setup of test_get_sba_access_details_word_output ___________
+
+fixturedef = <FixtureDef argname='modbus_slave' scope='function' baseid='tests/pytest/modbus_master'>
+request = <SubRequest 'modbus_slave' for <Function test_get_sba_access_details_word_output>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:934: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
+fake_sba = <MagicMock id='332984190016'>
+
+    @pytest.fixture
+    def modbus_slave(fake_device_config, fake_sba):
+        """Fixture returning a ModbusSlaveDevice instance."""
+>       return ModbusSlaveDevice(fake_device_config, fake_sba)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ModbusSlaveDevice.__init__() missing 1 required positional argument: 'plugin_logger'
+
+tests/pytest/modbus_master/conftest.py:52: TypeError
+______________ ERROR at setup of test_connect_with_retry_success _______________
+
+fixturedef = <FixtureDef argname='modbus_slave' scope='function' baseid='tests/pytest/modbus_master'>
+request = <SubRequest 'modbus_slave' for <Function test_connect_with_retry_success>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:934: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
+fake_sba = <MagicMock id='332984201440'>
+
+    @pytest.fixture
+    def modbus_slave(fake_device_config, fake_sba):
+        """Fixture returning a ModbusSlaveDevice instance."""
+>       return ModbusSlaveDevice(fake_device_config, fake_sba)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ModbusSlaveDevice.__init__() missing 1 required positional argument: 'plugin_logger'
+
+tests/pytest/modbus_master/conftest.py:52: TypeError
+_______________ ERROR at setup of test_connect_with_retry_stops ________________
+
+fixturedef = <FixtureDef argname='modbus_slave' scope='function' baseid='tests/pytest/modbus_master'>
+request = <SubRequest 'modbus_slave' for <Function test_connect_with_retry_stops>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:934: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
+fake_sba = <MagicMock id='332984606336'>
+
+    @pytest.fixture
+    def modbus_slave(fake_device_config, fake_sba):
+        """Fixture returning a ModbusSlaveDevice instance."""
+>       return ModbusSlaveDevice(fake_device_config, fake_sba)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ModbusSlaveDevice.__init__() missing 1 required positional argument: 'plugin_logger'
+
+tests/pytest/modbus_master/conftest.py:52: TypeError
+______ ERROR at setup of test_update_iec_buffer_from_modbus_data_boolean _______
+
+fixturedef = <FixtureDef argname='modbus_slave' scope='function' baseid='tests/pytest/modbus_master'>
+request = <SubRequest 'modbus_slave' for <Function test_update_iec_buffer_from_modbus_data_boolean>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:934: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
+fake_sba = <MagicMock id='332984421408'>
+
+    @pytest.fixture
+    def modbus_slave(fake_device_config, fake_sba):
+        """Fixture returning a ModbusSlaveDevice instance."""
+>       return ModbusSlaveDevice(fake_device_config, fake_sba)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ModbusSlaveDevice.__init__() missing 1 required positional argument: 'plugin_logger'
+
+tests/pytest/modbus_master/conftest.py:52: TypeError
+________ ERROR at setup of test_update_iec_buffer_from_modbus_data_word ________
+
+fixturedef = <FixtureDef argname='modbus_slave' scope='function' baseid='tests/pytest/modbus_master'>
+request = <SubRequest 'modbus_slave' for <Function test_update_iec_buffer_from_modbus_data_word>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:934: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
+fake_sba = <MagicMock id='332984432832'>
+
+    @pytest.fixture
+    def modbus_slave(fake_device_config, fake_sba):
+        """Fixture returning a ModbusSlaveDevice instance."""
+>       return ModbusSlaveDevice(fake_device_config, fake_sba)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ModbusSlaveDevice.__init__() missing 1 required positional argument: 'plugin_logger'
+
+tests/pytest/modbus_master/conftest.py:52: TypeError
+__________ ERROR at setup of test_read_data_for_modbus_write_boolean ___________
+
+fixturedef = <FixtureDef argname='modbus_slave' scope='function' baseid='tests/pytest/modbus_master'>
+request = <SubRequest 'modbus_slave' for <Function test_read_data_for_modbus_write_boolean>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:934: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
+fake_sba = <MagicMock id='332979611232'>
+
+    @pytest.fixture
+    def modbus_slave(fake_device_config, fake_sba):
+        """Fixture returning a ModbusSlaveDevice instance."""
+>       return ModbusSlaveDevice(fake_device_config, fake_sba)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ModbusSlaveDevice.__init__() missing 1 required positional argument: 'plugin_logger'
+
+tests/pytest/modbus_master/conftest.py:52: TypeError
+____________ ERROR at setup of test_read_data_for_modbus_write_word ____________
+
+fixturedef = <FixtureDef argname='modbus_slave' scope='function' baseid='tests/pytest/modbus_master'>
+request = <SubRequest 'modbus_slave' for <Function test_read_data_for_modbus_write_word>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:934: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
+fake_sba = <MagicMock id='332979590144'>
+
+    @pytest.fixture
+    def modbus_slave(fake_device_config, fake_sba):
+        """Fixture returning a ModbusSlaveDevice instance."""
+>       return ModbusSlaveDevice(fake_device_config, fake_sba)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ModbusSlaveDevice.__init__() missing 1 required positional argument: 'plugin_logger'
+
+tests/pytest/modbus_master/conftest.py:52: TypeError
+____________ ERROR at setup of test_ensure_connection_uses_existing ____________
+
+fixturedef = <FixtureDef argname='modbus_slave' scope='function' baseid='tests/pytest/modbus_master'>
+request = <SubRequest 'modbus_slave' for <Function test_ensure_connection_uses_existing>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:934: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
+fake_sba = <MagicMock id='332977521056'>
+
+    @pytest.fixture
+    def modbus_slave(fake_device_config, fake_sba):
+        """Fixture returning a ModbusSlaveDevice instance."""
+>       return ModbusSlaveDevice(fake_device_config, fake_sba)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ModbusSlaveDevice.__init__() missing 1 required positional argument: 'plugin_logger'
+
+tests/pytest/modbus_master/conftest.py:52: TypeError
+_____________ ERROR at setup of test_ensure_connection_reconnects ______________
+
+fixturedef = <FixtureDef argname='modbus_slave' scope='function' baseid='tests/pytest/modbus_master'>
+request = <SubRequest 'modbus_slave' for <Function test_ensure_connection_reconnects>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:934: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
+fake_sba = <MagicMock id='332977532480'>
+
+    @pytest.fixture
+    def modbus_slave(fake_device_config, fake_sba):
+        """Fixture returning a ModbusSlaveDevice instance."""
+>       return ModbusSlaveDevice(fake_device_config, fake_sba)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ModbusSlaveDevice.__init__() missing 1 required positional argument: 'plugin_logger'
+
+tests/pytest/modbus_master/conftest.py:52: TypeError
+=================================== FAILURES ===================================
+______________ test_session_file_is_not_written_through_a_symlink ______________
+
+run_dir = PosixPath('/tmp/edogmq1fcyc5')
+
+    def test_session_file_is_not_written_through_a_symlink(run_dir: Path) -> None:
+        manager = _manager(run_dir)
+        target = run_dir / "elsewhere"
+        target.write_text("keep")
+>       manager.paths.session_file.symlink_to(target)
+
+tests/pytest/discovery/test_etherdog_manager.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/edogmq1fcyc5/etherdog.json')
+target = PosixPath('/tmp/edogmq1fcyc5/elsewhere'), target_is_directory = False
+
+    def symlink_to(self, target, target_is_directory=False):
+        """
+        Make this path a symlink pointing to the target path.
+        Note the order of arguments (link, target) is the reverse of os.symlink.
+        """
+>       os.symlink(target, self, target_is_directory)
+E       OSError: [Errno 89] Function not implemented: '/tmp/edogmq1fcyc5/elsewhere' -> '/tmp/edogmq1fcyc5/etherdog.json'
+
+/usr/lib/python3.14/pathlib/__init__.py:1218: OSError
+_______________________ test_leftover_etherdog_is_killed _______________________
+
+run_dir = PosixPath('/tmp/edogy_v307ah')
+
+    def test_leftover_etherdog_is_killed(run_dir: Path) -> None:
+        binary = run_dir / "etherdog-bin"
+        shutil.copy(shutil.which("sleep"), binary)
+        leftover = subprocess.Popen([str(binary), "30"])
+        try:
+            manager = EtherDogManager(binary=str(binary), run_dir=run_dir)
+>           assert etherdog_manager._processes_running(str(binary)) == [leftover.pid]
+E           assert [] == [28368927]
+E             
+E             Right contains one more item: 28368927
+E             Use -v to get more diff
+
+tests/pytest/discovery/test_etherdog_manager.py:169: AssertionError
+______________________________ test_init_success _______________________________
+
+mock_cfg = <MagicMock name='ModbusMasterConfig' id='332969534400'>
+mock_buf = <MagicMock name='SafeBufferAccess' id='332969535072'>
+mock_extract = <MagicMock name='safe_extract_runtime_args_from_capsule' id='332969535744'>
+
+    @patch(f"{MODULE}.safe_extract_runtime_args_from_capsule")
+    @patch(f"{MODULE}.SafeBufferAccess")
+    @patch(f"{MODULE}.ModbusMasterConfig")
+    def test_init_success(mock_cfg, mock_buf, mock_extract):
+        # --- mock extract ---
+        mock_extract.return_value = ({"arg": 123}, None)
+    
+        # --- mock SafeBufferAccess ---
+        mock_accessor = MagicMock()
+        mock_accessor.is_valid = True
+        mock_accessor.get_config_path.return_value = ("/fake/config.json", None)
+        mock_buf.return_value = mock_accessor
+    
+        # --- mock ModbusMasterConfig ---
+        mock_cfg_instance = MagicMock()
+        mock_cfg_instance.devices = ["dev1"]
+        mock_cfg.return_value = mock_cfg_instance
+    
+        ok = plugin.init("capsule")
+    
+        assert ok is True
+        mock_extract.assert_called_once()
+>       mock_buf.assert_called_once()
+
+tests/pytest/modbus_master/test_modbus_master_plugin.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <MagicMock name='SafeBufferAccess' id='332969535072'>
+
+    def assert_called_once(self):
+        """assert that the mock was called only once.
+        """
+        if not self.call_count == 1:
+            msg = ("Expected '%s' to have been called once. Called %s times.%s"
+                   % (self._mock_name or 'mock',
+                      self.call_count,
+                      self._calls_repr()))
+>           raise AssertionError(msg)
+E           AssertionError: Expected 'SafeBufferAccess' to have been called once. Called 0 times.
+
+/usr/lib/python3.14/unittest/mock.py:964: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[2026-12-01 09:37:21] [INFO] [MODBUS_MASTER] Initializing...
+[2026-12-01 09:37:21] [WARN] [MODBUS_MASTER] SafeLoggingAccess not valid: log_info function pointer is NULL. Falling back to print().
+[2026-12-01 09:37:21] [INFO] [MODBUS_MASTER] Runtime arguments extracted successfully
+___________________________ test_start_loop_success ____________________________
+
+mock_device_class = <MagicMock name='ModbusSlaveDevice' id='332969537760'>
+
+    @patch(f"{MODULE}.ModbusSlaveDevice")
+    def test_start_loop_success(mock_device_class):
+        # Prepare mock config with 2 fake devices
+        dev1 = MagicMock(name="Device1")
+        dev1.name = "A"
+        dev1.host = "127.0.0.1"
+        dev1.port = 1502
+        dev2 = MagicMock(name="Device2")
+        dev2.name = "B"
+        dev2.host = "127.0.0.1"
+        dev2.port = 1503
+    
+        plugin.modbus_master_config = MagicMock()
+        plugin.modbus_master_config.devices = [dev1, dev2]
+        plugin.safe_buffer_accessor = MagicMock()
+    
+        # Return a new mock per call
+        fake_threads = [MagicMock(name="Thread1"), MagicMock(name="Thread2")]
+        mock_device_class.side_effect = fake_threads  # one per call
+    
+        ok = plugin.start_loop()
+    
+>       assert ok is True
+E       assert False is True
+
+tests/pytest/modbus_master/test_modbus_master_plugin.py:90: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[2026-12-01 09:37:22] [INFO] [MODBUS_MASTER] Starting main loop...
+[2026-12-01 09:37:22] [ERROR] [MODBUS_MASTER] Plugin not properly initialized
+____________________________ test_stop_loop_success ____________________________
+
+    def test_stop_loop_success():
+        t1 = MagicMock(name="T1")
+        t2 = MagicMock(name="T2")
+        plugin.slave_threads = [t1, t2]
+    
+        ok = plugin.stop_loop()
+    
+>       assert ok is True
+E       assert False is True
+
+tests/pytest/modbus_master/test_modbus_master_plugin.py:116: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[2026-12-01 09:37:22] [INFO] [MODBUS_MASTER] Stopping main loop...
+[2026-12-01 09:37:22] [ERROR] [MODBUS_MASTER] Thread <MagicMock name='T1.name' id='332975818800'> did not stop within timeout
+[2026-12-01 09:37:22] [ERROR] [MODBUS_MASTER] Thread <MagicMock name='T2.name' id='332975821152'> did not stop within timeout
+[2026-12-01 09:37:22] [INFO] [MODBUS_MASTER] Main loop stopped
+__________________________ test_datablock_invalid_sba __________________________
+
+runtime_args_invalid = <test_openplc_input_registers_datablock.runtime_args_invalid.<locals>.BadRuntimeArgs object at 0x4d8704ecf0>
+capfd = <_pytest.capture.CaptureFixture object at 0x4d8704f770>
+
+    def test_datablock_invalid_sba(runtime_args_invalid, capfd):
+        # constructing with invalid runtime args should produce a warning and mark SBA invalid
+        db = OpenPLCInputRegistersDataBlock(runtime_args_invalid, num_registers=4)
+    
+        out = capfd.readouterr().out
+>       assert "Warning" in out
+E       AssertionError: assert 'Warning' in ''
+
+tests/pytest/modbus_slave/test_openplc_input_registers_datablock.py:131: AssertionError
+____________________________ test_read_zero_length _____________________________
+
+runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x4d8704eba0>
+
+    def test_read_zero_length(runtime_args):
+        db = OpenPLCInputRegistersDataBlock(runtime_args, num_registers=4)
+>       assert db.getValues(1, 0) == []
+               ^^^^^^^^^^^^^^^^^^
+
+tests/pytest/modbus_slave/test_openplc_input_registers_datablock.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+core/src/drivers/plugins/python/modbus_slave/simple_modbus.py:363: in getValues
+    self.safe_buffer_access.acquire_mutex()
+core/src/drivers/plugins/python/shared/safe_buffer_access_refactored.py:92: in acquire_mutex
+    success = self.mutex_manager.acquire()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <shared.mutex_manager.MutexManager object at 0x4d87146990>
+
+    def acquire(self) -> bool:
+        """
+        Acquire the image lock (image mutex + journal drain).
+    
+        Returns:
+            bool: True if the lock was acquired, False if unavailable
+        """
+>       if not self.args.image_lock:
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'FakeRuntimeArgs' object has no attribute 'image_lock'
+
+core/src/drivers/plugins/python/shared/mutex_manager.py:49: AttributeError
+=============================== warnings summary ===============================
+tests/pytest/discovery/test_discovery_routes_modular.py: 50 warnings
+  /opt/openplc-runtime/venvs/runtime/lib/python3.14/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 11 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+
+tests/pytest/discovery/test_discovery_routes_modular.py: 49 warnings
+  /opt/openplc-runtime/venvs/runtime/lib/python3.14/site-packages/jwt/api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 11 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    decoded = self.decode_complete(
+
+tests/pytest/restapi/test_debug_websocket_auth.py::test_a_deleted_account_stops_working_on_an_already_open_socket
+tests/pytest/restapi/test_user_management.py::test_non_admin_cannot_delete
+tests/pytest/restapi/test_user_management.py::test_admin_cannot_delete_self
+tests/pytest/restapi/test_user_management.py::test_admin_deletes_other_user
+tests/pytest/restapi/test_user_management.py::test_delete_missing_user
+  /data/var/tmp/openplc-qnx-tests/work/src/webserver/restapi.py:703: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    user = User.query.get(user_id)
+
+tests/pytest/restapi/test_repair_missing_admin.py: 1 warning
+tests/pytest/restapi/test_user_management.py: 18 warnings
+  /data/var/tmp/openplc-qnx-tests/work/src/webserver/restapi.py:606: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    target = User.query.get(user_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/pytest/discovery/test_etherdog_manager.py::test_session_file_is_not_written_through_a_symlink
+FAILED tests/pytest/discovery/test_etherdog_manager.py::test_leftover_etherdog_is_killed
+FAILED tests/pytest/modbus_master/test_modbus_master_plugin.py::test_init_success
+FAILED tests/pytest/modbus_master/test_modbus_master_plugin.py::test_start_loop_success
+FAILED tests/pytest/modbus_master/test_modbus_master_plugin.py::test_stop_loop_success
+FAILED tests/pytest/modbus_slave/test_openplc_input_registers_datablock.py::test_datablock_invalid_sba
+FAILED tests/pytest/modbus_slave/test_openplc_input_registers_datablock.py::test_read_zero_length
+ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_get_sba_access_details_boolean
+ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_get_sba_access_details_word_output
+ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_connect_with_retry_success
+ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_connect_with_retry_stops
+ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_update_iec_buffer_from_modbus_data_boolean
+ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_update_iec_buffer_from_modbus_data_word
+ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_read_data_for_modbus_write_boolean
+ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_read_data_for_modbus_write_word
+ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_ensure_connection_uses_existing
+ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_ensure_connection_reconnects
+7 failed, 439 passed, 16 skipped, 123 warnings, 10 errors in 201.15s (0:03:21)
+exit=1

@@ -1,0 +1,153 @@
+/tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+......F...F.FFFF.................                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_input_registers_out_of_range _______________________
+
+runtime_args = <MagicMock id='381102984896'>
+
+    def test_input_registers_out_of_range(runtime_args):
+        with patch("simple_modbus.SafeBufferAccess", new=ObservingSafeBufferAccess):
+            blk = simple_modbus.OpenPLCInputRegistersDataBlock(runtime_args, num_registers=4)
+    
+            # read partially inside/partially outside -> out-of-range fields are zero
+            # Ensure that for a very large start we get zeros
+            got = blk.getValues(10, 3)
+>           assert got == [0, 0, 0]
+E           assert <ExcCodes.ILLEGAL_ADDRESS: 2> == [0, 0, 0]
+
+core/src/drivers/plugins/python/modbus_slave/test_modbus_slave.py:190: AssertionError
+__________________________ test_datablock_invalid_sba __________________________
+
+runtime_args_invalid = <test_openplc_input_registers_datablock.runtime_args_invalid.<locals>.BadRuntimeArgs object at 0x58bb8212b0>
+capfd = <_pytest.capture.CaptureFixture object at 0x58bb820590>
+
+    def test_datablock_invalid_sba(runtime_args_invalid, capfd):
+        # constructing with invalid runtime args should produce a warning and mark SBA invalid
+        db = OpenPLCInputRegistersDataBlock(runtime_args_invalid, num_registers=4)
+    
+        out = capfd.readouterr().out
+>       assert "Warning" in out
+E       AssertionError: assert 'Warning' in ''
+
+core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py:125: AssertionError
+_______________________ test_datablock_read_out_of_range _______________________
+
+runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x58bb820830>
+
+    def test_datablock_read_out_of_range(runtime_args):
+        with patch(
+            "core.src.drivers.plugins.python.modbus_slave.simple_modbus.SafeBufferAccess",
+            new=lambda args: AdvancedObservingSBA(args, length=4, initial_values=[10, 20, 30, 40]),
+        ):
+            db = OpenPLCInputRegistersDataBlock(runtime_args, num_registers=4)
+    
+            # Request Modbus addresses 3..5 -> internal indices 2,3,4
+            vals = db.getValues(3, 3)
+            # index 2 -> 30, index 3 -> 40, index 4 -> out-of-range -> 0
+>           assert vals == [30, 40, 0]
+E           assert <ExcCodes.ILLEGAL_ADDRESS: 2> == [30, 40, 0]
+
+core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py:159: AssertionError
+____________________________ test_read_zero_length _____________________________
+
+runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x58bb820980>
+
+    def test_read_zero_length(runtime_args):
+        db = OpenPLCInputRegistersDataBlock(runtime_args, num_registers=4)
+>       assert db.getValues(1, 0) == []
+               ^^^^^^^^^^^^^^^^^^
+
+core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+core/src/drivers/plugins/python/modbus_slave/simple_modbus.py:363: in getValues
+    self.safe_buffer_access.acquire_mutex()
+core/src/drivers/plugins/python/shared/safe_buffer_access_refactored.py:92: in acquire_mutex
+    success = self.mutex_manager.acquire()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <shared.mutex_manager.MutexManager object at 0x58bb7f3610>
+
+    def acquire(self) -> bool:
+        """
+        Acquire the image lock (image mutex + journal drain).
+    
+        Returns:
+            bool: True if the lock was acquired, False if unavailable
+        """
+>       if not self.args.image_lock:
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'FakeRuntimeArgs' object has no attribute 'image_lock'
+
+core/src/drivers/plugins/python/shared/mutex_manager.py:49: AttributeError
+___________________________ test_read_negative_index ___________________________
+
+runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x58bb820ad0>
+
+    def test_read_negative_index(runtime_args):
+        with patch(
+            "core.src.drivers.plugins.python.modbus_slave.simple_modbus.SafeBufferAccess",
+            new=lambda args: AdvancedObservingSBA(args, length=4, initial_values=[10, 20, 30, 40]),
+        ):
+            db = OpenPLCInputRegistersDataBlock(runtime_args, num_registers=4)
+    
+            # negative start produces zeros per module behavior
+            vals = db.getValues(-5, 2)
+>           assert vals == [0, 0]
+E           assert <ExcCodes.ILLEGAL_ADDRESS: 2> == [0, 0]
+
+core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py:178: AssertionError
+_______________________ test_read_past_modbus_block_size _______________________
+
+runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x58bb821d30>
+
+    def test_read_past_modbus_block_size(runtime_args):
+        with patch(
+            "core.src.drivers.plugins.python.modbus_slave.simple_modbus.SafeBufferAccess",
+            new=lambda args: AdvancedObservingSBA(args, length=8),
+        ):
+            db = OpenPLCInputRegistersDataBlock(runtime_args, num_registers=4)
+    
+            vals = db.getValues(10, 3)
+>           assert vals == [0, 0, 0]
+E           assert <ExcCodes.ILLEGAL_ADDRESS: 2> == [0, 0, 0]
+
+core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py:188: AssertionError
+=============================== warnings summary ===============================
+core/src/drivers/plugins/python/shared/plugin_config_decode/test_plugin_config_models.py::test_modbus_config_from_valid_dict
+  /tmp/openplc-qnx-tests/pylib/_pytest/python.py:191: PytestReturnNotNoneWarning: Test functions should return None, but core/src/drivers/plugins/python/shared/plugin_config_decode/test_plugin_config_models.py::test_modbus_config_from_valid_dict returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+core/src/drivers/plugins/python/shared/plugin_config_decode/test_plugin_config_models.py::test_modbus_config_from_file
+  /tmp/openplc-qnx-tests/pylib/_pytest/python.py:191: PytestReturnNotNoneWarning: Test functions should return None, but core/src/drivers/plugins/python/shared/plugin_config_decode/test_plugin_config_models.py::test_modbus_config_from_file returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+core/src/drivers/plugins/python/shared/plugin_config_decode/test_plugin_config_models.py::test_modbus_io_point_config_from_dict
+  /tmp/openplc-qnx-tests/pylib/_pytest/python.py:191: PytestReturnNotNoneWarning: Test functions should return None, but core/src/drivers/plugins/python/shared/plugin_config_decode/test_plugin_config_models.py::test_modbus_io_point_config_from_dict returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+core/src/drivers/plugins/python/shared/plugin_config_decode/test_plugin_config_models.py::test_modbus_config_error_handling
+  /tmp/openplc-qnx-tests/pylib/_pytest/python.py:191: PytestReturnNotNoneWarning: Test functions should return None, but core/src/drivers/plugins/python/shared/plugin_config_decode/test_plugin_config_models.py::test_modbus_config_error_handling returned <class 'bool'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED core/src/drivers/plugins/python/modbus_slave/test_modbus_slave.py::test_input_registers_out_of_range
+FAILED core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py::test_datablock_invalid_sba
+FAILED core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py::test_datablock_read_out_of_range
+FAILED core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py::test_read_zero_length
+FAILED core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py::test_read_negative_index
+FAILED core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py::test_read_past_modbus_block_size
+6 failed, 27 passed, 4 warnings in 2.47s
+exit=1
