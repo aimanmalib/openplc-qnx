@@ -19,6 +19,7 @@ switches the pump, and a web page that draws both.
 - Codelab (English): [Run an open-source PLC on QNX 8.0 (no hardware needed)](codelab/en/run-openplc-on-qnx.md)
 - Codelab (Bahasa Melayu): [Jalankan PLC sumber terbuka atas QNX 8.0 (tanpa perkakasan)](codelab/ms/run-openplc-on-qnx.md)
 - Evidence for every claim: [`EVIDENCE.md`](EVIDENCE.md)
+- Slides: [`docs/deck.pdf`](docs/deck.pdf) · pictures with captions: [`docs/gallery/`](docs/gallery/README.md)
 
 This is an educational prototype, not for controlling real machinery.
 
