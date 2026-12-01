@@ -3,6 +3,13 @@
 All notable changes to this port. The format follows [Keep a Changelog](https://keepachangelog.com/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `scripts/qnx-nonroot.sh`: the runtime as a non-root user with four QNX abilities, tested case by case
+  (`results/qnx/tanpa-root.log`, ADR 0025). The service still runs as root.
+
 ## [1.0.0] - 2026-12-01
 
 First complete version, built for the QNX Global Hackathon 2026. Upstream: OpenPLC Runtime `v4.3.2`.

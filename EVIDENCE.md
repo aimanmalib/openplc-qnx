@@ -63,4 +63,5 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | Claim | Where |
 |---|---|
 | CPU affinity with `ThreadCtl` | `results/qnx/affinity.log:25` |
+| Runtime without root: no root process, `RUNNING`, `/dev/openplc` and Modbus with four abilities | `results/qnx/tanpa-root.log:35`, `:38`, `:42` |
 | Three `APKBUILD` recipes built with `abuild` on the target | `results/qnx/apk-python3-pymodbus.log:45`, `apk-python3-pyserial.log`, `apk-python3-dotenv.log` |

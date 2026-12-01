@@ -60,6 +60,8 @@ script with one settings file.
 - `plugins/qnx_resmgr/qnx_resmgr_dev.c`: `resmgr_attach`, `io_read` and `io_write`, a channel with
   `_NTO_CHF_FIXED_PRIORITY`, a `SCHED_RR` service thread.
 - `patches/0008-*.patch`: CPU affinity with `ThreadCtl_r(_NTO_TCTL_RUNMASK, ...)`.
+- `scripts/qnx-nonroot.sh`: the runtime as a non-root user with `on -u` and four abilities; each one left out
+  loses one feature.
 - `port/qnx/openplc-ctl.sh` and `install-qnx.sh`: service control with `slmctl`, start at boot with a second `slm`
   instance.
 - `aports/extra/`: three `APKBUILD` recipes built on the target with `abuild`.
@@ -86,7 +88,8 @@ one patch per error keep a port easy to review.
 ## What's next
 
 Open the prepared contributions: three aports recipes, a pyserial patch and a psutil patch for QNX, and a lesson for
-`qnx/qnx-agent-skills`. Then test on hardware that QNX supports.
+`qnx/qnx-agent-skills`. Run the service as a non-root user with the four tested abilities. Then test on hardware
+that QNX supports.
 
 ## Limitations
 

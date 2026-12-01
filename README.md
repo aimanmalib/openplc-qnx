@@ -52,6 +52,7 @@ From [`results/status-port.md`](results/status-port.md), which a script generate
 | Service: start, stop, start at boot, restart after a crash | enabled |
 | `/dev/openplc` resource manager | enabled |
 | CPU affinity for PLC task threads | ported, unused upstream |
+| Runtime without root, four QNX abilities | tested; the service still runs as root |
 | Retain variables kept in a file | enabled |
 | OPC UA, S7comm, EtherCAT | disabled: outside this port's scope |
 
@@ -126,6 +127,8 @@ the PLC threads. Bad paths, values and writes to outputs are refused with `ENOEN
 - `plugins/qnx_resmgr/qnx_resmgr_dev.c`: `resmgr_attach`, `io_read`, `io_write`, a channel with
   `_NTO_CHF_FIXED_PRIORITY`, a `SCHED_RR` service thread.
 - `patches/0008-*.patch`: `ThreadCtl_r(_NTO_TCTL_RUNMASK, ...)` for CPU affinity.
+- `scripts/qnx-nonroot.sh`: the runtime as a non-root user with `on -u` and four abilities (`priority`,
+  `mem_lock`, `pathspace`, `network/privport`); each one left out loses one feature (ADR 0025).
 - `port/qnx/openplc-ctl.sh`: service control with `on -d`, `ln -sP` and `slmctl`.
 - `port/qnx/install-qnx.sh`: start at boot with a second System Launch and Monitor (`slm`) instance.
 - `aports/extra/`: three `APKBUILD` recipes built natively on the target with `abuild`.
