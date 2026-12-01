@@ -130,14 +130,20 @@ There are two ways to load it.
 
 **With OpenPLC Editor (optional).** Open the project in `demo/tank/editor/`, choose the remote
 runtime at `https://<guest>:8443` and press upload. `docs/hantar/RAKAM-EDITOR.md` lists the
-clicks.
+clicks. The runtime turns on only the plugins whose settings file is inside the uploaded bundle,
+and Editor's bundle has no `conf/qnx_resmgr.json`, so `/dev/openplc` stays off after an Editor
+upload. Use the curl path below for the steps that use `/dev/openplc`.
 
 **With curl (no Editor).** The repository carries the payload that Editor builds for this
-project, `demo/tank/payload/program.zip`. Create the first user, log in and upload it:
+project, `demo/tank/payload/program.zip`. Copy it with the settings file of the `/dev/openplc`
+plugin added, and without the Modbus master settings (in this codelab the simulated tank talks to
+the PLC through `/dev/openplc`, not Modbus). Then create the first user, log in and upload it:
 
 <!-- t5: target -->
 ```sh
 cd ~/openplc-qnx
+python3 scripts/payload.py variant demo/tank/payload/program.zip /tmp/tank-devfs.zip \
+  --add conf/qnx_resmgr.json=plugins/qnx_resmgr/qnx_resmgr.json --drop conf/modbus_master.json
 API=https://127.0.0.1:8443/api
 export OPENPLC_USER=student
 OPENPLC_PASSWORD="$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
@@ -147,7 +153,7 @@ curl -sk -X POST "$API/create-user" -H 'Content-Type: application/json' -d "$LOG
 echo
 TOKEN=$(curl -sk -X POST "$API/login" -H 'Content-Type: application/json' -d "$LOGIN" \
   | sed -n 's/.*"access_token" *: *"\([^"]*\)".*/\1/p')
-curl -sk -H "Authorization: Bearer $TOKEN" -F file=@demo/tank/payload/program.zip "$API/upload-file"
+curl -sk -H "Authorization: Bearer $TOKEN" -F file=@/tmp/tank-devfs.zip "$API/upload-file"
 echo
 ```
 

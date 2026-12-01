@@ -194,9 +194,11 @@ echo</code></pre></div>
 <div class="prose">
 <p>The tank program is in <code>demo/tank/st/tank.st</code>. It reads the tank level from <code>%IW0</code> and a stop input (simulated) from <code>%IX0.3</code>, and drives the pump on <code>%QX0.0</code> and a high level alarm on <code>%QX0.1</code>. The pump starts below 300 and stops above 800, and the alarm turns on above 950.</p>
 <p>There are two ways to load it.</p>
-<p><strong>With OpenPLC Editor (optional).</strong> Open the project in <code>demo/tank/editor/</code>, choose the remote runtime at <code>https://&lt;guest&gt;:8443</code> and press upload. <code>docs/hantar/RAKAM-EDITOR.md</code> lists the clicks.</p>
-<p><strong>With curl (no Editor).</strong> The repository carries the payload that Editor builds for this project, <code>demo/tank/payload/program.zip</code>. Create the first user, log in and upload it:</p>
+<p><strong>With OpenPLC Editor (optional).</strong> Open the project in <code>demo/tank/editor/</code>, choose the remote runtime at <code>https://&lt;guest&gt;:8443</code> and press upload. <code>docs/hantar/RAKAM-EDITOR.md</code> lists the clicks. The runtime turns on only the plugins whose settings file is inside the uploaded bundle, and Editor's bundle has no <code>conf/qnx_resmgr.json</code>, so <code>/dev/openplc</code> stays off after an Editor upload. Use the curl path below for the steps that use <code>/dev/openplc</code>.</p>
+<p><strong>With curl (no Editor).</strong> The repository carries the payload that Editor builds for this project, <code>demo/tank/payload/program.zip</code>. Copy it with the settings file of the <code>/dev/openplc</code> plugin added, and without the Modbus master settings (in this codelab the simulated tank talks to the PLC through <code>/dev/openplc</code>, not Modbus). Then create the first user, log in and upload it:</p>
 <div class="code has-copy"><pre data-lang="sh"><code>cd ~/openplc-qnx
+python3 scripts/payload.py variant demo/tank/payload/program.zip /tmp/tank-devfs.zip \
+  --add conf/qnx_resmgr.json=plugins/qnx_resmgr/qnx_resmgr.json --drop conf/modbus_master.json
 API=https://127.0.0.1:8443/api
 export OPENPLC_USER=student
 OPENPLC_PASSWORD="$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
@@ -206,7 +208,7 @@ curl -sk -X POST "$API/create-user" -H 'Content-Type: application/json' -d "$LOG
 echo
 TOKEN=$(curl -sk -X POST "$API/login" -H 'Content-Type: application/json' -d "$LOGIN" \
   | sed -n 's/.*"access_token" *: *"\([^"]*\)".*/\1/p')
-curl -sk -H "Authorization: Bearer $TOKEN" -F file=@demo/tank/payload/program.zip "$API/upload-file"
+curl -sk -H "Authorization: Bearer $TOKEN" -F file=@/tmp/tank-devfs.zip "$API/upload-file"
 echo</code></pre></div>
 <p>The runtime compiles the program on the guest. Wait for the result, then start the PLC:</p>
 <div class="code has-copy"><pre data-lang="sh"><code>until curl -sk -H "Authorization: Bearer $TOKEN" "$API/compilation-status" \
