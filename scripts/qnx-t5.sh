@@ -22,7 +22,7 @@ set -euo pipefail
 name=${1:-T5}
 case "$name" in *[!A-Za-z0-9._-]*|"") die "log name may only use letters, digits, '.', '_' and '-'" ;; esac
 LAB_RULE=${OPENPLC_QNX_LAB_SUDO_RULE:-/etc/sudoers.d/90-openplc-makmal}
-PAGE=$REPO_ROOT/codelab/en/run-openplc-on-qnx.md
+PAGE=codelab/en/run-openplc-on-qnx.md  # relative: the log names no host path
 SAVED_RULE=$(dirname "$LAB_RULE")/.t5-saved-$(basename "$LAB_RULE")  # sudo skips names with a dot
 
 qnx_require_target
@@ -55,8 +55,8 @@ run_all() {
   echo 'sudo -l -U qnxuser | sed -n "/may run/,\$p"' | qnx_root
   qnx_ssh 'sudo -k; sudo -n true' || die "sudo needs a password here; this script cannot type it"
 
-  step "codelab page: $(basename "$PAGE")"
-  python3 "$REPO_ROOT/scripts/codelab-arahan.py" "$PAGE" --check
+  step "codelab page: $PAGE"
+  (cd "$REPO_ROOT" && python3 scripts/codelab-arahan.py "$PAGE" --check)
   # the repository is private until the owner opens it, so the git clone block is replaced by a
   # copy of the committed tree (ADR 0008); "apk add git" from the same block still runs
   git -C "$REPO_ROOT" archive --format=tar HEAD | qnx_ssh "cat > '$T5_DIR/repo.tar'"
@@ -65,12 +65,15 @@ run_all() {
     printf '  apk add git\n'
     printf '  rm -rf ~/openplc-qnx && mkdir ~/openplc-qnx && tar -x -f %s/repo.tar -C ~/openplc-qnx\n' "$T5_DIR"
     printf '}\n'
-    python3 "$REPO_ROOT/scripts/codelab-arahan.py" "$PAGE" --emit
+    (cd "$REPO_ROOT" && python3 scripts/codelab-arahan.py "$PAGE" --emit)
   } | qnx_ssh "cat > '$T5_DIR/codelab.sh'"
 
   step "run the codelab commands as root (sudo -i, page order)"
+  # "sudo -i" starts a login shell, which prints the image's welcome text (it quotes the image's
+  # default passwords); everything before the first "== step" line is left out of the log
   qnx_ssh "sudo -k; sudo -n -i sh '$T5_DIR/codelab.sh' </dev/null" 2>&1 \
-    || die "a codelab command failed (the last == line names the block)"
+    | awk '/^== step/ { on = 1 } on { print; next } NR == 1 { print "(login welcome text of the image left out)" }'
+  [ "${PIPESTATUS[0]}" -eq 0 ] || die "a codelab command failed (the last == line names the block)"
   echo "codelab commands exit=0"
 
   step "after the codelab: the tank program is still running"
