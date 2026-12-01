@@ -25,8 +25,8 @@ def pyserial():
     port.write(b"qnx")
     assert port.read(3) == b"qnx", "loop:// did not echo"
     ok(f"serial {serial.__version__} loop:// echoed 3 bytes")
-    list_ports.comports()
-    ok("serial.tools.list_ports.comports() returned")
+    found = sorted(p.device for p in list_ports.comports())
+    ok(f"serial.tools.list_ports.comports() listed {found}")
 
 
 def dotenv():
