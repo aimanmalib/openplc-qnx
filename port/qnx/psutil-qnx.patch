@@ -1,0 +1,71 @@
+QNX psutil fixes applied by port/qnx/install-qnx.sh to a private copy of psutil in the
+runtime venv, when the system psutil cannot create a Process (SPDX: BSD-3-Clause, the
+psutil licence; the file it changes is psutil/_psqnx.py from the QNX python3-psutil
+package 7.2.2_alpha-r0, https://github.com/qnx-ports/psutil branch qnx-7.2.2).
+
+- create_time() and num_threads() called self.self.proc_basic_info(): AttributeError on
+  every psutil.Process(), so process_iter() and is_running() always failed.
+- ppid() looked up the key 'parent'; the map names it 'parent_pid'.
+- cpu_times() divided the tuple index instead of the value. utime, stime and start_time
+  are nanoseconds in debug_process_t; psutil returns seconds.
+- A process that exits between pids() and a /proc/<pid> read raised FileNotFoundError
+  instead of NoSuchProcess, which ends process_iter() early.
+
+--- a/psutil/_psqnx.py
++++ b/psutil/_psqnx.py
+@@ -284,6 +284,12 @@
+             raise AccessDenied(pid, name) from err
+         except cext.ZombieProcessError as err:
+             raise ZombieProcess(pid, name, ppid) from err
++        except FileNotFoundError as err:
++            # The /proc/<pid> entries go away when the process exits between
++            # listing the PIDs and reading them (process_iter() hits this).
++            if not os.path.exists(f"{self._procfs_path}/{pid}"):
++                raise NoSuchProcess(pid, name) from err
++            raise
+ 
+     return wrapper
+ 
+@@ -361,7 +367,7 @@
+ 
+     @wrap_exceptions
+     def ppid(self):
+-        self._ppid = self._proc_basic_info()[procbasicinfo_map['parent']]
++        self._ppid = self._proc_basic_info()[procbasicinfo_map['parent_pid']]
+         return self._ppid
+ 
+     @wrap_exceptions
+@@ -415,10 +421,11 @@
+ 
+     @wrap_exceptions
+     def cpu_times(self):
+-        rawtuple = self.proc_basic_info()
++        # utime and stime come from debug_process_t in nanoseconds.
++        rawtuple = self._proc_basic_info()
+         return ntp.pcputimes(
+-            rawtuple[pidtaskinfo_map['utime'] / CLOCK_TICKS],
+-            rawtuple[pidtaskinfo_map['stime'] / CLOCK_TICKS],
++            rawtuple[procbasicinfo_map['utime']] / 1e9,
++            rawtuple[procbasicinfo_map['stime']] / 1e9,
+             # children user / system times are not retrievable (set to 0)
+             0.0,
+             0.0,
+@@ -426,7 +433,8 @@
+ 
+     @wrap_exceptions
+     def create_time(self, monotonic=False):
+-        return self.self.proc_basic_info()[procbasicinfo_map['start_time']]
++        # start_time is nanoseconds since the Unix epoch; psutil returns seconds.
++        return self._proc_basic_info()[procbasicinfo_map['start_time']] / 1e9
+ 
+     @wrap_exceptions
+     def num_ctx_switches(self):
+@@ -435,7 +443,7 @@
+ 
+     @wrap_exceptions
+     def num_threads(self):
+-        return self.self.proc_basic_info()[procbasicinfo_map['num_threads']]
++        return self._proc_basic_info()[procbasicinfo_map['num_threads']]
+ 
+     @wrap_exceptions
+     def open_files(self):

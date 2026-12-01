@@ -21,15 +21,16 @@ case "$name" in *[!A-Za-z0-9._-]*|"") die "log name may only use letters, digits
 qnx_require_target
 mkdir -p "$RESULTS_QNX"
 log="$RESULTS_QNX/$name.log"
-probe="rc-service '$OPENPLC_SERVICE' status >/dev/null 2>&1 && echo service=started || echo service=stopped;
-  pidin -p plc_main >/dev/null 2>&1 && echo plc_main=alive || echo plc_main=missing;
+# Runs as root: pidin only lists other users' processes for root.
+probe="openplc-ctl status >/dev/null 2>&1 && echo service=started || echo service=stopped
+  pidin -F '%N' | grep -qx 'plc_main *' && echo plc_main=alive || echo plc_main=missing
   [ -e '$OPENPLC_RUNTIME_DIR/watchdog_fault' ] && echo watchdog_fault=yes || echo watchdog_fault=no"
 
 qnx_log_header > "$log"
 bad=0
 samples=$(( duration / interval ))
 for i in $(seq 1 "$samples"); do
-  state=$(qnx_ssh "$probe" 2>/dev/null | tr '\n' ' ' || true)
+  state=$(printf '%s\n' "$probe" | qnx_root 2>/dev/null | tr '\n' ' ' || true)
   echo "sample=$i $state" >> "$log"
   case "$state" in
     *service=started*plc_main=alive*watchdog_fault=no*) ;;

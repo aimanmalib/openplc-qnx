@@ -41,7 +41,8 @@ class ConfTest(unittest.TestCase):
         for key in ("OPENPLC_PREFIX", "OPENPLC_PORT_DIR", "OPENPLC_RUNTIME_DIR",
                     "OPENPLC_PERSISTENT_DATA_DIR", "OPENPLC_APK_PACKAGES", "OPENPLC_CC",
                     "OPENPLC_CXX", "OPENPLC_VENV", "OPENPLC_PLUGINS_ENABLED",
-                    "OPENPLC_SERVICE", "OPENPLC_HTTPS_PORT"):
+                    "OPENPLC_SERVICE", "OPENPLC_HTTPS_PORT", "OPENPLC_STATE_DIR",
+                    "OPENPLC_LOG_FILE", "OPENPLC_START_TIMEOUT", "OPENPLC_RUN_LINK_TARGET"):
             self.assertTrue(conf.get(key), key)
         self.assertIn("modbus_slave", conf["OPENPLC_PLUGINS_ENABLED"].split())
         self.assertFalse(set(conf["OPENPLC_PLUGINS_ENABLED"].split())
@@ -88,9 +89,9 @@ class InstallScriptTest(unittest.TestCase):
         r = self.run_install("--dry-run")
         self.assertEqual(r.returncode, 0, r.stderr)
         steps = [line for line in r.stdout.splitlines() if line.startswith("==> ")]
-        self.assertEqual(len(steps), 7)
-        for word, step in zip(("apk", "upstream", "patches", "native build", "venv",
-                               "plugins.conf", "done"), steps):
+        self.assertEqual(len(steps), 9)
+        for word, step in zip(("apk", "upstream", "patches", "native build", "venv", "psutil",
+                               "HTTPS certificate", "plugins.conf", "done"), steps):
             self.assertIn(word, step)
         self.assertFalse((self.tmp / "prefix").exists())
 
@@ -109,12 +110,37 @@ class InstallScriptTest(unittest.TestCase):
 
 
 class ServiceAndHeaderTest(unittest.TestCase):
-    def test_openrc_service(self):
-        text = (PORT / "openplc-runtime.initd").read_text()
-        self.assertTrue(text.startswith("#!/sbin/openrc-run\n"))
-        self.assertIn("supervisor=supervise-daemon", text)
-        self.assertIn("/etc/openplc-qnx.conf", text)
+    CTL = PORT / "openplc-ctl.sh"
+
+    def ctl(self, *args):
+        return subprocess.run(["sh", str(self.CTL), *args],
+                              env=env(OPENPLC_QNX_CONF=str(PORT / "openplc-qnx.conf")),
+                              capture_output=True, text=True, timeout=30)
+
+    def test_control_script(self):
+        text = self.CTL.read_text()
+        self.assertTrue(text.startswith("#!/bin/sh\n"))
+        self.assertEqual(subprocess.run(["sh", "-n", str(self.CTL)]).returncode, 0)
+        # QNX tools, measured on the QSTI: no OpenRC there, / is read-only, /run is absent.
+        self.assertIn("on -d ", text)
+        self.assertIn("ln -sP ", text)
         self.assertIn("-m webserver.app", text)
+        self.assertIn("export OPENPLC_RUNTIME_DIR OPENPLC_PERSISTENT_DATA_DIR", text)
+
+    def test_control_script_arguments(self):
+        r = self.ctl()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("usage", r.stderr)
+        if os.getuid() != 0:
+            r = self.ctl("start")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("run as root", r.stderr)
+
+    def test_psutil_patch_is_a_plain_unified_diff(self):
+        text = (PORT / "psutil-qnx.patch").read_text()
+        self.assertIn("--- a/psutil/_psqnx.py\n+++ b/psutil/_psqnx.py\n", text)
+        self.assertEqual(text.count("\n@@ "), 5)
+        self.assertNotIn("self.self.", "\n".join(l for l in text.splitlines() if l.startswith("+")))
 
     def test_compat_header_is_empty_off_qnx(self):
         cc = shutil.which("cc")
@@ -131,13 +157,14 @@ class HostScriptsTest(unittest.TestCase):
     SCRIPTS = ("build-qnx.sh", "run-tests-qnx.sh", "soak.sh", "g0-inventory.sh", "target-keyonly-ssh.sh")
 
     def test_syntax(self):
-        for name in (*self.SCRIPTS, "lib-qnx.sh"):
+        for name in (*self.SCRIPTS, "lib-qnx.sh", "qnx-check.sh"):
             r = subprocess.run(["bash", "-n", str(REPO / "scripts" / name)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, f"{name}: {r.stderr}")
 
     def test_offline_target_exits_1(self):
-        for name in self.SCRIPTS:
-            r = subprocess.run(["bash", str(REPO / "scripts" / name)],
+        for args in [[n] for n in self.SCRIPTS] + [["qnx-check.sh", "core"], ["qnx-check.sh", "payload"]]:
+            name = args[0]
+            r = subprocess.run(["bash", str(REPO / "scripts" / name), *args[1:]],
                                env=env(OPENPLC_QNX_SSH_CONFIG="/nonexistent/ssh_config",
                                        RESULTS_QNX=tempfile.gettempdir() + "/openplc-qnx-unused"),
                                capture_output=True, text=True, timeout=30)
@@ -147,7 +174,8 @@ class HostScriptsTest(unittest.TestCase):
     def test_bad_arguments_stop_before_the_target(self):
         cases = ((["soak.sh", "ten"], "whole seconds"), (["soak.sh", "60", "0"], "at least 1"),
                  (["build-qnx.sh", "../x"], "log name"), (["run-tests-qnx.sh", "a b"], "name may only"),
-                 (["g0-inventory.sh", "x/y"], "log name"), (["target-keyonly-ssh.sh", "--yes"], "unknown option"))
+                 (["g0-inventory.sh", "x/y"], "log name"), (["target-keyonly-ssh.sh", "--yes"], "unknown option"),
+                 (["qnx-check.sh"], "usage"), (["qnx-check.sh", "core", "a b"], "log name"))
         for args, msg in cases:
             r = subprocess.run(["bash", str(REPO / "scripts" / args[0]), *args[1:]],
                                env=env(OPENPLC_QNX_SSH_CONFIG="/nonexistent/ssh_config"),

@@ -1,10 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
 # Install OpenPLC Runtime v4 natively on QNX 8.0 (QSTI): apk packages, pinned upstream tag,
-# this repository's patches, native build with clang, Python venv, QNX plugins.conf and the
-# OpenRC service. Educational prototype, not for controlling real machinery.
+# this repository's patches, native build with clang, Python venvs, QNX plugins.conf, the
+# HTTPS certificate and the control script. Educational prototype, not for controlling real
+# machinery.
 #
-#   sh port/qnx/install-qnx.sh                 install or update (run as root on the target)
+#   sudo sh port/qnx/install-qnx.sh            install or update (as root on the target; the
+#                                              QSTI refuses SSH logins as root, so use sudo)
 #   sh port/qnx/install-qnx.sh --dry-run       print every step, change nothing
 #   sh port/qnx/install-qnx.sh --plugins-conf <plugins_default.conf>
 #                                              print the QNX plugins.conf to stdout
@@ -15,8 +17,7 @@
 # Settings: openplc-qnx.conf next to this script (or OPENPLC_QNX_CONF). The pinned tag and
 # commit come from UPSTREAM at the repository root.
 #
-# Status: skeleton. The step order is final; the build and venv steps are proven on the
-# target one by one and recorded in docs/BUILD-LOG.md and results/qnx/.
+# Every step was first run by hand on the QSTI; results/qnx/ holds the logs.
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -61,7 +62,7 @@ plugins_conf() {
 
 need_target() {
   [ "$(uname -s)" = QNX ] || fail "this installer runs on QNX only (uname -s is $(uname -s))"
-  [ "$(id -u)" = 0 ] || fail "run as root: the PLC core needs SCHED_FIFO and mlockall"
+  [ "$(id -u)" = 0 ] || fail "run as root (sudo sh $0): the PLC core needs SCHED_FIFO and mlockall"
 }
 
 step_packages() {
@@ -71,6 +72,8 @@ step_packages() {
     apk info -e "$p" >/dev/null 2>&1 || missing="$missing $p"
   done
   if [ -z "$missing" ]; then echo "    already installed"; return 0; fi
+  # A fresh QSTI has no index cached for the online repositories.
+  run apk update || fail "apk update failed; check the guest's network"
   # shellcheck disable=SC2086
   run apk add $missing || fail "apk could not install:$missing"
 }
@@ -104,7 +107,7 @@ step_build() {
   say "native build (CC=$OPENPLC_CC CXX=$OPENPLC_CXX)"
   run env CC="$OPENPLC_CC" CXX="$OPENPLC_CXX" cmake -S "$OPENPLC_PREFIX" -B "$OPENPLC_PREFIX/build" \
     || fail "cmake configure failed; see the output above"
-  run cmake --build "$OPENPLC_PREFIX/build" || fail "the core build failed; see the output above"
+  run cmake --build "$OPENPLC_PREFIX/build" -j "$(nproc)" || fail "the core build failed; see the output above"
   run make -C "$OPENPLC_PORT_DIR/plugins/qnx_resmgr" OPENPLC_SRC="$OPENPLC_PREFIX" CC="$OPENPLC_CC" \
     || fail "the qnx_resmgr plugin build failed"
 }
@@ -120,23 +123,62 @@ step_venv() {
   for p in $OPENPLC_PLUGINS_ENABLED; do
     [ -f "$OPENPLC_PREFIX/core/src/drivers/plugins/python/$p/requirements.txt" ] || continue
     [ -d "$OPENPLC_PREFIX/venvs/$p" ] && continue
-    run sh -c 'cd "$1" && bash scripts/manage_plugin_venvs.sh install "$2"' sh "$OPENPLC_PREFIX" "$p" \
+    run sh -c 'cd "$1" && bash scripts/manage_plugin_venvs.sh create "$2"' sh "$OPENPLC_PREFIX" "$p" \
       || fail "could not create the venv for plugin $p"
   done
 }
 
+# psutil from the QNX package cannot create a Process on QNX 8.0 (psutil-qnx.patch lists the
+# bugs). Upstream's runtime manager needs it, so the venv gets a patched private copy; the
+# system package is left alone.
+step_psutil() {
+  say "psutil for the runtime manager"
+  check='import os, psutil; p = psutil.Process(os.getpid()); p.create_time(); p.ppid(); p.cpu_times()'
+  if [ "$DRY" = 1 ]; then echo "    [dry-run] patch a copy of psutil into the venv when needed"; return 0; fi
+  if "$OPENPLC_VENV/bin/python3" -c "$check" >/dev/null 2>&1; then echo "    works as installed"; return 0; fi
+  src=$(python3 -c 'import os, psutil; print(os.path.dirname(psutil.__file__))') \
+    || fail "python3-psutil is not installed"
+  site=$("$OPENPLC_VENV/bin/python3" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+  rm -rf "$site/psutil"
+  cp -R "$src" "$site/psutil" || fail "could not copy psutil into $site"
+  (cd "$site" && patch -p1 < "$HERE/psutil-qnx.patch" >/dev/null) \
+    || fail "psutil-qnx.patch does not apply to the installed psutil (version changed?)"
+  "$OPENPLC_VENV/bin/python3" -c "$check" || fail "psutil still fails after psutil-qnx.patch"
+  echo "    patched copy in $site/psutil"
+}
+
+# The runtime makes its HTTPS certificate with `openssl req ... -addext`, and that option
+# makes the QSTI's openssl command crash (SIGSEGV), so the installer writes the same
+# certificate first, with the subjectAltName in a config file. The runtime keeps an
+# existing pair.
+step_cert() {
+  say "HTTPS certificate"
+  cert="$OPENPLC_PREFIX/webserver/certOPENPLC.pem"
+  key="$OPENPLC_PREFIX/webserver/keyOPENPLC.pem"
+  if [ -s "$cert" ] && [ -s "$key" ]; then echo "    already there"; return 0; fi
+  if [ "$DRY" = 1 ]; then echo "    [dry-run] openssl req -x509 -config <subjectAltName localhost, 127.0.0.1>"; return 0; fi
+  cnf=$(mktemp /tmp/openplc-cert.XXXXXX)
+  printf '%s\n' '[req]' 'distinguished_name=dn' 'x509_extensions=v3' 'prompt=no' '[dn]' 'CN=localhost' \
+    '[v3]' 'subjectAltName=DNS:localhost,IP:127.0.0.1' > "$cnf"
+  if ! openssl req -x509 -newkey rsa:4096 -sha256 -nodes -keyout "$key" -out "$cert" -days 36500 \
+      -config "$cnf" >/dev/null 2>&1; then
+    rm -f "$cnf" "$cert" "$key"; fail "openssl could not make the HTTPS certificate"
+  fi
+  rm -f "$cnf"
+  chmod 0600 "$key"
+}
+
 step_config() {
-  say "runtime directories, plugins.conf and service"
-  run mkdir -p "$OPENPLC_RUNTIME_DIR" "$OPENPLC_PERSISTENT_DATA_DIR"
+  say "data directories, plugins.conf and control script"
+  run mkdir -p "$OPENPLC_PERSISTENT_DATA_DIR" "$OPENPLC_STATE_DIR"
   if [ "$DRY" = 0 ]; then
     plugins_conf "$OPENPLC_PREFIX/plugins_default.conf" > "$OPENPLC_PREFIX/plugins.conf"
   else
     echo "    [dry-run] write $OPENPLC_PREFIX/plugins.conf"
   fi
   run cp "$CONF" /etc/openplc-qnx.conf
-  run cp "$HERE/openplc-runtime.initd" "/etc/init.d/$OPENPLC_SERVICE"
-  run chmod 0755 "/etc/init.d/$OPENPLC_SERVICE"
-  run rc-update add "$OPENPLC_SERVICE" default || fail "rc-update could not add $OPENPLC_SERVICE"
+  run cp "$HERE/openplc-ctl.sh" /usr/bin/openplc-ctl
+  run chmod 0755 /usr/bin/openplc-ctl
   run touch "$OPENPLC_PREFIX/.installed"
 }
 
@@ -157,8 +199,10 @@ main() {
   step_patches
   step_build
   step_venv
+  step_psutil
+  step_cert
   step_config
-  say "done. Next: rc-service $OPENPLC_SERVICE start, then open https://<guest>:$OPENPLC_HTTPS_PORT"
+  say "done. Next: sudo openplc-ctl start, then open https://<guest>:$OPENPLC_HTTPS_PORT"
 }
 
 main "$@"
