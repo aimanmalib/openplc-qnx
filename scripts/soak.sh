@@ -26,7 +26,7 @@ if [ "$name" = - ]; then log=/dev/stdout; else mkdir -p "$RESULTS_QNX"; log="$RE
 probe="openplc-ctl status >/dev/null 2>&1 && echo service=started || echo service=stopped
   pid=\$(pidin -F '%a %N' | awk '\$2 == \"plc_main\" { print \$1; exit }')
   [ -n \"\$pid\" ] && echo plc_main=\$pid || echo plc_main=missing
-  [ -e '$OPENPLC_RUNTIME_DIR/watchdog_fault' ] && echo watchdog_fault=yes || echo watchdog_fault=no"
+  [ -e '$OPENPLC_RUNTIME_DIR/watchdog_fault' ] && echo fault_marker=present || echo fault_marker=absent"
 
 [ "$name" = - ] || qnx_log_header > "$log"
 bad=0
@@ -38,7 +38,7 @@ for i in $(seq 1 "$samples"); do
   pid=$(printf '%s\n' "$state" | sed -n 's/.*plc_main=\([0-9][0-9]*\).*/\1/p')
   [ -n "$first" ] || first=$pid
   case "$state" in
-    *service=started*plc_main=[0-9]*watchdog_fault=no*) [ "$pid" = "$first" ] || bad=$((bad + 1)) ;;
+    *service=started*plc_main=[0-9]*fault_marker=absent*) [ "$pid" = "$first" ] || bad=$((bad + 1)) ;;
     *) bad=$((bad + 1)) ;;
   esac
   [ "$i" -lt "$samples" ] && sleep "$interval"
