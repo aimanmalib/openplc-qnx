@@ -128,7 +128,7 @@ class ServiceAndHeaderTest(unittest.TestCase):
 
 
 class HostScriptsTest(unittest.TestCase):
-    SCRIPTS = ("build-qnx.sh", "run-tests-qnx.sh", "soak.sh")
+    SCRIPTS = ("build-qnx.sh", "run-tests-qnx.sh", "soak.sh", "g0-inventory.sh", "target-keyonly-ssh.sh")
 
     def test_syntax(self):
         for name in (*self.SCRIPTS, "lib-qnx.sh"):
@@ -146,13 +146,61 @@ class HostScriptsTest(unittest.TestCase):
 
     def test_bad_arguments_stop_before_the_target(self):
         cases = ((["soak.sh", "ten"], "whole seconds"), (["soak.sh", "60", "0"], "at least 1"),
-                 (["build-qnx.sh", "../x"], "log name"), (["run-tests-qnx.sh", "a b"], "name may only"))
+                 (["build-qnx.sh", "../x"], "log name"), (["run-tests-qnx.sh", "a b"], "name may only"),
+                 (["g0-inventory.sh", "x/y"], "log name"), (["target-keyonly-ssh.sh", "--yes"], "unknown option"))
         for args, msg in cases:
             r = subprocess.run(["bash", str(REPO / "scripts" / args[0]), *args[1:]],
                                env=env(OPENPLC_QNX_SSH_CONFIG="/nonexistent/ssh_config"),
                                capture_output=True, text=True, timeout=30)
             self.assertEqual(r.returncode, 1, args)
             self.assertIn(msg, r.stderr, args)
+
+
+class TargetShellTest(unittest.TestCase):
+    """lib-qnx.sh sends every command with its own PATH and runs root steps through sudo.
+
+    Measured on the QSTI (results/qnx/g0-inventori.log): a non-interactive SSH command starts
+    with PATH=/proc/boot:/system/bin and root logins over SSH are refused.
+    """
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        fake = self.tmp / "ssh"
+        # Records the remote command (last argument) and the stdin it was given.
+        fake.write_text('#!/bin/sh\nfor a; do last=$a; done\nprintf "%s\\n" "$last" > "$FAKE_OUT/cmd"\n'
+                        'cat > "$FAKE_OUT/stdin"\n')
+        fake.chmod(0o755)
+
+    def call(self, snippet, stdin=""):
+        r = subprocess.run(["bash", "-c", f'. "{REPO}/scripts/lib-qnx.sh"; {snippet}'],
+                           input=stdin, capture_output=True, text=True, timeout=30,
+                           env=env(PATH=f"{self.tmp}:{os.environ['PATH']}", FAKE_OUT=str(self.tmp),
+                                   OPENPLC_QNX_SSH_CONFIG="/nonexistent/ssh_config"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return (self.tmp / "cmd").read_text(), (self.tmp / "stdin").read_text()
+
+    def test_qnx_ssh_sets_path_first(self):
+        cmd, _ = self.call("qnx_ssh 'uname -s'")
+        self.assertTrue(cmd.startswith("PATH=/usr/bin:"), cmd)
+        self.assertIn("export PATH; uname -s", cmd)
+
+    def test_qnx_root_uses_sudo_and_path(self):
+        cmd, stdin = self.call("qnx_root", stdin="id -u\n")
+        self.assertTrue(cmd.rstrip().endswith("sudo -n sh -s"), cmd)
+        lines = stdin.splitlines()
+        self.assertTrue(lines[0].startswith("PATH=/usr/bin:"), stdin)
+        self.assertEqual(lines[1], "id -u")
+
+    def test_push_repo_writes_through_sudo(self):
+        # A stand-in git, so the test also runs from an exported tree without .git.
+        fake_git = self.tmp / "git"
+        fake_git.write_text('#!/bin/sh\ncase "$*" in *" archive "*) printf TARSTREAM ;; *) exit 1 ;; esac\n')
+        fake_git.chmod(0o755)
+        cmd, stdin = self.call("qnx_push_repo")
+        self.assertIn("sudo -n sh -c", cmd)
+        self.assertIn("/opt/openplc-qnx", cmd)
+        self.assertEqual(stdin, "TARSTREAM")
 
 
 class PluginTest(unittest.TestCase):
