@@ -271,7 +271,9 @@ class TargetShellTest(unittest.TestCase):
 
 
 class PluginTest(unittest.TestCase):
-    HOOKS = ("int init(void *args)", "void start_loop(void)", "void stop_loop(void)",
+    # Signatures of runtime v4.3.2 core/src/drivers/plugin_driver.h: start_loop returns int (0 =
+    # started); a void start_loop made the runtime mark the plugin as not started (ADR 0014).
+    HOOKS = ("int init(void *args)", "int start_loop(void)", "void stop_loop(void)",
              "void cleanup(void)", "void cycle_start(void)", "void cycle_end(void)")
 
     def test_exports_native_plugin_hooks(self):
