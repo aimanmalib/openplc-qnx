@@ -39,7 +39,7 @@ answers() {
   curl -sk --max-time 5 "https://127.0.0.1:$OPENPLC_HTTPS_PORT/api/version" | grep -q '"version"'
 }
 
-start() {
+ctl_start() {
   [ "$(id -u)" = 0 ] || fail "run as root (sudo): the PLC core needs SCHED_FIFO and mlockall"
   [ -f "$OPENPLC_PREFIX/.installed" ] || fail "not installed; run install-qnx.sh first"
   if pid_alive; then echo "already running (pid $(cat "$PIDFILE"))"; return 0; fi
@@ -63,7 +63,7 @@ start() {
   fail "the server did not answer within $OPENPLC_START_TIMEOUT s; see $LOG"
 }
 
-stop() {
+ctl_stop() {
   [ "$(id -u)" = 0 ] || fail "run as root (sudo)"
   if ! pid_alive; then echo "not running"; rm -f "$PIDFILE"; return 0; fi
   pid=$(cat "$PIDFILE")
@@ -79,7 +79,7 @@ stop() {
   rm -f "$PIDFILE"
 }
 
-status() {
+ctl_status() {
   if pid_alive && answers; then
     echo "running (pid $(cat "$PIDFILE"))"
   elif pid_alive; then
@@ -89,10 +89,11 @@ status() {
   fi
 }
 
+# Function names carry a prefix: /bin/sh on the QSTI is ksh, where `stop` is a built-in alias.
 case "${1:-}" in
-  start) start ;;
-  stop) stop ;;
-  restart) stop; start ;;
-  status) status ;;
+  start) ctl_start ;;
+  stop) ctl_stop ;;
+  restart) ctl_stop; ctl_start ;;
+  status) ctl_status ;;
   *) echo "usage: $0 start|stop|restart|status" >&2; exit 2 ;;
 esac

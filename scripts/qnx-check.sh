@@ -34,7 +34,7 @@ log="$RESULTS_QNX/$name.log"
 tag=$(upstream_get tag)
 
 target_part() {
-  echo "PREFIX='$OPENPLC_PREFIX'; TAG='$tag'"
+  echo "PREFIX='$OPENPLC_PREFIX'; TAG='$tag'; export PREFIX TAG"
   cat <<'R'
 c() { echo "> $*"; sh -c "$*" 2>&1; r=$?; [ "$r" = 0 ] || echo "(exit $r)"; }
 c 'git -C "$PREFIX" log --oneline "$TAG..HEAD"'
