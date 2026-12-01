@@ -1,14 +1,191 @@
-# openplc-qnx
+<p align="center"><img src="brand/logo-512.png" width="112" height="112" alt="openplc-qnx logo"></p>
 
-Port of OpenPLC Runtime v4 (https://github.com/Autonomy-Logic/openplc-runtime) to QNX 8.0, built for the
-QNX Global Hackathon 2026 (category: Open-Source Contribution & Ports).
+<h1 align="center">openplc-qnx</h1>
 
-This repository holds patches, QNX build files, scripts and documentation only. Upstream code is fetched by
-URL at a pinned tag; it is not a fork. No QNX software, headers or images are stored here.
+<p align="center"><b>OpenPLC Runtime v4 ported to QNX 8.0</b> · <i>an open-source PLC, built and running natively on QNX</i><br>
+<a href="#verify-in-3-steps">Run it</a> · <a href="EVIDENCE.md">Evidence</a> · <a href="codelab/en/run-openplc-on-qnx.md">Codelab</a> · <a href="#limitations">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<img src="https://img.shields.io/badge/licence-GPL--3.0--only-12261F" alt="Licence: GPL-3.0-only"> <img src="https://img.shields.io/badge/QNX-8.0%20QSTI%20x86__64-E8A23A" alt="Target: QNX 8.0 QSTI x86_64"> <img src="https://img.shields.io/badge/upstream-v4.3.2-12261F" alt="Upstream tag v4.3.2"><br>
+Built in Malaysia by Aiman Malib for the QNX Global Hackathon 2026</p>
 
-Status: work in progress. Educational prototype, not for controlling real machinery.
+I ported OpenPLC Runtime v4, an open-source PLC, to QNX 8.0. The PLC core and the user's program are
+compiled on the QNX target with its own clang, the REST server and Modbus run there, and a small
+resource manager shows the PLC's inputs and outputs as files under `/dev/openplc`.
 
-## AI disclosure
+<p align="center"><img src="docs/img/tank-on-qnx.gif" width="720" alt="The tank demo page served by the QNX target: the PLC turns the pump on below 300 and off above 800 while the level moves"></p>
 
-This project is built with AI coding agents (Claude Code). The owner decides scope and approves every public
-action. Details will be in the "How this was built" section as the work lands.
+The animation is the tank demo running on the QNX target: a simulated tank, a PLC program that
+switches the pump, and a web page that draws both.
+
+- Codelab (English): [Run an open-source PLC on QNX 8.0 (no hardware needed)](codelab/en/run-openplc-on-qnx.md)
+- Codelab (Bahasa Melayu): [Jalankan PLC sumber terbuka atas QNX 8.0 (tanpa perkakasan)](codelab/ms/run-openplc-on-qnx.md)
+- Evidence for every claim: [`EVIDENCE.md`](EVIDENCE.md)
+
+This is an educational prototype, not for controlling real machinery.
+
+## Verify in 3 steps
+
+You need a QNX 8.0 target. I used the QNX Software Center's QSTI for QEMU (x86_64), the image the
+official QNX codelabs use. On the guest, open a root shell with `sudo -i` (as the codelab does), then:
+
+1. Get the repository: `apk add git && git clone https://github.com/aimanmalib/openplc-qnx.git ~/openplc-qnx`
+2. Install and start: `cd ~/openplc-qnx && sh port/qnx/install-qnx.sh && openplc-ctl start`
+3. Load the tank and open its page: follow the codelab steps "Load the tank program" and "Watch the
+   tank", then open port 8080 of the guest in a browser.
+
+The installer builds everything on the guest; nothing is cross-compiled and no binary is downloaded
+from me. Each claim in this file links to the log that shows it in [`EVIDENCE.md`](EVIDENCE.md).
+
+## Status on QNX 8.0
+
+From [`results/status-port.md`](results/status-port.md), which a script generates from the test results.
+
+| Feature | State on the port |
+|---|---|
+| PLC core (`plc_main`) built on the target with QNX clang | enabled |
+| REST API with JWT login | enabled |
+| Program upload, compiled on the target | enabled |
+| Run, stop, and start again from the program's initial state | enabled |
+| Modbus TCP server and Modbus TCP master | enabled |
+| Debug WebSocket (read, force and release variables) | enabled |
+| HTTPS with a self-signed certificate | enabled |
+| Service: start, stop, start at boot, restart after a crash | enabled |
+| `/dev/openplc` resource manager | enabled |
+| CPU affinity for PLC task threads | ported, unused upstream |
+| Retain variables kept in a file | enabled |
+| OPC UA, S7comm, EtherCAT | disabled: outside this port's scope |
+
+These are results of OpenPLC's own tests on my port:
+
+- End-to-end (T3): 21 of 21 steps passed on the target.
+- Upstream C++ host tests (T1): 6 of 6 test programs passed on the target.
+- Upstream pytest suites (T2): 466 of 489 applicable tests passed on the target. Each of the 23
+  failures has a written reason in `port/qnx/test-exceptions.json`; 21 of them are the upstream
+  baseline, tests that also fail on upstream Linux.
+- 30 minute run (T4): the tank program stayed `RUNNING`, with no watchdog fault.
+- Fresh image (T5): the English codelab's commands, run in order on a fresh QSTI image, end with
+  the tank running.
+
+## Why QNX for a PLC
+
+OpenPLC Runtime v4 was already written for a real-time scheduler. Its scan cycle thread runs with
+`SCHED_FIFO` priority, its watchdog runs one level above, and its shared locks use priority
+inheritance (`PTHREAD_PRIO_INHERIT`). On QNX these are basic properties of the microkernel:
+fixed-priority preemptive scheduling, priority inheritance on mutexes, and message passing where a
+server can run at its own priority instead of its client's.
+
+A PLC also has to keep running when the parts around it fail. On QNX each driver and service is an
+ordinary process, and that is how the port is built: when I kill the REST server with `kill -9`,
+the PLC core keeps scanning and the service supervisor starts the server again. I show the
+mechanisms here, not their timing; this project publishes no timing figures.
+
+## What changed for QNX
+
+Eight patches, each one from an error seen on the target, each one guarded so Linux builds are
+unchanged. `scripts/apply-patches.sh` applies them to the pinned upstream tag.
+
+| Patch | File | Why |
+|---|---|---|
+| 0001 build: skip `_FORTIFY_SOURCE` on QNX | `core/src/CMakeLists.txt` | QNX's fortified headers use a builtin clang does not provide |
+| 0002 fix(utils): skip prctl timer slack on QNX | `core/src/plc_app/utils/utils.c` | `sys/prctl.h` is Linux only |
+| 0003 fix(retain): compare the blob length as size_t | `core/src/plc_app/plc_retain_file_store.cpp` | clang warning turned error |
+| 0004 build: link libsocket and export runtime symbols | `core/src/CMakeLists.txt` | sockets live in `libsocket`; QNX clang ignores `-rdynamic` |
+| 0005 fix(compile): read total memory with pidin | `scripts/compile.sh` | no `/proc/meminfo` on QNX |
+| 0006 fix(compile): pass `-fno-gnu-unique` to GCC only | `scripts/Makefile.strucpp` | clang rejects the flag |
+| 0007 fix(socket): give the transition worker a valid priority | `core/src/plc_app/unix_socket.c` | QNX refuses `SCHED_OTHER` priority 0 |
+| 0008 feat(core): pin PLC task threads with `ThreadCtl` | `core/src/plc_app/thread_affinity.h` | QNX branch next to the Linux one |
+
+Outside the patches: `port/qnx/psutil-qnx.patch` fixes the QNX psutil package the REST server
+needs, and the installer writes the HTTPS certificate with a config file because the image's
+`openssl` command crashes on `-addext`. The reasons are in `docs/decisions/` (ADR 0010 to 0017).
+
+## QNX-native I/O: `/dev/openplc`
+
+The `qnx_resmgr` plugin is a QNX resource manager inside the runtime. It serves the PLC's image
+tables as files, so any program, even a shell script, can be a sensor or read an output:
+
+```sh
+cat /dev/openplc/status          # RUNNING
+echo 1 > /dev/openplc/ix/0.3     # set the stop input (simulated)
+cat /dev/openplc/qx/0.0          # pump output: 0
+echo 450 > /dev/openplc/iw/0     # tank level
+```
+
+```
+ shell, plant.py ──open/read/write──▶ /dev/openplc ──▶ qnx_resmgr thread ──▶ shadow image
+                                                     (fixed priority)          │
+                                       PLC scan cycle ◀── copied each cycle ◀──┘
+```
+
+The plugin's channel uses a fixed priority, so a busy client cannot raise the service thread above
+the PLC threads. Bad paths, values and writes to outputs are refused with `ENOENT`, `EINVAL` and
+`EACCES`. The codelab's longest step walks through its `io_read` and `io_write` handlers.
+
+## Where QNX is used
+
+- `plugins/qnx_resmgr/qnx_resmgr_dev.c`: `resmgr_attach`, `io_read`, `io_write`, a channel with
+  `_NTO_CHF_FIXED_PRIORITY`, a `SCHED_RR` service thread.
+- `patches/0008-*.patch`: `ThreadCtl_r(_NTO_TCTL_RUNMASK, ...)` for CPU affinity.
+- `port/qnx/openplc-ctl.sh`: service control with `on -d`, `ln -sP` and `slmctl`.
+- `port/qnx/install-qnx.sh`: start at boot with a second System Launch and Monitor (`slm`) instance.
+- `aports/extra/`: three `APKBUILD` recipes built natively on the target with `abuild`.
+- `results/qnx/`: every target log starts with the target's `uname -a`.
+
+## Install and run
+
+| | |
+|---|---|
+| Target | QSTI for QEMU, x86_64 (`QNX qnxqemu 8.0.0 ... x86pc x86_64`) |
+| QNX tools | QNX SDP 8.0 through the QNX Software Center, package `com.qnx.qnx800.quickstart.qemu` |
+| Compiler | QNX clang 22.1.8 on the target (no cross-compile) |
+| Runtime | Python 3.14.0, apk-tools 3.0.6 from the image's package repository |
+
+All settings are in one file, `port/qnx/openplc-qnx.conf`: paths, packages, compiler, plugins and
+ports. `sh port/qnx/install-qnx.sh --dry-run` prints the steps first. The installer is idempotent:
+run it again and each step reports that its result is already there. The codelab has the full
+walkthrough, with "what you should see" after each step.
+
+## Tests
+
+- `python3 -m unittest discover -s tests/unit -t .` runs the host unit tests.
+- `scripts/run-tests-qnx.sh` runs upstream's T1 and T2 suites on the target and writes `results/qnx/T1.md` and `T2.md`.
+- `scripts/qnx-t3.sh` runs the end-to-end test; `scripts/qnx-t4.sh` the 30 minute run; `scripts/qnx-t5.sh` the codelab on a fresh image.
+
+## Upstream and contributions
+
+- Upstream: [Autonomy-Logic/openplc-runtime](https://github.com/Autonomy-Logic/openplc-runtime) at tag
+  `v4.3.2` (commit `9fb5e1a`), pinned in `UPSTREAM`. This repository holds patches and scripts only.
+- Contributions prepared and not yet opened: three `aports` recipes (`aports/`), a pyserial QNX patch,
+  a psutil QNX patch, and a lesson draft for `qnx/qnx-agent-skills` (`docs/upstream/`).
+
+## How this was built
+
+I built this with AI coding agents, and I want to be clear about who did what. Claude Code, an AI
+coding agent from Anthropic, wrote the patches, scripts, plugin, demo and documentation. It worked
+over SSH on a QNX target in QEMU on my laptop and followed the porting rules in
+[qnx/qnx-agent-skills](https://github.com/qnx/qnx-agent-skills). A separate reviewer agent checked
+every slice of work before it counted as done. I decided the scope, set the rules, and approve every
+public step. Every claim links to a target log. Details are in [AI_USAGE.md](AI_USAGE.md).
+
+## Limitations
+
+- Tested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.
+- OPC UA, S7comm and EtherCAT are off. After a `kill -9` of the REST server, a later program
+  upload can stall until `openplc-ctl restart` (open issue, ADR 0015).
+- QEMU is an emulator. This project makes no timing claims about QNX.
+- No public CI: QNX software cannot run on public CI under its licence, so the target tests run on my laptop.
+- The QNX licence used is non-commercial.
+- Educational prototype, not for controlling real machinery.
+
+## Licence and credits
+
+- Code: GPL-3.0-only ([LICENSE](LICENSE)). Codelab text: also CC BY 4.0. Details in [NOTICE.md](NOTICE.md).
+- OpenPLC is a project of Autonomy Logic. This port is not affiliated with or endorsed by Autonomy Logic.
+- QNX is a trademark of BlackBerry Limited. This port is not affiliated with or endorsed by BlackBerry.
+- Built for the QNX Global Hackathon 2026, category Open-Source Contribution & Ports.
+
+## Bahasa Melayu
+
+Projek ini memindahkan OpenPLC Runtime v4, PLC sumber terbuka, ke QNX 8.0. Teras PLC dan program
+pengguna dikompil terus di sasaran QNX. Codelab Bahasa Melayu:
+[Jalankan PLC sumber terbuka atas QNX 8.0 (tanpa perkakasan)](codelab/ms/run-openplc-on-qnx.md).
+Prototaip pendidikan, bukan untuk mengawal mesin sebenar.

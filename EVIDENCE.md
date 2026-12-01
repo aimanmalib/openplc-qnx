@@ -1,0 +1,66 @@
+# Evidence
+
+Each claim in the README, and the file and line that show it. Every file under `results/qnx/` is
+written by a script in `scripts/` and starts with the target's `uname -a`, the upstream commit, this
+repository's commit and the UTC time. None is edited by hand.
+
+Educational prototype, not for controlling real machinery. These are results of OpenPLC's tests and
+of this port's own scripts on my target; they are not an evaluation of QNX.
+
+## The target
+
+| Claim | Where |
+|---|---|
+| The target is QNX 8.0.0 on x86_64 (QSTI for QEMU) | `results/qnx/g0-inventori.log:1` |
+| The compiler on the target is QNX clang 22.1.8 | `results/qnx/g0-inventori.log:17` |
+| Python 3.14.0 and apk-tools 3.0.6 come from the image | `results/qnx/g0-inventori.log:37`, `:52` |
+
+## The port
+
+| Claim | Where |
+|---|---|
+| `plc_main` is built on the target and the REST server answers | `results/qnx/g1-teras.log:30` (`PING:OK`) |
+| The tank program is compiled on the target and runs | `results/qnx/g1-running.log:31` (`SUCCESS`), `:33` (`RUNNING`) |
+| End-to-end test: 21 of 21 steps passed | `results/qnx/T3.md:10` |
+| Upstream C++ host tests: 6 of 6 passed | `results/qnx/T1.md:20` |
+| Upstream pytest suites: 466 of 489 applicable passed | `results/qnx/T2.md:25` |
+| Every failure has a written reason | `port/qnx/test-exceptions.json` |
+| Feature list (enabled, disabled and why) | `results/status-port.md` |
+| The patch series applies to the pinned tag | `scripts/apply-patches.sh`, run by every commit check |
+| Why each patch exists | `docs/decisions/0010-upstream-patches-for-qnx.md` |
+
+## Service and recovery
+
+| Claim | Where |
+|---|---|
+| The installer works on a fresh image | `results/qnx/install-bersih.log:6` to `:211` |
+| `kill -9` of the server: the supervisor starts it again | `results/qnx/install-bersih.log:224` |
+| The runtime comes back after a guest reboot with no start command | `results/qnx/install-bersih.log:234` |
+| The PLC core keeps running while the REST server is killed | `results/qnx/tangki-devfs.log:24` |
+| Open issue: an upload after that can stall until a restart | `docs/decisions/0015-dev-openplc-stress-and-resilience.md` |
+| The psutil QNX fix | `results/qnx/install-psutil-fix.log:34` |
+
+## `/dev/openplc`
+
+| Claim | Where |
+|---|---|
+| Files, values and errors (`ENOENT`, `EINVAL`, `EACCES`) | `results/qnx/resmgr-fungsi.log:98` |
+| Stops cleanly while clients hold files open; two processes at once | `results/qnx/resmgr-tekanan.log:36` |
+| The tank runs on the target through `/dev/openplc` | `results/qnx/tangki-devfs.log:72` |
+| The same tank through Modbus master | `results/qnx/tank-modbus.log:44` |
+
+## Longer runs and the codelab
+
+| Claim | Where |
+|---|---|
+| 30 minute run: every status read `RUNNING` | `results/qnx/T4.log:94` |
+| 30 minute run: no watchdog fault in the runtime log | `results/qnx/T4.log:105` |
+| The English codelab's commands pass on a fresh image | `results/qnx/T5.log:460`, `:470` |
+| The README animation was recorded from the target | `results/qnx/tank-gif.log:30` |
+
+## Other QNX work
+
+| Claim | Where |
+|---|---|
+| CPU affinity with `ThreadCtl` | `results/qnx/affinity.log:25` |
+| Three `APKBUILD` recipes built with `abuild` on the target | `results/qnx/apk-python3-pymodbus.log:45`, `apk-python3-pyserial.log`, `apk-python3-dotenv.log` |
