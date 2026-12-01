@@ -105,3 +105,31 @@ int qnx_shadow_get_out_word(qnx_shadow_t *s, int index, uint16_t *value)
     pthread_mutex_unlock(&s->lock);
     return 0;
 }
+
+int qnx_shadow_get_in_bit(qnx_shadow_t *s, int byte, int bit, int *value)
+{
+    if (byte < 0 || byte >= s->size || bit < 0 || bit > 7)
+        return -ENOENT;
+    pthread_mutex_lock(&s->lock);
+    *value = s->in_bits[byte][bit];
+    pthread_mutex_unlock(&s->lock);
+    return 0;
+}
+
+int qnx_shadow_get_in_word(qnx_shadow_t *s, int index, uint16_t *value)
+{
+    if (index < 0 || index >= s->size)
+        return -ENOENT;
+    pthread_mutex_lock(&s->lock);
+    *value = s->in_words[index];
+    pthread_mutex_unlock(&s->lock);
+    return 0;
+}
+
+unsigned long long qnx_shadow_cycles(qnx_shadow_t *s)
+{
+    pthread_mutex_lock(&s->lock);
+    unsigned long long n = s->cycles;
+    pthread_mutex_unlock(&s->lock);
+    return n;
+}

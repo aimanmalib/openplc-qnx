@@ -1,0 +1,10 @@
+{
+  "mount_point": "/dev/openplc-lifecycle",
+  "mode": "0660",
+  "owner": "root",
+  "ix_bytes": 4,
+  "iw_words": 4,
+  "qx_bytes": 4,
+  "qw_words": 4,
+  "service_priority": 10
+}

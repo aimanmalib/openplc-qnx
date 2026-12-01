@@ -8,9 +8,13 @@
  */
 #include <dlfcn.h>
 #include <errno.h>
+#include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
+#include "qnx_resmgr_conf.h"
 #include "qnx_resmgr_shadow.h"
 
 #define N 4
@@ -35,10 +39,18 @@ static int failures;
     } while (0)
 
 static int log_lines;
+/* The runtime's log functions: counted; printed only with LIFECYCLE_VERBOSE=1. */
 static void quiet_log(const char *fmt, ...)
 {
-    (void)fmt;
-    log_lines++; /* the runtime's log functions; the harness only counts calls */
+    log_lines++;
+    if (getenv("LIFECYCLE_VERBOSE"))
+    {
+        va_list ap;
+        va_start(ap, fmt);
+        vprintf(fmt, ap);
+        va_end(ap);
+        putchar('\n');
+    }
 }
 
 static void fake_args(plugin_runtime_args_t *a)
@@ -65,11 +77,20 @@ static void fake_args(plugin_runtime_args_t *a)
     a->buffer_size = N;
     a->bits_per_buffer = 8;
     snprintf(a->plugin_specific_config_file_path, sizeof(a->plugin_specific_config_file_path),
-             "qnx_resmgr.json");
+             "tests/lifecycle.json");
 }
+
+/* On QNX as root the plugin really attaches tests/lifecycle.json's mount point. */
+#define MOUNT_STATUS "/dev/openplc-lifecycle/status"
+static int attach_checked, attach_seen, detach_seen;
 
 static int lifecycle(const char *so, plugin_runtime_args_t *a)
 {
+#if defined(__QNX__)
+    int real_attach = geteuid() == 0;
+#else
+    int real_attach = 0;
+#endif
     for (int pair = 0; pair < PAIRS; pair++)
     {
         void *h = dlopen(so, RTLD_NOW | RTLD_LOCAL);
@@ -92,10 +113,20 @@ static int lifecycle(const char *so, plugin_runtime_args_t *a)
             cs();
             ce();
         }
+        if (real_attach)
+        {
+            attach_checked++;
+            /* QNX does not resolve a resource manager's paths for its own process (that
+             * takes _RESMGR_FLAG_SELF, which the plugin does not need), so a child looks. */
+            if (system("test -e " MOUNT_STATUS) == 0)
+                attach_seen++;
+        }
         if (pair % 2)
             stop(); /* odd pairs: explicit stop; even pairs: cleanup() must stop the thread */
         clean();
         dlclose(h);
+        if (real_attach)
+            detach_seen += system("test -e " MOUNT_STATUS) != 0;
     }
     return 0;
 }
@@ -111,6 +142,13 @@ int main(int argc, char **argv)
     fake_args(&a);
     CHECK(lifecycle(argv[1], &a) == 0, "25 dlopen/init/start/stop/cleanup/dlclose pairs");
     CHECK(log_lines > 0, "plugin logs through the runtime log functions");
+    if (attach_checked)
+    {
+        CHECK(attach_seen == PAIRS, "QNX: " MOUNT_STATUS " exists after every start_loop");
+        CHECK(detach_seen == PAIRS, "QNX: " MOUNT_STATUS " is gone after every cleanup");
+    }
+    else
+        printf("SKIP resource manager attach (needs QNX and root)\n");
 
     qnx_shadow_t s;
     CHECK(qnx_shadow_init(&s) == 0, "shadow lock with priority inheritance");
@@ -131,7 +169,21 @@ int main(int argc, char **argv)
     CHECK(qnx_shadow_set_in_word(&s, QNX_SHADOW_MAX, 1) == -ENOENT, "word past range is ENOENT");
     CHECK(qnx_shadow_set_in_bit(&s, 0, 1, 2) == -EINVAL, "bit value 2 is EINVAL");
     CHECK(qnx_shadow_set_in_word(&s, 0, 65536) == -EINVAL, "word value 65536 is EINVAL");
+    CHECK(qnx_shadow_get_in_bit(&s, 0, 3, &bit) == 0 && bit == 1, "ix/0.3 reads back 1");
+    CHECK(qnx_shadow_cycles(&s) == 1, "one cycle counted");
     qnx_shadow_destroy(&s);
+
+    qnx_conf_t c;
+    char err[160];
+    CHECK(qnx_conf_load("qnx_resmgr.json", &c, err, sizeof(err)) == 0 && strcmp(c.mount_point, "/dev/openplc") == 0,
+          "shipped qnx_resmgr.json loads");
+    CHECK(qnx_conf_parse("{\"mode\": \"0640\", \"ix_bytes\": 2, \"new_key\": 1}", &c, err, sizeof(err)) == 0 &&
+              c.mode == 0640 && c.ix_bytes == 2 && c.qw_words == 8,
+          "keys override defaults, unknown keys are ignored");
+    CHECK(qnx_conf_parse("{\"ix_bytes\": 65}", &c, err, sizeof(err)) == -1, "range above QNX_SHADOW_MAX refused");
+    CHECK(qnx_conf_parse("{\"mode\": \"999\"}", &c, err, sizeof(err)) == -1, "mode that is not octal refused");
+    CHECK(qnx_conf_parse("{\"mount_point\": \"dev\"}", &c, err, sizeof(err)) == -1, "relative mount point refused");
+    CHECK(qnx_conf_parse("[1]", &c, err, sizeof(err)) == -1, "not an object refused");
 
     printf("%s: %d failure(s)\n", failures ? "FAILED" : "OK", failures);
     return failures ? 1 : 0;

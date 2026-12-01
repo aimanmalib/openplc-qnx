@@ -10,16 +10,17 @@ DRV := $(OPENPLC_SRC)/core/src/drivers
 CFLAGS ?= -O2
 CFLAGS += -std=c11 -Wall -Wextra -fPIC -D_POSIX_C_SOURCE=200809L -I$(DRV) -I$(DRV)/plugins/native -I.
 # -Werror applies to this plugin's own files; upstream's plugin_logger.c is built as upstream ships it.
-SRCS := qnx_resmgr.c qnx_resmgr_shadow.c
+SRCS := qnx_resmgr.c qnx_resmgr_shadow.c qnx_resmgr_conf.c qnx_resmgr_dev.c
+HDRS := qnx_resmgr_shadow.h qnx_resmgr_conf.h qnx_resmgr_dev.h
 
-libqnx_resmgr.so: $(SRCS) qnx_resmgr_shadow.h plugin_logger.o
+libqnx_resmgr.so: $(SRCS) $(HDRS) plugin_logger.o
 	$(CC) $(CFLAGS) -Werror -shared -o $@ $(SRCS) plugin_logger.o -lpthread
 
 plugin_logger.o: $(DRV)/plugins/native/plugin_logger.c
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-tests/lifecycle: tests/lifecycle.c qnx_resmgr_shadow.c qnx_resmgr_shadow.h
-	$(CC) $(CFLAGS) -Werror -o $@ tests/lifecycle.c qnx_resmgr_shadow.c $(TEST_LIBS)
+tests/lifecycle: tests/lifecycle.c qnx_resmgr_shadow.c qnx_resmgr_conf.c $(HDRS)
+	$(CC) $(CFLAGS) -Werror -o $@ tests/lifecycle.c qnx_resmgr_shadow.c qnx_resmgr_conf.c $(TEST_LIBS)
 
 test: libqnx_resmgr.so tests/lifecycle
 	./tests/lifecycle ./libqnx_resmgr.so

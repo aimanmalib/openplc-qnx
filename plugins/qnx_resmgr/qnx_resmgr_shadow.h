@@ -42,5 +42,9 @@ int qnx_shadow_set_in_bit(qnx_shadow_t *s, int byte, int bit, int value);
 int qnx_shadow_set_in_word(qnx_shadow_t *s, int index, long value);
 int qnx_shadow_get_out_bit(qnx_shadow_t *s, int byte, int bit, int *value);
 int qnx_shadow_get_out_word(qnx_shadow_t *s, int index, uint16_t *value);
+/* Input values as a client last wrote them (0 before any write). */
+int qnx_shadow_get_in_bit(qnx_shadow_t *s, int byte, int bit, int *value);
+int qnx_shadow_get_in_word(qnx_shadow_t *s, int index, uint16_t *value);
+unsigned long long qnx_shadow_cycles(qnx_shadow_t *s);
 
 #endif
