@@ -58,9 +58,33 @@ class FakeRuntime:
         return 200, {"status": self.states.pop(0)}
 
 
+class ExpiringRuntime:
+    """Answers 401 like the runtime once its JWT has expired, until admin() logs in again."""
+
+    def __init__(self):
+        self.expired, self.logins = True, 0
+
+    def call(self, method, path):
+        if self.expired:
+            return 401, {"msg": "Token has expired"}
+        return 200, {"status": "STATUS:RUNNING"}
+
+    def admin(self, state_file):
+        self.expired, self.logins = False, self.logins + 1
+        return "log in as the stored admin: HTTP 200"
+
+
 class WatchHold(unittest.TestCase):
-    def args(self, hold, watch=True):
-        return argparse.Namespace(hold=hold, every=0.001, watch=watch)
+    def args(self, hold, watch=True, admin_file=None):
+        return argparse.Namespace(hold=hold, every=0.001, watch=watch, admin_file=admin_file)
+
+    def test_expired_token_logs_in_again(self):
+        rt = ExpiringRuntime()
+        self.assertEqual(runtime_check.hold(rt, self.args(0.01, admin_file="admin.json")), 0)
+        self.assertEqual(rt.logins, 1)
+
+    def test_expired_token_without_admin_file_fails(self):
+        self.assertEqual(runtime_check.hold(ExpiringRuntime(), self.args(0.01)), 1)
 
     def test_all_running_passes(self):
         rt = FakeRuntime(["RUNNING"] * 10000)

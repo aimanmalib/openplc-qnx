@@ -91,13 +91,18 @@ def hold(rt, args):
     start, ok, reads = time.monotonic(), True, 0
     while time.monotonic() - start < args.hold:
         time.sleep(args.every)
-        _, body = rt.call("GET", "status")
+        code, body = rt.call("GET", "status")
+        if code == 401 and getattr(args, "admin_file", None):
+            # The runtime's JWT expires (Flask-JWT-Extended's default, 15 min): log in again.
+            say(f"status: HTTP 401, {rt.admin(args.admin_file)}")
+            code, body = rt.call("GET", "status")
         reads += 1
         state = body.get("status") if isinstance(body, dict) else body
         say(f"status after {time.monotonic() - start:5.1f} s: {state}")
         ok = ok and "RUNNING" in str(state)
     say(f"hold: {reads} status reads over {args.hold} s, all RUNNING: {'yes' if ok else 'no'}")
     return 0 if ok and (reads > 0 or not args.watch) else 1
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
