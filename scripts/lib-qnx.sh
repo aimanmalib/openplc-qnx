@@ -58,20 +58,26 @@ qnx_push_repo() {
     || die "could not copy the repository to $QNX_HOST:$OPENPLC_PORT_DIR"
 }
 
-# qnx_https_tunnel: forward a free local port to the runtime's HTTPS port on the target through
-# the same SSH alias, set QNX_HTTPS_URL, and close the tunnel when the calling script exits.
-qnx_https_tunnel() {
-  local port _
-  port=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
-  ssh -F "$QNX_CFG" -o BatchMode=yes -o ExitOnForwardFailure=yes -N \
-    -L "127.0.0.1:$port:127.0.0.1:$OPENPLC_HTTPS_PORT" "$QNX_HOST" &
+# qnx_tunnel PORT...: one SSH connection through the target alias that forwards a free local port
+# to each 127.0.0.1:PORT on the target. Sets QNX_LOCAL_<PORT> to the local port, QNX_HTTPS_URL when
+# the runtime's HTTPS port is among them, and closes the tunnel when the calling script exits.
+qnx_tunnel() {
+  local fwd=() p lp _
+  for p in "$@"; do
+    lp=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+    printf -v "QNX_LOCAL_$p" '%s' "$lp"
+    fwd+=(-L "127.0.0.1:$lp:127.0.0.1:$p")
+  done
+  ssh -F "$QNX_CFG" -o BatchMode=yes -o ExitOnForwardFailure=yes -N "${fwd[@]}" "$QNX_HOST" &
   QNX_TUNNEL_PID=$!
   # shellcheck disable=SC2064  # the pid is fixed now
   trap "kill $QNX_TUNNEL_PID 2>/dev/null" EXIT
+  lp=QNX_LOCAL_$1
   for _ in $(seq 1 30); do
-    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+    if (exec 3<>"/dev/tcp/127.0.0.1/${!lp}") 2>/dev/null; then
+      lp=QNX_LOCAL_$OPENPLC_HTTPS_PORT
       # shellcheck disable=SC2034  # read by the calling script
-      QNX_HTTPS_URL="https://127.0.0.1:$port"
+      [ -n "${!lp:-}" ] && QNX_HTTPS_URL="https://127.0.0.1:${!lp}"
       return 0
     fi
     kill -0 "$QNX_TUNNEL_PID" 2>/dev/null || die "the SSH tunnel to $QNX_HOST closed"
@@ -79,3 +85,6 @@ qnx_https_tunnel() {
   done
   die "the SSH tunnel to $QNX_HOST did not open"
 }
+
+# qnx_https_tunnel: qnx_tunnel for the runtime's HTTPS port only (sets QNX_HTTPS_URL).
+qnx_https_tunnel() { qnx_tunnel "$OPENPLC_HTTPS_PORT"; }

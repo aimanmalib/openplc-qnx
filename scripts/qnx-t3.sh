@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# T3 on the QNX target: the end-to-end test (tests/e2e/t3.py) against the runtime installed by
+# scripts/build-qnx.sh, with the tank plant stub (demo/tank/modbus.py) running on the target where
+# the program's Modbus master expects it. Writes results/qnx/T3.md (report) and results/qnx/T3.log
+# (header + the test's own output). The test itself runs on this machine through an SSH tunnel.
+#
+#   scripts/qnx-t3.sh
+#
+# The lab admin comes from OPENPLC_QNX_ADMIN_FILE (default ~/.local/state/openplc-qnx/runtime-admin.json,
+# created by scripts/qnx-check.sh), so the runtime keeps its users. See scripts/lib-qnx.sh for the rest.
+set -euo pipefail
+# shellcheck source=scripts/lib-qnx.sh
+. "$(dirname "$0")/lib-qnx.sh"
+
+[ $# -eq 0 ] || die "usage: $0 (no arguments)"
+ADMIN_FILE=${OPENPLC_QNX_ADMIN_FILE:-$HOME/.local/state/openplc-qnx/runtime-admin.json}
+PAYLOAD=${PAYLOAD:-$REPO_ROOT/demo/tank/payload/program.zip}
+PLANT_PORT=5020
+STUB=/tmp/openplc-plant-stub
+
+qnx_require_target
+mkdir -p "$RESULTS_QNX"
+log="$RESULTS_QNX/T3.log"
+report="$RESULTS_QNX/T3.md"
+work=$(mktemp -d)
+
+stop_stub() {
+  # shellcheck disable=SC2029  # the paths expand here
+  qnx_ssh "[ -r '$STUB.pid' ] && kill \"\$(cat '$STUB.pid')\" 2>/dev/null; rm -f '$STUB.pid' '$STUB.py'" || true
+}
+trap 'stop_stub; rm -rf "$work"' EXIT
+
+echo "openplc-ctl start" | qnx_root >&2 || die "the runtime did not start on $QNX_HOST"
+# The plant stub runs as the login user; `on -d` detaches it from this SSH session.
+qnx_ssh "cat > '$STUB.py'" < "$REPO_ROOT/demo/tank/modbus.py"
+# shellcheck disable=SC2016,SC2029  # $$ expands on the target; the paths here
+qnx_ssh "on -d /bin/sh -c 'echo \$\$ > \"\$1.pid\"; exec python3 \"\$1.py\" serve --port $PLANT_PORT > \"\$1.log\" 2>&1 < /dev/null' sh '$STUB'"
+
+rc=0
+{
+  qnx_log_header
+  echo "# T3 end-to-end on the QNX target. Educational prototype, not for controlling real machinery."
+  echo
+  qnx_tunnel "$OPENPLC_HTTPS_PORT" "$OPENPLC_MODBUS_PORT" "$PLANT_PORT"
+  modbus_local=QNX_LOCAL_$OPENPLC_MODBUS_PORT
+  plant_local=QNX_LOCAL_$PLANT_PORT
+  python3 "$REPO_ROOT/tests/e2e/t3.py" --url "$QNX_HTTPS_URL" --modbus "127.0.0.1:${!modbus_local}" \
+    --plant "127.0.0.1:${!plant_local}" --payload "$PAYLOAD" --admin-file "$ADMIN_FILE" \
+    --out "$work/t3.json" || rc=$?
+  echo "exit=$rc"
+} 2>&1 | tr -d '\r' | tee "$log"
+
+echo "tail -n 80 '$OPENPLC_LOG_FILE'" | qnx_root > "$work/runtime.log" 2>&1 || true
+[ -s "$work/t3.json" ] || die "t3.py wrote no results (see $log)"
+python3 "$REPO_ROOT/scripts/t3report.py" --results "$work/t3.json" \
+  --title "T3 end-to-end on the QNX target (QSTI in QEMU)" \
+  --uname "$(qnx_ssh 'uname -a' | tr -d '\r')" \
+  --upstream "$(upstream_get tag) $(upstream_get commit)" --repo "$(git -C "$REPO_ROOT" rev-parse HEAD)" \
+  --runtime-log "$work/runtime.log" > "$report"
+echo "wrote $report and $log"
+grep -q '^exit=0$' "$log"

@@ -157,12 +157,13 @@ class HostScriptsTest(unittest.TestCase):
     SCRIPTS = ("build-qnx.sh", "run-tests-qnx.sh", "soak.sh", "g0-inventory.sh", "target-keyonly-ssh.sh")
 
     def test_syntax(self):
-        for name in (*self.SCRIPTS, "lib-qnx.sh", "qnx-check.sh"):
+        for name in (*self.SCRIPTS, "lib-qnx.sh", "qnx-check.sh", "qnx-t3.sh"):
             r = subprocess.run(["bash", "-n", str(REPO / "scripts" / name)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, f"{name}: {r.stderr}")
 
     def test_offline_target_exits_1(self):
-        for args in [[n] for n in self.SCRIPTS] + [["qnx-check.sh", "core"], ["qnx-check.sh", "payload"]]:
+        for args in [[n] for n in self.SCRIPTS] + [["qnx-check.sh", "core"], ["qnx-check.sh", "payload"],
+                                                   ["qnx-t3.sh"]]:
             name = args[0]
             r = subprocess.run(["bash", str(REPO / "scripts" / name), *args[1:]],
                                env=env(OPENPLC_QNX_SSH_CONFIG="/nonexistent/ssh_config",
@@ -175,7 +176,8 @@ class HostScriptsTest(unittest.TestCase):
         cases = ((["soak.sh", "ten"], "whole seconds"), (["soak.sh", "60", "0"], "at least 1"),
                  (["build-qnx.sh", "../x"], "log name"), (["run-tests-qnx.sh", "a b"], "name may only"),
                  (["g0-inventory.sh", "x/y"], "log name"), (["target-keyonly-ssh.sh", "--yes"], "unknown option"),
-                 (["qnx-check.sh"], "usage"), (["qnx-check.sh", "core", "a b"], "log name"))
+                 (["qnx-check.sh"], "usage"), (["qnx-check.sh", "core", "a b"], "log name"),
+                 (["qnx-t3.sh", "x"], "usage"))
         for args, msg in cases:
             r = subprocess.run(["bash", str(REPO / "scripts" / args[0]), *args[1:]],
                                env=env(OPENPLC_QNX_SSH_CONFIG="/nonexistent/ssh_config"),

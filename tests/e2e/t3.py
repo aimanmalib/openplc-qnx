@@ -5,7 +5,8 @@
   python3 tests/e2e/t3.py --url https://HOST:8443 --modbus HOST:502 --plant HOST:5020 \
       --payload demo/tank/payload/program.zip --out t3.json
 
-The runtime must be empty (no user yet), and its remote device `plant` must reach the plant stub
+The runtime must be empty (no user yet) unless --admin-file names the lab admin, and its remote
+device `plant` must reach the plant stub
 (`demo/tank/modbus.py serve`) that --plant points at. Steps: create the first user, log in (JWT),
 upload the payload, wait for the compile, start; drive the tank inputs through the stub over Modbus
 TCP and read the outputs from the runtime's Modbus server and its debug WebSocket; write a coil the
@@ -166,10 +167,16 @@ class T3:
         body = wait_until(self.args.ready_timeout, 2, rt.version)
         if not self.record("runtime answers /api/version", body is not None, json.dumps(body)):
             return
-        created, logged_in = rt.first_admin()
-        self.record("create the first user", created == 201, f"HTTP {created}")
-        if not self.record("log in, JWT issued", rt.token is not None, f"HTTP {logged_in}"):
-            return
+        if self.args.admin_file:
+            # A lab runtime that already has its admin (scripts/qnx-t3.sh): log in as that admin.
+            line = rt.admin(self.args.admin_file)
+            if not self.record("log in as the lab admin, JWT issued", rt.token is not None, line):
+                return
+        else:
+            created, logged_in = rt.first_admin()
+            self.record("create the first user", created == 201, f"HTTP {created}")
+            if not self.record("log in, JWT issued", rt.token is not None, f"HTTP {logged_in}"):
+                return
         status, body = rt.upload(zip_payload(self.args.payload))
         if not self.record("upload program.zip", status == 200, f"HTTP {status} {json.dumps(body)[:120]}"):
             return
@@ -264,6 +271,8 @@ def main(argv=None):
     parser.add_argument("--out", required=True, help="JSON results file")
     parser.add_argument("--ready-timeout", type=float, default=120)
     parser.add_argument("--compile-timeout", type=float, default=300)
+    parser.add_argument("--admin-file", help="lab admin credentials (scripts/rtclient.py Runtime.admin) instead of "
+                        "creating the first user, so a runtime that already has users can be tested")
     args = parser.parse_args(argv)
     t3 = T3(args)
     try:
