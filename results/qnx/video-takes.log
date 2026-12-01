@@ -1,0 +1,54 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 6a689aa384a5e3778438c3e7efa818b046cfb039 (working tree modified)
+# utc: 2026-12-01T16:05:56Z
+# Educational prototype, not for controlling real machinery.
+# Raw takes for the demo video. The files stay outside the repository; their names, lengths and sha256 are below.
+
+## install take (demo/tank/video/install-steps.txt)
+PASS install shows: install-qnx.sh
+
+## restart the runtime and upload the tank program with /dev/openplc on
+running (pid 18014240, supervised by slm /dev/slm-openplc)
+[16:06:53Z] runtime version: {"version": "v4.3.2"}
+[16:06:53Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[16:06:54Z] log in as the stored admin: HTTP 200
+[16:06:54Z] login: JWT received
+[16:06:56Z] upload program.zip (99674 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[16:07:12Z] compilation: SUCCESS exit_code=0
+[16:07:12Z] start-plc: HTTP 200 {"status": "START:OK"}
+[16:07:13Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[16:07:18Z] status after   5.3 s: STATUS:RUNNING
+[16:07:18Z] hold: 1 status reads over 5.0 s, all RUNNING: yes
+
+## plant.py and web.py --io devfs on the target for 240 s
+channel 2: open failed: connect failed: Connection refused
+curl: (56) Recv failure: Connection reset by peer
+channel 2: open failed: connect failed: Connection refused
+curl: (56) Recv failure: Connection reset by peer
+channel 2: open failed: connect failed: Connection refused
+curl: (56) Recv failure: Connection reset by peer
+page answers through the tunnel; 15 s of pump cycles before the takes
+tank-page.webm: 100 s at 1920x1080
+PASS tank-term shows: QNX qnxqemu 8.0.0
+PASS tank-term shows: /dev/openplc
+PASS tank-term shows: plc=RUNNING
+PASS tank-term shows: plc_main
+plant.py and web.py stopped
+
+## leave the runtime restarted (an upload right after kill -9 can hang; ADR 0015)
+running (pid 19750945, supervised by slm /dev/slm-openplc)
+
+## codelab pages (committed HTML), scrolled
+codelab-en.webm: 20 s at 1920x1080
+codelab-ms.webm: 20 s at 1920x1080
+
+## terminal takes to mp4
+
+## takes (folder OPENPLC_QNX_RAKAMAN)
+install.mp4 1346x832 30 s sha256 b369d4fc4bd9abc5
+tank-term.mp4 1346x832 102 s sha256 1204bc628027522c
+tank-page.webm 1920x1080 101 s sha256 be4779709f8b5789
+codelab-en.webm 1920x1080 27 s sha256 34565da6ee3b6a90
+codelab-ms.webm 1920x1080 28 s sha256 af346bcc3837e8ec
+exit=0
