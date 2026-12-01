@@ -47,10 +47,20 @@ take() {
   asciinema rec --overwrite -q --cols "$COLS" --rows "$ROWS" \
     -c "bash '$REPO_ROOT/scripts/video-terminal.sh' '$2'" "$OUT/$1.cast" >/dev/null 2>&1
 }
-# seen NAME TEXT: PASS when the recording shows TEXT
-seen() { if grep -qF -- "$2" "$OUT/$1.cast"; then echo "PASS $1 shows: $2"; else echo "FAIL $1 does not show: $2"; rc=1; fi; }
+# cast_text NAME: the text a recording shows (output events joined; a typed command is one event per key)
+cast_text() {
+  python3 -c 'import json, sys
+ev = [json.loads(l) for l in open(sys.argv[1]).read().splitlines()[1:] if l.strip()]
+print("".join(e[2] for e in ev if e[1] == "o").replace("\r", ""))' "$OUT/$1.cast"
+}
+# seen NAME TEXT: PASS when the recording shows TEXT. A miss fails the run at the end but does not stop
+# the later takes (checks=1, not rc).
+seen() {
+  if cast_text "$1" | grep -F -- "$2" >/dev/null; then echo "PASS $1 shows: $2"; else echo "FAIL $1 does not show: $2"; checks=1; fi
+}
 
 rc=0
+checks=0
 {
   qnx_log_header
   echo "# Educational prototype, not for controlling real machinery."
@@ -125,6 +135,7 @@ rc=0
       echo "FAIL $f missing"; rc=1
     fi
   done
+  [ "$checks" = 0 ] || rc=1
   echo "exit=$rc"
 } 2>&1 | tr -d '\r' | tee "$log"
 echo "log: $log"
