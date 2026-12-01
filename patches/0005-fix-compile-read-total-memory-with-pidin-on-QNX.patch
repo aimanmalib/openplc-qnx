@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Aiman Malib <84276911+aimanmalib@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 08:39:14 +0000
+Subject: [PATCH 5/7] fix(compile): read total memory with pidin on QNX
+
+compile.sh sizes make -j from /proc/meminfo, which QNX does not have, so
+every program upload failed before the build started. On QNX the total comes
+from 'pidin info' (FreeMem:<free>MB/<total>MB). nproc is available there.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ scripts/compile.sh | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/compile.sh b/scripts/compile.sh
+index 5a53e0c..a9447b8 100755
+--- a/scripts/compile.sh
++++ b/scripts/compile.sh
+@@ -45,8 +45,14 @@ check_required_files
+ # cc1plus peaks (~500-700 MB each on Pi-class targets). Floor at 1.
+ CPU_JOBS=$(nproc)
+ [ "$CPU_JOBS" -gt 1 ] && CPU_JOBS=$((CPU_JOBS - 1))
+-MEM_KB=$(awk '/^MemTotal:/{print $2}' /proc/meminfo)
+-MEM_MB=$((MEM_KB / 1024))
++if [ "$(uname -s)" = "QNX" ]; then
++    # QNX has no /proc/meminfo; `pidin info` prints FreeMem:<free>MB/<total>MB.
++    MEM_MB=$(pidin info | sed -n 's|.*FreeMem:[0-9]*MB/\([0-9]*\)MB.*|\1|p')
++    MEM_MB=${MEM_MB:-1024}
++else
++    MEM_KB=$(awk '/^MemTotal:/{print $2}' /proc/meminfo)
++    MEM_MB=$((MEM_KB / 1024))
++fi
+ # Round to nearest GB so a 2 GB Pi (~1.8 GiB) does not demote to -j1.
+ MEM_JOBS=$(( (MEM_MB + 512) / 1024 ))
+ # Floor at 1: -j0 in GNU make means unlimited.

@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Aiman Malib <84276911+aimanmalib@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 08:23:19 +0000
+Subject: [PATCH 3/7] fix(retain): compare the blob length as size_t
+
+With RETAIN_MAX at 64 KiB, clang reports 'len > RETAIN_MAX' on a uint16_t as
+always false (-Wtautological-constant-out-of-range-compare), and -Werror
+stops the build. clang is the native compiler on QNX. Comparing in size_t
+keeps the check meaningful if RETAIN_MAX is lowered and builds with both
+compilers.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ core/src/plc_app/plc_retain_file_store.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/core/src/plc_app/plc_retain_file_store.cpp b/core/src/plc_app/plc_retain_file_store.cpp
+index 1cef6d1..835f1f4 100644
+--- a/core/src/plc_app/plc_retain_file_store.cpp
++++ b/core/src/plc_app/plc_retain_file_store.cpp
+@@ -256,7 +256,7 @@ const char *plc_retain_file_store_path(void)
+ 
+ int plc_retain_file_store_save(const uint8_t *blob, uint16_t len)
+ {
+-    if (!g_enabled.load() || !blob || len == 0 || len > RETAIN_MAX) return -1;
++    if (!g_enabled.load() || !blob || len == 0 || static_cast<size_t>(len) > RETAIN_MAX) return -1;
+ 
+     std::lock_guard<RtMutex> guard(g_lock);
+     /* Only mark dirty on an actual change. The runtime deliberately does not

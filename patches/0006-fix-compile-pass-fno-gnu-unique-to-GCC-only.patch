@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Aiman Malib <84276911+aimanmalib@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 08:39:42 +0000
+Subject: [PATCH 6/7] fix(compile): pass -fno-gnu-unique to GCC only
+
+The flag is GCC-specific. clang never emits STB_GNU_UNIQUE symbols and
+rejects the flag, so with clang every program build failed. On QNX the
+native compiler is clang (g++ there is a wrapper around clang++). The probe
+uses CXX_BIN, the raw compiler, like the retain probe below it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ scripts/Makefile.strucpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/Makefile.strucpp b/scripts/Makefile.strucpp
+index 8420111..4bfe88a 100644
+--- a/scripts/Makefile.strucpp
++++ b/scripts/Makefile.strucpp
+@@ -79,7 +79,10 @@ CXX_BIN := g++
+ # preserve. Verified on an SLM-RP4: with the flag the .so leaves
+ # /proc/<pid>/maps on every stop and re-maps fresh on every start; without it,
+ # it never leaves -- one build's image stays pinned for the life of the process.
+-CXXFLAGS := -std=c++17 -O1 -pipe -fPIC -Wall -DSTRUCPP_THREADED -fno-gnu-unique -MMD -MP \
++# The flag is GCC's: clang (the native compiler on QNX, where g++ is a wrapper
++# around clang++) never emits STB_GNU_UNIQUE symbols and rejects the flag.
++NO_GNU_UNIQUE := $(if $(findstring clang,$(shell $(CXX_BIN) --version 2>/dev/null)),,-fno-gnu-unique)
++CXXFLAGS := -std=c++17 -O1 -pipe -fPIC -Wall -DSTRUCPP_THREADED $(NO_GNU_UNIQUE) -MMD -MP \
+             -Wno-unknown-pragmas -Wno-deprecated-declarations \
+             -I $(GENERATED_DIR) -I $(RUNTIME_INC) -I $(PYTHON_INC)
+ 

@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Aiman Malib <84276911+aimanmalib@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 08:24:13 +0000
+Subject: [PATCH 4/7] build: link libsocket and export runtime symbols on QNX
+
+plc_main did not link on QNX: socket(), connect() and the rest of the socket
+API live in libsocket there. Once linked, a second problem shows: clang's QNX
+driver ignores -rdynamic, so a PLC library that calls into the runtime would
+fail dlopen() with "Unresolved symbols". QNX builds pass --export-dynamic to
+the linker instead. Linux keeps -rdynamic.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ core/src/CMakeLists.txt | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/core/src/CMakeLists.txt b/core/src/CMakeLists.txt
+index 4039470..fe2d773 100644
+--- a/core/src/CMakeLists.txt
++++ b/core/src/CMakeLists.txt
+@@ -98,7 +98,15 @@ endif()
+ 
+ # Export symbols from the executable so that dlopen'd PLC shared libraries
+ # can resolve functions provided by the runtime (e.g. TCP communication blocks)
+-target_link_options(plc_main PRIVATE -rdynamic)
++if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++    # On QNX the socket API is in libsocket, and clang's QNX driver ignores
++    # -rdynamic, so dlopen() of a PLC library that calls into the runtime fails
++    # with "Unresolved symbols". Ask the linker for the export directly.
++    target_link_libraries(plc_main socket)
++    target_link_options(plc_main PRIVATE -Wl,--export-dynamic)
++else()
++    target_link_options(plc_main PRIVATE -rdynamic)
++endif()
+ 
+ # Ensure executable can find shared library at runtime
+ set_target_properties(plc_main PROPERTIES
