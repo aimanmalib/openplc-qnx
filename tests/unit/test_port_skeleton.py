@@ -89,11 +89,43 @@ class InstallScriptTest(unittest.TestCase):
         r = self.run_install("--dry-run")
         self.assertEqual(r.returncode, 0, r.stderr)
         steps = [line for line in r.stdout.splitlines() if line.startswith("==> ")]
-        self.assertEqual(len(steps), 9)
+        self.assertEqual(len(steps), 10)
         for word, step in zip(("apk", "upstream", "patches", "native build", "venv", "psutil",
-                               "HTTPS certificate", "plugins.conf", "done"), steps):
+                               "HTTPS certificate", "plugins.conf", "start at boot", "done"), steps):
             self.assertIn(word, step)
         self.assertFalse((self.tmp / "prefix").exists())
+
+    def test_boot_hook_goes_before_the_final_exit_and_is_idempotent(self):
+        orig = self.tmp / "post_startup.sh"
+        orig.write_text("#!/bin/sh\nif true; then\n  exit 1\nfi\necho done\nexit 0\n")
+        added = self.run_install("--boot-hook", "add", str(orig))
+        self.assertEqual(added.returncode, 0, added.stderr)
+        lines = added.stdout.splitlines()
+        self.assertEqual(lines[-1], "exit 0")
+        self.assertEqual(lines[:5], orig.read_text().splitlines()[:5])
+        block = lines[5:-1]
+        self.assertEqual(len(block), 3)
+        self.assertTrue(block[0].startswith("# >>> openplc-qnx autostart"))
+        self.assertIn("/usr/bin/openplc-ctl boot", block[1])
+        self.assertTrue(block[2].startswith("# <<< openplc-qnx autostart"))
+        once = self.tmp / "once.sh"
+        once.write_text(added.stdout)
+        self.assertEqual(self.run_install("--boot-hook", "add", str(once)).stdout, added.stdout)
+        self.assertEqual(self.run_install("--boot-hook", "remove", str(once)).stdout, orig.read_text())
+        # No exit line: the block goes at the end.
+        plain = self.tmp / "plain.sh"
+        plain.write_text("echo one\n")
+        self.assertIn("openplc-ctl boot",
+                      self.run_install("--boot-hook", "add", str(plain)).stdout.splitlines()[-2])
+        self.assertEqual(self.run_install("--boot-hook", "move", str(plain)).returncode, 1)
+
+    def test_slm_xml_runs_the_server_in_the_foreground(self):
+        r = self.run_install("--slm-xml")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('<SLM:component name="openplc-runtime">', r.stdout)
+        self.assertIn("<SLM:command>/usr/bin/openplc-ctl</SLM:command>", r.stdout)
+        self.assertIn("<SLM:args>run</SLM:args>", r.stdout)
+        self.assertTrue(r.stdout.strip().endswith("</SLM:system>"))
 
     def test_refuses_off_target_with_one_line(self):
         if os.uname().sysname == "QNX":
@@ -126,6 +158,11 @@ class ServiceAndHeaderTest(unittest.TestCase):
         self.assertIn("ln -sP ", text)
         self.assertIn("-m webserver.app", text)
         self.assertIn("export OPENPLC_RUNTIME_DIR OPENPLC_PERSISTENT_DATA_DIR", text)
+        # Supervised by a second slm instance (ADR 0013): stop goes through slmctl first.
+        self.assertIn('slmctl -n "$OPENPLC_SLM_DEV"', text)
+        self.assertIn('on -d slm -n "$OPENPLC_SLM_DEV"', text)
+        stop = text[text.index("ctl_stop() {"):]
+        self.assertLess(stop.index("slm_cmd stop"), stop.index("kill -TERM"))
 
     def test_control_script_arguments(self):
         r = self.ctl()

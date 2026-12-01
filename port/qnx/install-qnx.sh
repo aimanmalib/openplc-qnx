@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Install OpenPLC Runtime v4 natively on QNX 8.0 (QSTI): apk packages, pinned upstream tag,
 # this repository's patches, native build with clang, Python venvs, QNX plugins.conf, the
-# HTTPS certificate and the control script. Educational prototype, not for controlling real
+# HTTPS certificate, the control script and start at boot under slm (ADR 0013). Educational prototype, not for controlling real
 # machinery.
 #
 #   sudo sh port/qnx/install-qnx.sh            install or update (as root on the target; the
@@ -10,6 +10,9 @@
 #   sh port/qnx/install-qnx.sh --dry-run       print every step, change nothing
 #   sh port/qnx/install-qnx.sh --plugins-conf <plugins_default.conf>
 #                                              print the QNX plugins.conf to stdout
+#   sh port/qnx/install-qnx.sh --boot-hook add|remove <post_startup.sh>
+#                                              print the boot script with our block added/removed
+#   sh port/qnx/install-qnx.sh --slm-xml       print the slm supervisor configuration
 #
 # Idempotent: each step checks whether its result is already there and skips it. No
 # questions. A failure stops with one sentence naming the cause.
@@ -58,6 +61,45 @@ plugins_conf() {
       print "# QNX port: plugins not in OPENPLC_PLUGINS_ENABLED (openplc-qnx.conf) are disabled."
       print "qnx_resmgr," ENVIRON["QNX_RESMGR_SO"] "," en ",1," ENVIRON["QNX_RESMGR_JSON"] ","
     }' "$1"
+}
+
+HOOK_BEGIN="# >>> openplc-qnx autostart (install-qnx.sh, ADR 0013)"
+HOOK_END="# <<< openplc-qnx autostart"
+
+# boot_hook add|remove FILE: print FILE without our marked block; for add, put the block back
+# before the script's last top-level 'exit' line (the QSTI post_startup.sh ends with 'exit 0'),
+# or at the end when there is none. Running it twice gives the same file.
+boot_hook() {
+  awk -v mode="$1" -v b="$HOOK_BEGIN" -v e="$HOOK_END" -v ctl=/usr/bin/openplc-ctl '
+    $0 == b { skip = 1; next }
+    skip { if ($0 == e) skip = 0; next }
+    { line[++n] = $0 }
+    END {
+      at = n + 1
+      if (mode == "add") for (i = n; i > 0; i--) if (line[i] ~ /^exit([ \t]|$)/) { at = i; break }
+      for (i = 1; i <= n + 1; i++) {
+        if (mode == "add" && i == at) {
+          print b
+          print "[ ! -x " ctl " ] || " ctl " boot || echo \"openplc-qnx: autostart failed\""
+          print e
+        }
+        if (i <= n) print line[i]
+      }
+    }' "$2"
+}
+
+# slm_xml: configuration for our own slm instance. One component, the REST server in the
+# foreground (openplc-ctl run); slm restarts it when it dies (OPENPLC_SLM_OPTS).
+slm_xml() {
+  cat <<XML
+<SLM:system>
+  <!-- Written by install-qnx.sh (openplc-qnx, ADR 0013). Change openplc-qnx.conf, then reinstall. -->
+  <SLM:component name="$OPENPLC_SERVICE">
+    <SLM:command>/usr/bin/openplc-ctl</SLM:command>
+    <SLM:args>run</SLM:args>
+  </SLM:component>
+</SLM:system>
+XML
 }
 
 need_target() {
@@ -192,15 +234,39 @@ step_config() {
   run touch "$OPENPLC_PREFIX/.installed"
 }
 
+step_autostart() {
+  hook=$OPENPLC_BOOT_HOOK
+  if [ "$OPENPLC_AUTOSTART" = yes ]; then mode=add; else mode=remove; fi
+  say "start at boot: $mode the slm supervisor block in $hook"
+  if [ "$DRY" = 1 ]; then echo "    [dry-run] write $OPENPLC_SLM_CFG and $hook"; return 0; fi
+  [ -f "$hook" ] || fail "boot script not found: $hook (set OPENPLC_BOOT_HOOK in openplc-qnx.conf)"
+  if [ "$mode" = add ]; then slm_xml > "$OPENPLC_SLM_CFG"; else rm -f "$OPENPLC_SLM_CFG"; fi
+  boot_hook "$mode" "$hook" > "$hook.openplc-new"
+  if [ "$(cat "$hook")" = "$(cat "$hook.openplc-new")" ]; then
+    rm -f "$hook.openplc-new"; echo "    boot script already up to date"; return 0
+  fi
+  # The image ships the script read-only (0555). Keep a copy of the original once, then write
+  # the new text into the same file so its owner and mode stay.
+  [ -f "$hook.openplc-orig" ] || cp -p "$hook" "$hook.openplc-orig"
+  chmod u+w "$hook"
+  cat "$hook.openplc-new" > "$hook"
+  chmod u-w "$hook"
+  rm -f "$hook.openplc-new"
+}
+
 main() {
   case "${1:-}" in
     --plugins-conf)
       [ $# -eq 2 ] || fail "usage: $0 --plugins-conf <plugins_default.conf>"
       load_conf
       plugins_conf "$2"; return 0 ;;
+    --boot-hook)
+      case "$#:${2:-}" in 3:add|3:remove) ;; *) fail "usage: $0 --boot-hook add|remove <post_startup.sh>" ;; esac
+      boot_hook "$2" "$3"; return 0 ;;
+    --slm-xml) load_conf; slm_xml; return 0 ;;
     --dry-run) DRY=1 ;;
     "") ;;
-    *) fail "unknown option $1 (use --dry-run or --plugins-conf FILE)" ;;
+    *) fail "unknown option $1 (use --dry-run, --plugins-conf, --boot-hook or --slm-xml)" ;;
   esac
   load_conf
   [ "$DRY" = 1 ] || need_target
@@ -212,6 +278,7 @@ main() {
   step_psutil
   step_cert
   step_config
+  step_autostart
   say "done. Next: sudo openplc-ctl start, then open https://<guest>:$OPENPLC_HTTPS_PORT"
 }
 
