@@ -127,6 +127,40 @@ class InstallScriptTest(unittest.TestCase):
         self.assertIn("<SLM:args>run</SLM:args>", r.stdout)
         self.assertTrue(r.stdout.strip().endswith("</SLM:system>"))
 
+    def test_patches_follow_a_changed_series(self):
+        """A patch added to an already patched checkout: reset to the tag, then the new series."""
+        tag = re.search(r"^tag=(.+)$", (REPO / "UPSTREAM").read_text(), re.M).group(1)
+        prefix, port = self.tmp / "prefix", self.tmp / "port"
+        (port / "patches").mkdir(parents=True)
+        git = lambda *a, cwd=prefix: subprocess.run(  # noqa: E731
+            ["git", "-c", "user.name=t", "-c", "user.email=t@localhost", *a], cwd=cwd, env=env(),
+            check=True, capture_output=True, text=True).stdout
+        prefix.mkdir()
+        git("init", "-q")
+        (prefix / "a.txt").write_text("one\n")
+        git("add", "a.txt")
+        git("commit", "-q", "-m", "base")
+        git("tag", tag)
+        for n, text in ((1, "one\ntwo\n"), (2, "one\ntwo\nthree\n")):
+            (prefix / "a.txt").write_text(text)
+            git("commit", "-q", "-am", f"change {n}")
+        git("format-patch", "-q", "--zero-commit", "-o", str(port / "patches"), f"{tag}..HEAD")
+        git("reset", "-q", "--hard", tag)
+        second = sorted((port / "patches").iterdir())[1]
+        held = second.read_text()
+        second.unlink()
+        self.conf.write_text(self.conf.read_text() + f"OPENPLC_PORT_DIR={port}\n")
+
+        first = self.run_install("--patches")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        second.write_text(held)
+        grown = self.run_install("--patches")
+        self.assertEqual(grown.returncode, 0, grown.stderr)
+        self.assertIn(f"1 applied, the repository has 2: back to {tag} first", grown.stdout)
+        self.assertEqual((prefix / "a.txt").read_text(), "one\ntwo\nthree\n")
+        self.assertEqual(git("rev-list", "--count", f"{tag}..HEAD").strip(), "2")
+        self.assertIn("already applied", self.run_install("--patches").stdout)
+
     def test_refuses_off_target_with_one_line(self):
         if os.uname().sysname == "QNX":
             self.skipTest("running on QNX")

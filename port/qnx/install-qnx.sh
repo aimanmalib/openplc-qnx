@@ -13,6 +13,8 @@
 #   sh port/qnx/install-qnx.sh --boot-hook add|remove <post_startup.sh>
 #                                              print the boot script with our block added/removed
 #   sh port/qnx/install-qnx.sh --slm-xml       print the slm supervisor configuration
+#   sh port/qnx/install-qnx.sh --patches       only bring the upstream checkout to this repository's
+#                                              patch series (reset to the tag when the series changed)
 #
 # Idempotent: each step checks whether its result is already there and skips it. No
 # questions. A failure stops with one sentence naming the cause.
@@ -138,8 +140,16 @@ step_patches() {
   say "patches from $OPENPLC_PORT_DIR/patches"
   set -- "$OPENPLC_PORT_DIR"/patches/*.patch
   if [ ! -e "$1" ]; then echo "    none"; return 0; fi
-  if [ "$DRY" = 0 ] && [ "$(git -C "$OPENPLC_PREFIX" rev-list --count "$UP_TAG..HEAD")" = "$#" ]; then
-    echo "    already applied"; return 0
+  if [ "$DRY" = 0 ]; then
+    applied=$(git -C "$OPENPLC_PREFIX" rev-list --count "$UP_TAG..HEAD") \
+      || fail "cannot count the patches already applied in $OPENPLC_PREFIX"
+    if [ "$applied" = "$#" ]; then echo "    already applied"; return 0; fi
+    # A different series (a patch added or dropped) goes onto a clean tag, not on top of the old one.
+    git -C "$OPENPLC_PREFIX" am --abort >/dev/null 2>&1 || true
+    if [ "$applied" != 0 ]; then
+      echo "    $applied applied, the repository has $#: back to $UP_TAG first"
+      git -C "$OPENPLC_PREFIX" reset --quiet --hard "$UP_TAG" || fail "could not reset $OPENPLC_PREFIX to $UP_TAG"
+    fi
   fi
   run git -C "$OPENPLC_PREFIX" -c user.name=openplc-qnx -c user.email=openplc-qnx@localhost \
     am --quiet --committer-date-is-author-date "$@" || fail "a patch did not apply cleanly on $UP_TAG"
@@ -264,9 +274,10 @@ main() {
       case "$#:${2:-}" in 3:add|3:remove) ;; *) fail "usage: $0 --boot-hook add|remove <post_startup.sh>" ;; esac
       boot_hook "$2" "$3"; return 0 ;;
     --slm-xml) load_conf; slm_xml; return 0 ;;
+    --patches) load_conf; step_patches; return 0 ;;
     --dry-run) DRY=1 ;;
     "") ;;
-    *) fail "unknown option $1 (use --dry-run, --plugins-conf, --boot-hook or --slm-xml)" ;;
+    *) fail "unknown option $1 (use --dry-run, --plugins-conf, --boot-hook, --slm-xml or --patches)" ;;
   esac
   load_conf
   [ "$DRY" = 1 ] || need_target
