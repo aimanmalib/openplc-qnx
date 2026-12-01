@@ -20,6 +20,16 @@ codelab stay under GPL-3.0-only.
   contains code generated from the tank program and the STruC++ runtime headers, which carry their own
   licence line (`GPL-3.0-only WITH STruCpp-runtime-exception`, Copyright Autonomy).
 
+## Package recipes (`aports/`)
+
+- `aports/extra/python3-pyserial` and `aports/extra/python3-dotenv` are adapted from the Alpine Linux
+  aports `community/py3-pyserial` and `main/py3-dotenv`, https://gitlab.alpinelinux.org/alpine/aports;
+  the Alpine contributor and maintainer lines are kept in each `APKBUILD`.
+  `0001-Replace-deprecated-unittest.findTestCases-function.patch` is the Alpine copy of pyserial
+  upstream commit `0a611ea` (BSD-3-Clause, author named in the patch).
+- The packaged projects keep their own licences: pyserial, python-dotenv and pymodbus are
+  BSD-3-Clause. The recipes download their sources from the upstream URLs; no source is stored here.
+
 ## QNX
 
 QNX software is not part of this repository. No QNX binaries, headers, libraries, images or

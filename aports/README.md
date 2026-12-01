@@ -1,0 +1,77 @@
+# aports for QNX 8.0: python3-pyserial, python3-dotenv, python3-pymodbus
+
+Three Python packages the OpenPLC runtime uses (`pyserial>=3.5`, `python-dotenv`, `pymodbus`)
+were not in the QNX apk repositories when I checked (QNX 8.0.5 `core`/`extra` on the target, and
+the `qnx-ports/aports` tree of 30 Nov 2026), and no open pull request added them. These aports
+build them natively on the QNX target with `abuild`, in the layout of `qnx-ports/aports`
+(`extra/<pkgname>/APKBUILD`).
+
+They are drafts for a future contribution. **No pull request has been opened**, and the built
+packages stay on my lab target. Educational prototype, not for controlling real machinery.
+
+How to check them: `scripts/qnx-aports.sh` (one log per package, `results/qnx/apk-<pkgname>.log`)
+and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log`).
+
+## What the gate does on the target
+
+For each package, following the validation gate of the `qnx-apk-packaging` skill:
+name not in the configured repositories → `abuild fetch` + `verify` (sha512sums) → clean
+`unpack prepare` (patches apply, no `.rej`) → clean `abuild -r -c -K` (build, upstream tests,
+package, signed local index) → shared objects (none: all three are `noarch`) and the `depend`
+lines read from each built `.apk` → install from the local repository, run
+`tests/apk/smoke.py <pkgname>`, remove again.
+
+## python3-pyserial 3.5 (from Alpine `community/py3-pyserial`)
+
+- Latest upstream release. Alpine logic kept: the `unittest.findTestCases` test patch and the
+  `miniterm.py` / `list_ports.py` links in `/usr/bin`.
+- Changed from Alpine: `py3-*` dependency names → `python3-*` (QNX naming); no `-pyc`
+  subpackage (no aport in the QNX tree splits one); `pkgrel=0` (new in this tree).
+- QNX patch `0002-list_ports_posix-add-QNX.patch`: on QNX (`sys.platform` is `qnx8`)
+  `serial.tools.list_ports` raised `ImportError: Sorry: no implementation for your platform
+  ('posix') available`. I found it with the smoke test. The patch adds a `qnx` branch next to
+  the other Unix branches that lists `/dev/ser[0-9]*` (the names the QNX serial drivers
+  create). On the target it now lists `/dev/ser1` and `/dev/ser2`. The upstream test suite runs
+  in `check()`.
+
+## python3-dotenv 1.2.4 (from Alpine `main/py3-dotenv`)
+
+- Latest upstream release. Alpine logic kept, including the one deselected test
+  (`test_run_with_command_flags`) and the `dotenv` CLI subpackage.
+- Changed from Alpine: `py3-*` names → `python3-*`; no `-pyc` subpackage. The upstream suite
+  runs in `check()`.
+
+## python3-pymodbus 3.16.2 (new aport, no Alpine aport exists)
+
+- Latest upstream release. The OpenPLC runtime v4.3.2 pins `pymodbus==3.11.2` and installs it
+  into its own venv with pip, so this package does not replace that pin; it makes pymodbus
+  available to other QNX users.
+- Source is the GitHub release archive (it has `test/` and `examples/`; the PyPI sdist does not).
+- `options="!check"`: the suite needs `pytest-asyncio` and `pytest-timeout`, which are not
+  packaged for QNX. Instead, `scripts/qnx-pymodbus-suite.sh` runs the release's `test/`
+  directory against the installed package in a throwaway venv where pip adds only those two
+  tools (versions from the release's `pyproject.toml`). The simulator tests are left out
+  because they need `aiohttp`, which is not packaged for QNX either; the package still installs
+  the `pymodbus.simulator` entry point, which needs `aiohttp` at run time.
+- Result and the cause of every failure: see "pymodbus upstream suite" below.
+
+## Open items before any pull request
+
+- `# Maintainer:` is empty on purpose: no packager identity is configured on the target, and the
+  name on a contribution is the owner's decision.
+- One package per review, dependency first (`python3-pyserial` before anything that uses it).
+- Commit subjects in the house form: `extra/python3-pyserial: new aport`.
+
+## pymodbus upstream suite
+
+From `results/qnx/apk-python3-pymodbus-suite.log` (pymodbus imported from
+`/usr/lib/python3.14/site-packages`, the installed package): 1675 passed, 5 skipped, 3 failed.
+Each failure, with what I found:
+
+| Test | Cause |
+|---|---|
+| `test/client/test_client.py::TestClientBase::test_sync_block` | Lab environment. The test expects nothing to listen on 127.0.0.1:502; on my target the OpenPLC runtime's own Modbus TCP server listens there (checked with `netstat -an`). Not a package defect. |
+| `test/examples/test_examples.py::TestExamples::test_simulator3` | Starts the simulator, which needs `aiohttp` (`NameError: name 'web' is not defined`). Same reason the simulator test files are left out. |
+| `test/server/test_server_asyncio.py::TestAsyncioServer::test_async_udp_server_roundtrip` | Open. The test waits for a UDP reply with a short fixed timeout and got `TimeoutError` in the QEMU lab VM. The matching UDP exception test passes. Cause not established (QEMU scheduling or QNX behaviour); I did not skip or patch it. Next step: run it alone, repeated, and on hardware. |
+
+The pyserial and python-dotenv suites run inside `check()`; their counts are in their logs.
