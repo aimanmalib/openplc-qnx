@@ -5,7 +5,8 @@
   python3 scripts/runtime-check.py --url https://127.0.0.1:8443 --payload demo/tank/payload/program.zip --hold 60
 
 Steps, through the runtime's own REST API: create the first admin on an empty runtime (a random
-password, never printed), log in for a JWT, upload the payload as program.zip, wait for the
+password, never printed; --admin-file keeps it for the next run), log in for a JWT, optionally
+GET /api/ping (--ping), upload the payload as program.zip, wait for the
 runtime's compile to finish, start the PLC, then read /api/status every --every seconds for
 --hold seconds. Every step prints one timestamped line. Exit 0 only if every status read during
 the hold says RUNNING.
@@ -33,12 +34,26 @@ def run(args):
     status, caps = rt.call("GET", "capabilities")
     say(f"capabilities: HTTP {status} {json.dumps(caps)}")
 
-    created, logged_in = rt.first_admin()
-    say(f"create first admin: HTTP {created}")
-    if rt.token is None:
-        say(f"login failed: HTTP {logged_in}")
-        return 1
-    say("login: HTTP 200, JWT received")
+    if args.admin_file:
+        say(rt.admin(args.admin_file))
+        if rt.token is None:
+            return 1
+    else:
+        created, logged_in = rt.first_admin()
+        say(f"create first admin: HTTP {created}")
+        if rt.token is None:
+            say(f"login failed: HTTP {logged_in}")
+            return 1
+    say("login: JWT received")
+
+    if args.ping:
+        # GET /api/ping goes through the REST server to the PLC core over its Unix socket.
+        status, body = rt.call("GET", "ping")
+        say(f"ping: HTTP {status} {json.dumps(body)}")
+        if status != 200:
+            return 1
+    if not args.payload:
+        return 0
 
     archive = zip_payload(args.payload)
     status, body = rt.upload(archive)
@@ -80,7 +95,11 @@ def run(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--url", required=True, help="runtime base URL, e.g. https://127.0.0.1:8443")
-    parser.add_argument("--payload", required=True, help="program.zip, or a folder holding the Editor build output")
+    parser.add_argument("--payload", help="program.zip, or a folder holding the Editor build output; "
+                        "without it the check stops after login (and --ping)")
+    parser.add_argument("--admin-file", help="JSON file (0600) with the lab admin's credentials: reuse them, "
+                        "or create the first admin and store them there")
+    parser.add_argument("--ping", action="store_true", help="GET /api/ping after login (REST server to PLC core)")
     parser.add_argument("--hold", type=float, default=60, help="seconds the PLC must stay RUNNING")
     parser.add_argument("--every", type=float, default=10, help="seconds between status reads")
     parser.add_argument("--ready-timeout", type=float, default=120)

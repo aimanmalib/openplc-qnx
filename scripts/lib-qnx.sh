@@ -57,3 +57,25 @@ qnx_push_repo() {
         tar -x -f - -C \"\$1.new\" && rm -rf \"\$1\" && mv \"\$1.new\" \"\$1\"' sh '$OPENPLC_PORT_DIR'" \
     || die "could not copy the repository to $QNX_HOST:$OPENPLC_PORT_DIR"
 }
+
+# qnx_https_tunnel: forward a free local port to the runtime's HTTPS port on the target through
+# the same SSH alias, set QNX_HTTPS_URL, and close the tunnel when the calling script exits.
+qnx_https_tunnel() {
+  local port _
+  port=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+  ssh -F "$QNX_CFG" -o BatchMode=yes -o ExitOnForwardFailure=yes -N \
+    -L "127.0.0.1:$port:127.0.0.1:$OPENPLC_HTTPS_PORT" "$QNX_HOST" &
+  QNX_TUNNEL_PID=$!
+  # shellcheck disable=SC2064  # the pid is fixed now
+  trap "kill $QNX_TUNNEL_PID 2>/dev/null" EXIT
+  for _ in $(seq 1 30); do
+    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+      # shellcheck disable=SC2034  # read by the calling script
+      QNX_HTTPS_URL="https://127.0.0.1:$port"
+      return 0
+    fi
+    kill -0 "$QNX_TUNNEL_PID" 2>/dev/null || die "the SSH tunnel to $QNX_HOST closed"
+    sleep 1
+  done
+  die "the SSH tunnel to $QNX_HOST did not open"
+}

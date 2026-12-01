@@ -66,14 +66,40 @@ class Runtime:
         except (urllib.error.URLError, OSError):
             return None
 
-    def first_admin(self, user="agent"):
+    def first_admin(self, user="agent", password=None):
         """Create the first admin (random password, never printed) and log in. Returns (create, login) HTTP codes."""
-        password = secrets.token_urlsafe(18)
+        password = password or secrets.token_urlsafe(18)
         created, _ = self.call("POST", "create-user", {"username": user, "password": password})
+        return created, self.login(user, password)
+
+    def login(self, user, password):
         status, body = self.call("POST", "login", {"username": user, "password": password})
         if status == 200 and isinstance(body, dict) and "access_token" in body:
             self.token = body["access_token"]
-        return created, status
+        return status
+
+    def admin(self, state_file, user="agent"):
+        """Log in as the lab admin kept in state_file (JSON, mode 0600, outside the repository).
+
+        A stored password that still works is reused, so a runtime can be checked again without
+        wiping its database. Otherwise the first admin is created (only possible on an empty
+        runtime) and its random password is stored. The password is never printed.
+        Returns one line describing what happened."""
+        path = Path(state_file)
+        if path.exists():
+            saved = json.loads(path.read_text())
+            status = self.login(saved["user"], saved["password"])
+            if self.token:
+                return f"log in as the stored admin: HTTP {status}"
+        password = secrets.token_urlsafe(18)
+        created, status = self.first_admin(user, password)
+        if self.token:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".tmp")
+            tmp.touch(mode=0o600)
+            tmp.write_text(json.dumps({"user": user, "password": password}))
+            tmp.replace(path)
+        return f"create the first admin: HTTP {created}, log in: HTTP {status}"
 
     def upload(self, archive):
         form, ctype = multipart("file", "program.zip", archive)
