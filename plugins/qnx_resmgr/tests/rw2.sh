@@ -10,6 +10,7 @@
 # Educational prototype, not for controlling real machinery.
 D=${1:-/dev/openplc}
 N=${2:-1000}
+[ -r "$D/status" ] || { echo "FAIL $D/status is not there (plugin not running)"; exit 1; }
 tmp=$(mktemp -d) || exit 1
 
 # worker WORD: N cycles on iw/WORD; prints "<cycles> <errors> <mismatches>"

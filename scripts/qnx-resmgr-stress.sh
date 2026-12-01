@@ -66,7 +66,21 @@ tank="$RESULTS_QNX/tangki-devfs.log"
   qnx_log_header
   echo "# Educational prototype, not for controlling real machinery."
   echo
-  as_root 'sh "$PORT/demo/tank/tests/devfs-scenarios.sh" 2>&1' && echo "exit=0" || echo "exit=$?"
+  trc=0
+  as_root 'sh "$PORT/demo/tank/tests/devfs-scenarios.sh" 2>&1' || trc=$?
+  echo
+  echo "## after (a): a program upload to the PLC core the restarted server reattached to"
+  echo "# Open issue (ADR 0015): the core can stay TRANSITIONING here. Recorded, not counted."
+  qnx_https_tunnel
+  if python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
+    --payload "$work/program.zip" --hold "$HOLD_S"; then echo "INFO upload after (a): RUNNING"
+  else echo "INFO upload after (a): did not reach RUNNING (open issue, ADR 0015)"; fi
+  echo
+  echo "## recovery: openplc-ctl restart, then the same upload must reach RUNNING"
+  as_root 'openplc-ctl restart 2>&1' || trc=$?
+  python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
+    --payload "$work/program.zip" --hold "$HOLD_S" || trc=$?
+  echo "exit=$trc"
 } 2>&1 | tr -d '\r' | tee "$tank"
 echo "logs: $stress $tank"
 grep -q '^exit=0$' "$tank"
