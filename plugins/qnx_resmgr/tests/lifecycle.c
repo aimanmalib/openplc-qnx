@@ -171,6 +171,14 @@ struct held
     int write_err;
 };
 
+/* Read from the start of the file. The plugin answers plain reads only (pread is ENOSYS). */
+static ssize_t rd(int fd, char *buf, size_t len)
+{
+    if (lseek(fd, 0, SEEK_SET) != 0)
+        return -1;
+    return read(fd, buf, len);
+}
+
 /* Child: open both files, report ready, then either wait for "go" (idle) or read until the
  * descriptor fails (busy), and report what the stale descriptors did. alarm() turns a hang into
  * a SIGALRM exit the parent sees. */
@@ -180,17 +188,17 @@ static void holder(int busy, int ready_fd, int go_fd)
     char buf[256];
     alarm(15);
     int fs = open(MOUNT_STATUS, O_RDONLY), fx = open(MOUNT_IX, O_WRONLY);
-    r.opened = fs >= 0 && fx >= 0;
+    r.opened = fs >= 0 && fx >= 0 && rd(fs, buf, sizeof(buf)) > 0;
     char one = 1;
     if (write(ready_fd, &one, 1) != 1)
         _exit(3);
     if (busy)
-        while (r.opened && pread(fs, buf, sizeof(buf), 0) > 0)
+        while (r.opened && rd(fs, buf, sizeof(buf)) > 0)
             r.busy_n++;
     else if (read(go_fd, &one, 1) != 1)
         _exit(3);
     errno = 0;
-    r.read_rc = (int)pread(fs, buf, sizeof(buf), 0);
+    r.read_rc = (int)rd(fs, buf, sizeof(buf));
     r.read_err = errno;
     errno = 0;
     r.write_rc = (int)write(fx, "1\n", 2);
@@ -253,6 +261,10 @@ static int hold_open(const char *so, plugin_runtime_args_t *a)
                 first_write_err = r.write_err;
             }
             same_err &= r.read_err == first_read_err && r.write_err == first_write_err;
+            if (r.read_rc >= 0 || r.write_rc >= 0 || (busy && r.busy_n == 0))
+                printf("pair %d (%s): read before stop %s, stale read %d (%s), stale write %d (%s)\n", pair,
+                       busy ? "busy" : "idle", r.busy_n ? "yes" : "no", r.read_rc, strerror(r.read_err), r.write_rc,
+                       strerror(r.write_err));
         }
         waitpid(pid, &status, 0);
         close(up[0]);
@@ -260,7 +272,7 @@ static int hold_open(const char *so, plugin_runtime_args_t *a)
     }
     CHECK(stopped == PAIRS, "25 stops returned while a client held files open");
     CHECK(gone == PAIRS, "mount point gone after every stop");
-    CHECK(reported == PAIRS && opened == PAIRS, "every holder opened status and ix/0.0, and reported back");
+    CHECK(reported == PAIRS && opened == PAIRS, "every holder opened status and ix/0.0, read status, and reported back");
     CHECK(busy_read == PAIRS / 2, "busy holders read status until the stop");
     CHECK(stale_read == PAIRS, "read on a held descriptor after the stop fails");
     CHECK(stale_write == PAIRS, "write on a held descriptor after the stop fails");
