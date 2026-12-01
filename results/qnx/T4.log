@@ -1,0 +1,109 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 7a50bcfc680437e669b002dcb633561c2e0f6a05
+# utc: 2026-12-01T13:33:20Z
+# Educational prototype, not for controlling real machinery.
+# T4: the tank program for 1800 s; states only, no timing or overrun figures (PRD M1).
+
+## restart the runtime and upload the tank program (demo/tank/payload/program.zip)
+running (pid 96641056, supervised by slm /dev/slm-openplc)
+[13:33:40Z] runtime version: {"version": "v4.3.2"}
+[13:33:40Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[13:33:41Z] log in as the stored admin: HTTP 200
+[13:33:41Z] login: JWT received
+[13:33:43Z] upload program.zip (99839 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[13:33:57Z] compilation: SUCCESS exit_code=0
+[13:33:57Z] start-plc: HTTP 200 {"status": "START:OK"}
+[13:33:58Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[13:34:03Z] status after   5.4 s: STATUS:RUNNING
+[13:34:03Z] hold: 1 status reads over 5.0 s, all RUNNING: yes
+
+## run: service, REST status and tank watchers side by side
+
+### service
+target online: qnx-makmal is QNX
+sample=1 service=started plc_main=96743457 fault_marker=absent 
+sample=2 service=started plc_main=96743457 fault_marker=absent 
+sample=3 service=started plc_main=96743457 fault_marker=absent 
+sample=4 service=started plc_main=96743457 fault_marker=absent 
+sample=5 service=started plc_main=96743457 fault_marker=absent 
+sample=6 service=started plc_main=96743457 fault_marker=absent 
+sample=7 service=started plc_main=96743457 fault_marker=absent 
+sample=8 service=started plc_main=96743457 fault_marker=absent 
+sample=9 service=started plc_main=96743457 fault_marker=absent 
+sample=10 service=started plc_main=96743457 fault_marker=absent 
+sample=11 service=started plc_main=96743457 fault_marker=absent 
+sample=12 service=started plc_main=96743457 fault_marker=absent 
+sample=13 service=started plc_main=96743457 fault_marker=absent 
+sample=14 service=started plc_main=96743457 fault_marker=absent 
+sample=15 service=started plc_main=96743457 fault_marker=absent 
+sample=16 service=started plc_main=96743457 fault_marker=absent 
+sample=17 service=started plc_main=96743457 fault_marker=absent 
+sample=18 service=started plc_main=96743457 fault_marker=absent 
+sample=19 service=started plc_main=96743457 fault_marker=absent 
+sample=20 service=started plc_main=96743457 fault_marker=absent 
+sample=21 service=started plc_main=96743457 fault_marker=absent 
+sample=22 service=started plc_main=96743457 fault_marker=absent 
+sample=23 service=started plc_main=96743457 fault_marker=absent 
+sample=24 service=started plc_main=96743457 fault_marker=absent 
+sample=25 service=started plc_main=96743457 fault_marker=absent 
+sample=26 service=started plc_main=96743457 fault_marker=absent 
+sample=27 service=started plc_main=96743457 fault_marker=absent 
+sample=28 service=started plc_main=96743457 fault_marker=absent 
+sample=29 service=started plc_main=96743457 fault_marker=absent 
+sample=30 service=started plc_main=96743457 fault_marker=absent 
+samples=30 bad=0
+
+### rest
+[13:34:07Z] runtime version: {"version": "v4.3.2"}
+[13:34:08Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[13:34:09Z] log in as the stored admin: HTTP 200
+[13:34:09Z] login: JWT received
+[13:35:09Z] status after  60.5 s: STATUS:RUNNING
+[13:36:11Z] status after 121.8 s: STATUS:RUNNING
+[13:37:11Z] status after 182.4 s: STATUS:RUNNING
+[13:38:12Z] status after 243.0 s: STATUS:RUNNING
+[13:39:12Z] status after 303.5 s: STATUS:RUNNING
+[13:40:13Z] status after 363.7 s: STATUS:RUNNING
+[13:41:13Z] status after 423.9 s: STATUS:RUNNING
+[13:42:13Z] status after 484.6 s: STATUS:RUNNING
+[13:43:14Z] status after 545.0 s: STATUS:RUNNING
+[13:44:14Z] status after 605.4 s: STATUS:RUNNING
+[13:45:15Z] status after 665.7 s: STATUS:RUNNING
+[13:46:15Z] status after 726.0 s: STATUS:RUNNING
+[13:47:15Z] status after 786.3 s: STATUS:RUNNING
+[13:48:15Z] status after 846.6 s: STATUS:RUNNING
+[13:49:17Z] status: HTTP 401, log in as the stored admin: HTTP 200
+[13:49:17Z] status after 908.2 s: STATUS:RUNNING
+[13:50:17Z] status after 968.5 s: STATUS:RUNNING
+[13:51:18Z] status after 1028.7 s: STATUS:RUNNING
+[13:52:18Z] status after 1089.0 s: STATUS:RUNNING
+[13:53:18Z] status after 1149.6 s: STATUS:RUNNING
+[13:54:19Z] status after 1210.2 s: STATUS:RUNNING
+[13:55:20Z] status after 1271.3 s: STATUS:RUNNING
+[13:56:22Z] status after 1333.0 s: STATUS:RUNNING
+[13:57:23Z] status after 1393.9 s: STATUS:RUNNING
+[13:58:23Z] status after 1454.5 s: STATUS:RUNNING
+[13:59:24Z] status after 1514.7 s: STATUS:RUNNING
+[14:00:24Z] status after 1575.2 s: STATUS:RUNNING
+[14:01:25Z] status after 1636.1 s: STATUS:RUNNING
+[14:02:26Z] status after 1697.1 s: STATUS:RUNNING
+[14:03:27Z] status after 1758.0 s: STATUS:RUNNING
+[14:04:30Z] status: HTTP 401, log in as the stored admin: HTTP 200
+[14:04:32Z] status after 1823.0 s: STATUS:RUNNING
+[14:04:32Z] hold: 30 status reads over 1800.0 s, all RUNNING: yes
+
+### tank
+PASS window 1: pump on 110 / off 190 samples, level 297..803, alarm 0, missed 0
+PASS window 2: pump on 108 / off 192 samples, level 296..807, alarm 0, missed 0
+PASS window 3: pump on 106 / off 194 samples, level 299..807, alarm 0, missed 0
+PASS window 4: pump on 108 / off 192 samples, level 297..806, alarm 0, missed 0
+PASS window 5: pump on 109 / off 191 samples, level 298..803, alarm 0, missed 0
+PASS window 6: pump on 109 / off 191 samples, level 296..801, alarm 0, missed 0
+tank-soak: PASS (6 windows, 0 failed)
+
+## runtime log lines written during the run that mention a watchdog fault
+none
+
+service=0 rest=0 tank=0
+exit=0
