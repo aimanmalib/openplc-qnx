@@ -1,0 +1,152 @@
+{
+  "_note": "Gallery images for the submission (scripts/gallery.py renders each card to docs/gallery/<id>.png and writes docs/gallery/README.md). Text here, not in code. Terminal cards copy their lines from the named log; a line that no longer matches fails the build.",
+  "size": [
+    1600,
+    900
+  ],
+  "mark": "openplc-qnx",
+  "footer": "Educational prototype, not for controlling real machinery.",
+  "cards": [
+    {
+      "id": "01-editor",
+      "kind": "image",
+      "title": "From OpenPLC Editor",
+      "caption": "The tank program in OpenPLC Editor. Its build is the upload that the QNX target compiles with its own clang.",
+      "image": "docs/img/editor-tank-build.png",
+      "crop_top": 0,
+      "source": "demo/tank/editor/ · docs/img/editor-tank-build.png"
+    },
+    {
+      "id": "02-tank",
+      "kind": "image",
+      "title": "The tank, served by the QNX target",
+      "caption": "The demo page from the QNX guest: a simulated tank, and the PLC program switching the pump between 300 and 800.",
+      "image": "docs/codelab/en/img/tank-on-qnx.png",
+      "crop_top": 0,
+      "source": "results/qnx/tank-shots.log"
+    },
+    {
+      "id": "03-dev-openplc",
+      "kind": "terminal",
+      "title": "PLC inputs and outputs as QNX files",
+      "caption": "The qnx_resmgr plugin is a resource manager inside the runtime. A shell can read the PLC's outputs and set its inputs.",
+      "log": "results/qnx/T5.log",
+      "source": "results/qnx/T5.log, codelab step \"Move a PLC input from the shell\" on a fresh image",
+      "after": "^== step 6: Move a PLC input from the shell",
+      "steps": [
+        {
+          "cmd": "ls /dev/openplc /dev/openplc/ix /dev/openplc/qx",
+          "pick": [
+            "^/dev/openplc:$",
+            "^iw$",
+            "^ix$",
+            "^qw$",
+            "^qx$",
+            "^status$",
+            "^/dev/openplc/ix:$",
+            "^0\\.0$",
+            "^0\\.1$",
+            "^0\\.2$",
+            "^0\\.3$"
+          ]
+        },
+        {
+          "cmd": "cat /dev/openplc/status",
+          "pick": [
+            "^plc=RUNNING$",
+            "^version="
+          ]
+        },
+        {
+          "cmd": "cat /dev/openplc/qx/0.0",
+          "pick": [
+            "^0$"
+          ]
+        },
+        {
+          "cmd": "echo 1 > /dev/openplc/qx/0.0 || echo \"refused, as expected\"",
+          "pick": [
+            "^refused, as expected$"
+          ]
+        }
+      ],
+      "log_note": "Commands from the codelab step; output lines from the log, \"...\" where lines are left out."
+    },
+    {
+      "id": "04-kill-rest",
+      "kind": "terminal",
+      "title": "Kill the REST server, the PLC keeps scanning",
+      "caption": "Each service is its own process. After kill -9 of the REST server the supervisor starts it again and the same PLC core keeps running.",
+      "log": "results/qnx/tangki-devfs.log",
+      "after": "^## \\(a\\) kill -9 of the REST server",
+      "source": "results/qnx/tangki-devfs.log",
+      "steps": [
+        {
+          "cmd": "",
+          "pick": [
+            "^## \\(a\\) kill -9",
+            "^PASS \\(a\\) supervisor restarted",
+            "^PASS \\(a\\) /dev/openplc/status plc=RUNNING",
+            "^PASS \\(a\\) one PLC core",
+            "^PASS \\(a\\) after the restart: pump seen",
+            "^PASS \\(a\\) after the restart: plc RUNNING"
+          ]
+        }
+      ],
+      "columns": 1
+    },
+    {
+      "id": "05-status",
+      "kind": "status",
+      "title": "What runs on QNX 8.0",
+      "caption": "Generated from OpenPLC's own tests on the port. Three plugins are off by choice: they are outside this port's scope.",
+      "table": "results/status-port.md",
+      "source": "results/status-port.md"
+    },
+    {
+      "id": "06-architecture",
+      "kind": "diagram",
+      "title": "How the port fits together",
+      "caption": "Everything on the right runs on the QNX target, built there from the pinned upstream tag and eight patches.",
+      "host": [
+        "OpenPLC Editor",
+        "builds the program bundle"
+      ],
+      "link": "upload over HTTPS",
+      "source": "README.md · port/qnx/ · plugins/qnx_resmgr/",
+      "target": "QNX 8.0 target, QSTI in QEMU",
+      "boxes": {
+        "rest": {
+          "name": "REST server",
+          "note": "upstream Python server; compiles each upload with QNX clang"
+        },
+        "core": {
+          "name": "plc_main",
+          "note": "PLC core; scan cycle thread at SCHED_FIFO"
+        },
+        "modbus": {
+          "name": "modbus_slave",
+          "note": "Modbus TCP server plugin, port 502 on the target"
+        },
+        "client": {
+          "name": "plant.py, any shell",
+          "note": "read and write files under /dev/openplc"
+        },
+        "resmgr": {
+          "name": "qnx_resmgr",
+          "note": "resource manager plugin serving /dev/openplc on a fixed-priority channel"
+        },
+        "slm": {
+          "name": "slm supervisor",
+          "note": "starts the services and restarts them after a crash"
+        }
+      },
+      "arrows": {
+        "rest_core": "loads, starts, stops",
+        "resmgr_core": "copied each scan cycle",
+        "client_resmgr": "open, read, write",
+        "modbus_core": "reads and writes the image tables"
+      }
+    }
+  ]
+}
