@@ -4,15 +4,23 @@
  * dlopen, init, start_loop, scan cycles, stop_loop, cleanup, dlclose; 25 times in a row
  * (upstream's "25 rapid start/stop pairs" wedge guard). A thread left running into
  * dlclose() would crash here. Also checks the shadow image rules directly.
- * Usage: tests/lifecycle ./libqnx_resmgr.so
+ * Usage: tests/lifecycle ./libqnx_resmgr.so [--hold-open]
+ * --hold-open (QNX, root): only the stress run. In each of the 25 pairs a child process holds
+ * files open under the test mount point while the plugin stops and is unloaded: on even pairs
+ * it sits idle and touches its files afterwards, on odd pairs it keeps reading during the stop.
+ * The stop must return, and the stale descriptors must fail with an error instead of hanging.
  */
 #include <dlfcn.h>
+#include <signal.h>
+#include <sys/wait.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
+#include <fcntl.h>
 
 #include "qnx_resmgr_conf.h"
 #include "qnx_resmgr_shadow.h"
@@ -84,6 +92,36 @@ static void fake_args(plugin_runtime_args_t *a)
 #define MOUNT_STATUS "/dev/openplc-lifecycle/status"
 static int attach_checked, attach_seen, detach_seen, starts_ok;
 
+struct plugin
+{
+    void *h;
+    int (*init)(void *);
+    int (*start)(void);
+    void (*stop)(void);
+    void (*clean)(void);
+    void (*cs)(void);
+    void (*ce)(void);
+};
+
+static int load(const char *so, plugin_runtime_args_t *a, struct plugin *p)
+{
+    p->h = dlopen(so, RTLD_NOW | RTLD_LOCAL);
+    if (!p->h)
+    {
+        printf("dlopen: %s\n", dlerror());
+        return -1;
+    }
+    p->init = (int (*)(void *))dlsym(p->h, "init");
+    p->start = (int (*)(void))dlsym(p->h, "start_loop");
+    p->stop = (void (*)(void))dlsym(p->h, "stop_loop");
+    p->clean = (void (*)(void))dlsym(p->h, "cleanup");
+    p->cs = (void (*)(void))dlsym(p->h, "cycle_start");
+    p->ce = (void (*)(void))dlsym(p->h, "cycle_end");
+    if (!p->init || !p->start || !p->stop || !p->clean || !p->cs || !p->ce || p->init(a) != 0)
+        return -1;
+    return 0;
+}
+
 static int lifecycle(const char *so, plugin_runtime_args_t *a)
 {
 #if defined(__QNX__)
@@ -93,25 +131,14 @@ static int lifecycle(const char *so, plugin_runtime_args_t *a)
 #endif
     for (int pair = 0; pair < PAIRS; pair++)
     {
-        void *h = dlopen(so, RTLD_NOW | RTLD_LOCAL);
-        if (!h)
-        {
-            printf("dlopen: %s\n", dlerror());
+        struct plugin p;
+        if (load(so, a, &p) != 0)
             return -1;
-        }
-        int (*init)(void *) = (int (*)(void *))dlsym(h, "init");
-        int (*start)(void) = (int (*)(void))dlsym(h, "start_loop");
-        void (*stop)(void) = (void (*)(void))dlsym(h, "stop_loop");
-        void (*clean)(void) = (void (*)(void))dlsym(h, "cleanup");
-        void (*cs)(void) = (void (*)(void))dlsym(h, "cycle_start");
-        void (*ce)(void) = (void (*)(void))dlsym(h, "cycle_end");
-        if (!init || !start || !stop || !clean || !cs || !ce || init(a) != 0)
-            return -1;
-        starts_ok += start() == 0;
+        starts_ok += p.start() == 0;
         for (int c = 0; c < 10; c++)
         {
-            cs();
-            ce();
+            p.cs();
+            p.ce();
         }
         if (real_attach)
         {
@@ -122,24 +149,149 @@ static int lifecycle(const char *so, plugin_runtime_args_t *a)
                 attach_seen++;
         }
         if (pair % 2)
-            stop(); /* odd pairs: explicit stop; even pairs: cleanup() must stop the thread */
-        clean();
-        dlclose(h);
+            p.stop(); /* odd pairs: explicit stop; even pairs: cleanup() must stop the thread */
+        p.clean();
+        dlclose(p.h);
         if (real_attach)
             detach_seen += system("test -e " MOUNT_STATUS) != 0;
     }
     return 0;
 }
 
+#if defined(__QNX__) /* the hold-open run attaches for real: QNX and root only */
+#define MOUNT_IX "/dev/openplc-lifecycle/ix/0.0"
+/* What a holder child reports after the plugin is gone. */
+struct held
+{
+    int opened;   /* both files opened while the plugin ran */
+    int busy_n;   /* busy child: reads that succeeded before the stop */
+    int read_rc;  /* stale read after the stop: -1 expected */
+    int read_err; /* its errno */
+    int write_rc; /* stale write after the stop: -1 expected */
+    int write_err;
+};
+
+/* Child: open both files, report ready, then either wait for "go" (idle) or read until the
+ * descriptor fails (busy), and report what the stale descriptors did. alarm() turns a hang into
+ * a SIGALRM exit the parent sees. */
+static void holder(int busy, int ready_fd, int go_fd)
+{
+    struct held r = {0};
+    char buf[256];
+    alarm(15);
+    int fs = open(MOUNT_STATUS, O_RDONLY), fx = open(MOUNT_IX, O_WRONLY);
+    r.opened = fs >= 0 && fx >= 0;
+    char one = 1;
+    if (write(ready_fd, &one, 1) != 1)
+        _exit(3);
+    if (busy)
+        while (r.opened && pread(fs, buf, sizeof(buf), 0) > 0)
+            r.busy_n++;
+    else if (read(go_fd, &one, 1) != 1)
+        _exit(3);
+    errno = 0;
+    r.read_rc = (int)pread(fs, buf, sizeof(buf), 0);
+    r.read_err = errno;
+    errno = 0;
+    r.write_rc = (int)write(fx, "1\n", 2);
+    r.write_err = errno;
+    close(fs);
+    close(fx);
+    if (write(ready_fd, &r, sizeof(r)) != (ssize_t)sizeof(r))
+        _exit(3);
+    _exit(0);
+}
+
+static int hold_open(const char *so, plugin_runtime_args_t *a)
+{
+    int stopped = 0, opened = 0, stale_read = 0, stale_write = 0, busy_read = 0, reported = 0, gone = 0;
+    int first_read_err = 0, first_write_err = 0, same_err = 1;
+    for (int pair = 0; pair < PAIRS; pair++)
+    {
+        int busy = pair % 2, up[2], go[2];
+        struct plugin p;
+        if (load(so, a, &p) != 0 || p.start() != 0 || pipe(up) != 0 || pipe(go) != 0)
+            return -1;
+        pid_t pid = fork();
+        if (pid == 0)
+        {
+            close(up[0]);
+            close(go[1]);
+            holder(busy, up[1], go[0]);
+        }
+        close(up[1]);
+        close(go[0]);
+        char one;
+        if (read(up[0], &one, 1) != 1)
+            return -1;
+        if (busy)
+            nanosleep(&(struct timespec){0, 50000000}, NULL); /* let the busy child read a while */
+        alarm(15);         /* a stop that never returns ends the harness with SIGALRM */
+        if (busy)
+            p.stop();
+        p.clean();
+        dlclose(p.h);
+        alarm(0);
+        stopped++;
+        gone += system("test -e " MOUNT_STATUS) != 0;
+        if (write(go[1], &one, 1) != 1 && !busy)
+            return -1;
+        struct held r;
+        int status = 0;
+        if (read(up[0], &r, sizeof(r)) == (ssize_t)sizeof(r))
+        {
+            reported++;
+            opened += r.opened;
+            busy_read += busy && r.busy_n > 0;
+            stale_read += r.read_rc < 0;
+            stale_write += r.write_rc < 0;
+            if (pair == 0)
+            {
+                first_read_err = r.read_err;
+                first_write_err = r.write_err;
+            }
+            same_err &= r.read_err == first_read_err && r.write_err == first_write_err;
+        }
+        waitpid(pid, &status, 0);
+        close(up[0]);
+        close(go[1]);
+    }
+    CHECK(stopped == PAIRS, "25 stops returned while a client held files open");
+    CHECK(gone == PAIRS, "mount point gone after every stop");
+    CHECK(reported == PAIRS && opened == PAIRS, "every holder opened status and ix/0.0, and reported back");
+    CHECK(busy_read == PAIRS / 2, "busy holders read status until the stop");
+    CHECK(stale_read == PAIRS, "read on a held descriptor after the stop fails");
+    CHECK(stale_write == PAIRS, "write on a held descriptor after the stop fails");
+    printf("%s stale descriptor errors: read %s, write %s\n", same_err ? "PASS" : "FAIL", strerror(first_read_err),
+           strerror(first_write_err));
+    failures += !same_err;
+    return 0;
+}
+#endif
+
 int main(int argc, char **argv)
 {
-    if (argc != 2)
+    int hold = argc == 3 && strcmp(argv[2], "--hold-open") == 0;
+    if (argc != 2 && !hold)
     {
-        fprintf(stderr, "usage: %s <libqnx_resmgr.so>\n", argv[0]);
+        fprintf(stderr, "usage: %s <libqnx_resmgr.so> [--hold-open]\n", argv[0]);
         return 2;
     }
     plugin_runtime_args_t a;
     fake_args(&a);
+    if (hold)
+    {
+#if defined(__QNX__)
+        if (geteuid() == 0)
+        {
+            CHECK(hold_open(argv[1], &a) == 0, "hold-open run set up");
+            printf("%s: %d failure(s)\n", failures ? "FAILED" : "OK", failures);
+            return failures ? 1 : 0;
+        }
+#endif
+        printf("SKIP --hold-open needs QNX and root\n");
+        return 0;
+    }
     CHECK(lifecycle(argv[1], &a) == 0, "25 dlopen/init/start/stop/cleanup/dlclose pairs");
     CHECK(starts_ok == PAIRS, "start_loop returns 0 (the runtime marks the plugin running only then)");
     CHECK(log_lines > 0, "plugin logs through the runtime log functions");
