@@ -13,6 +13,7 @@
       "lead": "An open-source PLC, built and running natively on QNX, with its inputs and outputs served as QNX files.",
       "kaki": [
         "Category: Open-Source Contribution & Ports. Built in Malaysia by Aiman Malib.",
+        "Upstream, referenced by URL: https://github.com/Autonomy-Logic/openplc-runtime",
         "Educational prototype, not for controlling real machinery."
       ],
       "gambar": "../docs/codelab/en/img/tank-on-qnx.png",

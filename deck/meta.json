@@ -1,7 +1,15 @@
 [
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nOpenPLC Runtime v4 on QNX 8.0\n\nAn open-source PLC, built and running natively on QNX, with its inputs and outputs served as QNX files.\n\nThe tank demo page, served by the QNX target\n\nCategory: Open-Source Contribution & Ports. Built in Malaysia by Aiman Malib.\n\nEducational prototype, not for controlling real machinery.",
-  "links": []
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nOpenPLC Runtime v4 on QNX 8.0\n\nAn open-source PLC, built and running natively on QNX, with its inputs and outputs served as QNX files.\n\nThe tank demo page, served by the QNX target\n\nCategory: Open-Source Contribution & Ports. Built in Malaysia by Aiman Malib.\n\nUpstream, referenced by URL: https://github.com/Autonomy-Logic/openplc-runtime\n\nEducational prototype, not for controlling real machinery.",
+  "links": [
+   {
+    "href": "https://github.com/Autonomy-Logic/openplc-runtime",
+    "x": 498.03125,
+    "y": 890.8125,
+    "w": 630.390625,
+    "h": 30
+   }
+  ]
  },
  {
   "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nWhat I ported\n\nOpenPLC is an open-source PLC. Its v4 runtime already uses a real-time scheduler, so I brought it to QNX 8.0.\n\nThe PLC core and the user's program are compiled on the target with QNX clang. Nothing is cross-compiled.\nThe REST server, program upload, Modbus TCP and the debug WebSocket run on the target.\nUpstream is pinned at tag v4.3.2; this repository holds patches and scripts only.\nThe tank program in OpenPLC Editor; its build is what the target compiles",
