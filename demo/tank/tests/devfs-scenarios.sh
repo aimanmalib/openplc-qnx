@@ -28,6 +28,8 @@ ok() { echo "PASS $*"; }
 bad() { echo "FAIL $*"; fails=$((fails + 1)); }
 val() { v=; read -r v < "$D/$1" 2>/dev/null; echo "${v:-?}"; }
 plc() { s=; while IFS='=' read -r k v; do [ "$k" = plc ] && s=$v; done < "$D/status" 2>/dev/null; echo "${s:-?}"; }
+# core: the pid(s) of plc_main, the PLC core (QNX pidin)
+core() { pidin -f an 2>/dev/null | while read -r p n; do case "$n" in *plc_main) printf '%s ' "$p" ;; esac; done; }
 cycles() { s=0; while IFS='=' read -r k v; do [ "$k" = cycles ] && s=$v; done < "$D/status" 2>/dev/null; echo "$s"; }
 
 # sample S: one look per second for S seconds; sets on, off, lmin, lmax, alarm, notrun, first, last
@@ -95,6 +97,8 @@ for p in $loads; do kill "$p" 2>/dev/null; done; loads=
 
 echo "## (a) kill -9 of the REST server"
 old=$(cat "$OPENPLC_STATE_DIR/webserver.pid")
+core1=$(core)
+echo "INFO REST server pid $old, PLC core plc_main pid(s) $core1"
 kill -9 "$old"
 sleep 2
 echo "INFO 2 s after kill -9 $old: $D/status plc=$(plc)"
@@ -109,6 +113,9 @@ else bad "(a) REST server not back within $RESTART_S s: $("$CTL" status 2>&1)"; 
 i=0
 while [ "$i" -lt "$RESTART_S" ] && [ "$(plc)" != RUNNING ]; do sleep 1; i=$((i + 1)); done
 if [ "$(plc)" = RUNNING ]; then ok "(a) $D/status plc=RUNNING after the restart"; else bad "(a) plc=$(plc) after the restart"; fi
+core2=$(core)
+if [ -n "$core1" ] && [ "$core2" = "$core1" ]; then ok "(a) one PLC core, the same process before and after (plc_main $core2)"
+else bad "(a) plc_main before '$core1', after '$core2'"; fi
 sample "$NORMAL_S"; regulates "(a) after the restart"
 
 if kill -0 "$plant" 2>/dev/null; then ok "plant.py ran through every scenario"; else bad "plant.py stopped: $(tail -n 3 "$tmp/plant.log")"; fi
