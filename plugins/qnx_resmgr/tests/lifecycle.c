@@ -206,6 +206,8 @@ static int hold_open(const char *so, plugin_runtime_args_t *a)
 {
     int stopped = 0, opened = 0, stale_read = 0, stale_write = 0, busy_read = 0, reported = 0, gone = 0;
     int first_read_err = 0, first_write_err = 0, same_err = 1;
+    signal(SIGPIPE, SIG_IGN); /* a busy holder may be gone before the "go" byte is written */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     for (int pair = 0; pair < PAIRS; pair++)
     {
         int busy = pair % 2, up[2], go[2];
@@ -234,7 +236,7 @@ static int hold_open(const char *so, plugin_runtime_args_t *a)
         alarm(0);
         stopped++;
         gone += system("test -e " MOUNT_STATUS) != 0;
-        if (write(go[1], &one, 1) != 1 && !busy)
+        if (!busy && write(go[1], &one, 1) != 1)
             return -1;
         struct held r;
         int status = 0;
