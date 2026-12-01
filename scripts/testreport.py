@@ -10,18 +10,29 @@
   testreport.py t2 --junit <suite>=<file.xml> [--junit ...] [header options]
       T2 = upstream pytest suites, one JUnit XML file per suite.
 
+--exceptions <file.json> adds an "Explained failures" section: every failed test is matched
+against reviewed rules {"match": <fnmatch pattern on the test id or T1 program name>, "class":
+<one of EXCEPTION_CLASSES>, "reason": <text>} under the "t1" or "t2" key. Failures no rule
+explains are listed as unexplained; rules that match nothing are listed as stale.
+
 Header options: --title, --platform, --env <env.txt> (key=value lines), --upstream, --repo,
 --generated (UTC timestamp; default now). The same script is meant for the QNX logs later, so
 nothing in it is Linux specific.
 """
 import argparse
 import datetime as _dt
+import fnmatch
+import json
 import re
 import sys
 import xml.etree.ElementTree as ET
 from collections import OrderedDict
 
 MSG_MAX = 160
+# "upstream baseline" = the same test also fails in the Linux reference at the pinned commit
+# (results/linux/T1.md, T2.md); "platform difference" = documented QNX behaviour the test assumes
+# away; "port gap" = a feature the port does not provide yet (named slice or ADR in the reason).
+EXCEPTION_CLASSES = ("upstream baseline", "platform difference", "port gap")
 
 
 def short(text, limit=MSG_MAX):
@@ -105,6 +116,7 @@ def render_t1(parsed, header):
         if len(t["notes"]) > 3:
             notes += f"; +{len(t['notes']) - 3} more"
         out.append(f"| `{t['name']}` | {'pass' if t['ok'] else 'FAIL'} | {notes} |")
+    out += render_exceptions([(t["name"], "FAIL") for t in tests if not t["ok"]], header.get("exceptions"))
     return "\n".join(out) + "\n"
 
 
@@ -190,6 +202,7 @@ def render_t2(suites, header):
             out.append(f"| `{short(c['id'], 120)}` | {c['outcome']} | {short(c['message'])} |")
     else:
         out.append("None.")
+    out += render_exceptions([(c["id"], c["outcome"]) for c in bad], header.get("exceptions"))
     skipped = [c for c in all_cases if c["outcome"] == "skipped"]
     out += ["", f"## Skipped ({len(skipped)})", ""]
     if skipped:
@@ -203,6 +216,57 @@ def render_t2(suites, header):
     else:
         out.append("None.")
     return "\n".join(out) + "\n"
+
+
+# --------------------------------------------------------------------------- exceptions
+
+
+def load_exceptions(path, kind):
+    """Return the validated rule list for kind ('t1' or 't2') from a JSON file."""
+    with open(path, encoding="utf-8") as fh:
+        rules = json.load(fh).get(kind, [])
+    for i, r in enumerate(rules):
+        missing = [k for k in ("match", "class", "reason") if not str(r.get(k, "")).strip()]
+        if missing:
+            raise ValueError(f"{kind} rule {i}: missing {', '.join(missing)}")
+        if r["class"] not in EXCEPTION_CLASSES:
+            raise ValueError(f"{kind} rule {i}: class {r['class']!r} is not one of {EXCEPTION_CLASSES}")
+    return rules
+
+
+def explain(failed, rules):
+    """failed = [(test_id, outcome)]. Return (rows, unexplained ids, stale rule patterns)."""
+    rows, unexplained, used = [], [], set()
+    for test_id, outcome in failed:
+        rule = next((r for r in rules if fnmatch.fnmatchcase(test_id, r["match"])), None)
+        if rule is None:
+            unexplained.append(test_id)
+            continue
+        used.add(rule["match"])
+        rows.append((test_id, outcome, rule["class"], rule["reason"]))
+    stale = [r["match"] for r in rules if r["match"] not in used]
+    return rows, unexplained, stale
+
+
+def render_exceptions(failed, rules):
+    if rules is None:
+        return []
+    rows, unexplained, stale = explain(failed, rules)
+    out = ["", f"## Explained failures ({len(rows)} of {len(failed)})", ""]
+    out.append("Classes: " + ", ".join(f"`{c}`" for c in EXCEPTION_CLASSES) + " (see `scripts/testreport.py`).")
+    out.append("")
+    if rows:
+        out += ["| Test | Outcome | Class | Reason |", "|---|---|---|---|"]
+        for test_id, outcome, cls, reason in rows:
+            out.append(f"| `{short(test_id, 120)}` | {outcome} | {cls} | {short(reason, 240)} |")
+    else:
+        out.append("None.")
+    out += ["", f"Unexplained failures: {len(unexplained)}"]
+    out += [f"- `{short(t, 120)}`" for t in unexplained]
+    if stale:
+        out += ["", f"Rules that matched no failure in this run: {len(stale)}"]
+        out += [f"- `{short(m, 120)}`" for m in stale]
+    return out
 
 
 # --------------------------------------------------------------------------- header
@@ -252,12 +316,19 @@ def main(argv=None):
     p.add_argument("--upstream", required=True)
     p.add_argument("--repo", required=True)
     p.add_argument("--generated")
+    p.add_argument("--exceptions", help="JSON file of reviewed failure explanations")
     a = p.parse_args(argv)
     header = {
         "title": a.title, "platform": a.platform, "note": a.note, "env": read_env(a.env),
         "upstream": a.upstream, "repo": a.repo,
         "generated": a.generated or _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ"),
     }
+    if a.exceptions:
+        try:
+            header["exceptions"] = load_exceptions(a.exceptions, a.kind)
+        except (OSError, ValueError) as exc:
+            print(f"testreport: exceptions: {exc}", file=sys.stderr)
+            return 1
     if a.kind == "t1":
         if not a.log:
             p.error("t1 needs --log")

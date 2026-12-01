@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Tests for scripts/testreport.py (T1/T2 report generator) and the guards in scripts/linux-reference.sh."""
 import importlib.util
+import json
 import os
 import subprocess
 import tempfile
@@ -113,6 +114,44 @@ class T2Test(unittest.TestCase):
 
     def test_long_message_truncated(self):
         self.assertEqual(len(tr.short("x" * 500)), tr.MSG_MAX)
+
+
+class ExceptionsTest(unittest.TestCase):
+    RULES = [
+        {"match": "tests.pytest.restapi.test_api::test_bad", "class": "upstream baseline", "reason": "also on Linux"},
+        {"match": "tests.pytest.restapi.test_api::test_e*", "class": "platform difference", "reason": "no /proc"},
+        {"match": "tests.pytest.never::*", "class": "port gap", "reason": "slice P99"},
+    ]
+
+    def test_failures_explained_unexplained_and_stale(self):
+        md = tr.render_t2({"core": tr.parse_junit(JUNIT)}, dict(HEADER, exceptions=self.RULES))
+        self.assertIn("## Explained failures (2 of 3)", md)
+        self.assertIn("| upstream baseline | also on Linux |", md)
+        self.assertIn("| platform difference | no /proc |", md)
+        self.assertIn("Unexplained failures: 1", md)
+        self.assertIn("Rules that matched no failure in this run: 1", md)
+        self.assertIn("- `tests.pytest.never::*`", md)
+
+    def test_no_section_without_exceptions_file(self):
+        self.assertNotIn("Explained failures", tr.render_t2({"core": tr.parse_junit(JUNIT)}, HEADER))
+
+    def test_t1_program_names(self):
+        rules = [{"match": "test_b", "class": "port gap", "reason": "r"}]
+        md = tr.render_t1(tr.parse_t1(T1_MIXED), dict(HEADER, exceptions=rules))
+        self.assertIn("| `test_b` | FAIL | port gap | r |", md)
+        self.assertIn("Unexplained failures: 1\n- `test_a`", md)
+
+    def test_bad_rules_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "x.json")
+            for rule, word in (({"match": "a", "class": "bad", "reason": "r"}, "is not one of"),
+                               ({"match": "a", "class": "port gap"}, "missing reason")):
+                with open(path, "w", encoding="utf-8") as fh:
+                    json.dump({"t2": [rule]}, fh)
+                with self.assertRaises(ValueError) as cm:
+                    tr.load_exceptions(path, "t2")
+                self.assertIn(word, str(cm.exception))
+                self.assertEqual(tr.load_exceptions(path, "t1"), [])
 
 
 class CliTest(unittest.TestCase):
