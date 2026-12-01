@@ -171,7 +171,10 @@ step_cert() {
 step_config() {
   say "data directories, plugins.conf and control script"
   run mkdir -p "$OPENPLC_PERSISTENT_DATA_DIR" "$OPENPLC_STATE_DIR"
-  if [ "$DRY" = 0 ]; then
+  # Only when missing: a program upload rewrites plugins.conf to enable what the program uses.
+  if [ -f "$OPENPLC_PREFIX/plugins.conf" ]; then
+    echo "    plugins.conf already there"
+  elif [ "$DRY" = 0 ]; then
     plugins_conf "$OPENPLC_PREFIX/plugins_default.conf" > "$OPENPLC_PREFIX/plugins.conf"
   else
     echo "    [dry-run] write $OPENPLC_PREFIX/plugins.conf"
