@@ -1,0 +1,9 @@
+# Inputs of the demo video (scripts/video-assets.sh). kind  source  name-in-video/assets
+take   install.mp4          install.mp4
+take   tank-term.mp4        tank-term.mp4
+take   tank-page.webm       tank-page.mp4   crop=1120:700:400:0
+take   codelab-en.webm      codelab-en.mp4
+take   codelab-ms.webm      codelab-ms.mp4
+still  docs/img/editor-tank-build.png  editor.png
+still  docs/gallery/05-status.png      status.png
+still  brand/logo.svg                  logo.svg

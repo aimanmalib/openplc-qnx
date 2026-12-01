@@ -1,103 +1,152 @@
 1
-00:00:00,500 --> 00:00:05,500
+00:00:00,750 --> 00:00:03,670
 This open-source PLC now runs on QNX 8.0.
 
 2
-00:00:05,700 --> 00:00:11,500
-The tank, the PLC program and this page all run on the target.
+00:00:03,680 --> 00:00:06,480
+The tank, the PLC program and this page
 
 3
-00:00:12,000 --> 00:00:17,500
-PLC labs need hardware that many students do not have.
+00:00:06,490 --> 00:00:08,090
+all run on the target.
 
 4
-00:00:17,700 --> 00:00:23,500
-I wanted a PLC lab that runs in a virtual machine.
+00:00:10,350 --> 00:00:13,020
+PLC labs need hardware that many students do
 
 5
-00:00:23,700 --> 00:00:29,000
-A PLC must scan its program on time, every time.
+00:00:13,030 --> 00:00:14,070
+not have.
 
 6
-00:00:29,200 --> 00:00:34,500
-QNX is built for that.
+00:00:14,080 --> 00:00:15,360
+I wanted a PLC lab that runs in
 
 7
-00:00:35,000 --> 00:00:40,500
-One command installs the port.
+00:00:15,370 --> 00:00:16,860
+a virtual machine.
 
 8
-00:00:40,700 --> 00:00:48,500
-It builds the PLC core and the user's program on the target with QNX clang.
+00:00:16,870 --> 00:00:18,740
+A PLC must scan its program on time,
 
 9
-00:00:48,700 --> 00:00:53,500
-The service starts.
+00:00:18,750 --> 00:00:19,840
+every time.
 
 10
-00:00:53,700 --> 00:01:02,000
-The program is built in the official OpenPLC Editor
+00:00:19,850 --> 00:00:22,170
+QNX is built for that.
 
 11
-00:01:02,200 --> 00:01:09,500
-and uploaded over the REST API.
+00:00:23,550 --> 00:00:25,330
+One command installs the port.
 
 12
-00:01:10,000 --> 00:01:17,500
-A small QNX resource manager shows the PLC's inputs and outputs
+00:00:25,340 --> 00:00:26,800
+It builds the PLC core and the user's
 
 13
-00:01:17,700 --> 00:01:23,500
-as files under /dev/openplc.
+00:00:26,810 --> 00:00:29,320
+program on the target with QNX clang.
 
 14
-00:01:23,700 --> 00:01:29,500
-I write 1 to the stop input. The PLC holds the pump off.
+00:00:29,330 --> 00:00:30,850
+The service starts.
 
 15
-00:01:29,700 --> 00:01:44,500
-Outputs belong to the PLC, so a write to them is refused.
+00:00:30,860 --> 00:00:32,730
+The program is built in the official OpenPLC
 
 16
-00:01:45,000 --> 00:01:51,500
-Each service is its own process. I kill the REST server.
+00:00:32,740 --> 00:00:35,530
+Editor and uploaded over the REST API.
 
 17
-00:01:51,700 --> 00:01:58,500
-The PLC core keeps scanning.
+00:00:37,550 --> 00:00:40,940
+A small QNX resource manager shows the PLC's
 
 18
-00:01:58,700 --> 00:02:09,500
-The supervisor starts the server again.
+00:00:40,950 --> 00:00:45,300
+inputs and outputs as files under /dev/openplc.
 
 19
-00:02:10,000 --> 00:02:14,500
-OpenPLC's own tests run on the port.
+00:00:45,310 --> 00:00:46,840
+I write 1 to the stop input.
 
 20
-00:02:14,700 --> 00:02:20,000
-21 of 21 end-to-end steps, 6 of 6 C++ test programs,
+00:00:46,850 --> 00:00:48,360
+The PLC holds the pump off.
 
 21
-00:02:20,200 --> 00:02:25,500
-and 466 of 489 applicable pytest tests passed.
+00:00:48,370 --> 00:00:50,180
+Outputs belong to the PLC,
 
 22
-00:02:25,700 --> 00:02:29,500
-Every failure has a written reason.
+00:00:50,190 --> 00:00:52,490
+so a write to them is refused.
 
 23
-00:02:30,000 --> 00:02:35,500
-A codelab in English and in Malay teaches the resource manager.
+00:00:54,150 --> 00:00:56,100
+Each service is its own process.
 
 24
-00:02:35,700 --> 00:02:40,000
-I built this with Claude Code and the QNX agent skills.
+00:00:56,110 --> 00:00:56,910
+I kill the REST server.
 
 25
-00:02:40,200 --> 00:02:43,800
-I chose the scope and approved each public step.
+00:00:56,920 --> 00:00:58,270
+The PLC core keeps scanning.
 
 26
-00:02:44,000 --> 00:02:48,000
+00:00:58,280 --> 00:01:01,330
+The supervisor starts the server again.
+
+27
+00:01:03,750 --> 00:01:06,480
+OpenPLC's own tests run on the port.
+
+28
+00:01:06,490 --> 00:01:10,400
+21 of 21 end-to-end steps,
+
+29
+00:01:10,410 --> 00:01:12,190
+6 of 6 C++ test programs,
+
+30
+00:01:12,200 --> 00:01:17,020
+and 466 of 489 applicable pytest tests passed.
+
+31
+00:01:17,030 --> 00:01:21,170
+Every failure has a written reason.
+
+32
+00:01:22,950 --> 00:01:24,450
+A codelab in English and in Malay teaches
+
+33
+00:01:24,460 --> 00:01:25,470
+the resource manager.
+
+34
+00:01:25,480 --> 00:01:27,560
+I built this with Claude Code and the
+
+35
+00:01:27,570 --> 00:01:28,170
+QNX agent skills.
+
+36
+00:01:28,030 --> 00:01:30,670
+I chose the scope and approved each public
+
+37
+00:01:30,680 --> 00:01:31,280
+step.
+
+38
+00:01:31,160 --> 00:01:35,650
 Educational prototype, not for controlling real machinery.
+

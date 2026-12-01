@@ -1,0 +1,19 @@
+{
+ "_nota": "Spoken lines of the demo video (pakej video suara). sari = caption on screen, baca = text read aloud (spelled-out names). Same text as docs/hantar/SKRIP-VIDEO.md; every claim traces to a file under results/.",
+ "baris": [
+  {"id": "buka", "sari": "This open-source PLC now runs on QNX 8.0. The tank, the PLC program and this page all run on the target.",
+   "baca": "This open-source PLC now runs on QNX eight point oh. The tank, the PLC program, and this page all run on the target."},
+  {"id": "sebab", "sari": "PLC labs need hardware that many students do not have. I wanted a PLC lab that runs in a virtual machine. A PLC must scan its program on time, every time. QNX is built for that.",
+   "baca": "P L C labs need hardware that many students do not have. I wanted a P L C lab that runs in a virtual machine. A P L C must scan its program on time, every time. QNX is built for that."},
+  {"id": "pasang", "sari": "One command installs the port. It builds the PLC core and the user's program on the target with QNX clang. The service starts. The program is built in the official OpenPLC Editor and uploaded over the REST API.",
+   "baca": "One command installs the port. It builds the P L C core and the user's program on the target, with QNX clang. The service starts. The program is built in the official Open P L C Editor, and uploaded over the REST A P I."},
+  {"id": "devfs", "sari": "A small QNX resource manager shows the PLC's inputs and outputs as files under /dev/openplc. I write 1 to the stop input. The PLC holds the pump off. Outputs belong to the PLC, so a write to them is refused.",
+   "baca": "A small QNX resource manager shows the P L C's inputs and outputs as files, under slash dev slash open P L C. I write one to the stop input. The P L C holds the pump off. Outputs belong to the P L C, so a write to them is refused."},
+  {"id": "tahan", "sari": "Each service is its own process. I kill the REST server. The PLC core keeps scanning. The supervisor starts the server again.",
+   "baca": "Each service is its own process. I kill the REST server. The P L C core keeps scanning. The supervisor starts the server again."},
+  {"id": "ujian", "sari": "OpenPLC's own tests run on the port. 21 of 21 end-to-end steps, 6 of 6 C++ test programs, and 466 of 489 applicable pytest tests passed. Every failure has a written reason.",
+   "baca": "Open P L C's own tests run on the port. Twenty-one of twenty-one end-to-end steps, six of six C plus plus test programs, and four hundred sixty-six of four hundred eighty-nine applicable pie-test tests passed. Every failure has a written reason."},
+  {"id": "tutup", "sari": "A codelab in English and in Malay teaches the resource manager. I built this with Claude Code and the QNX agent skills. I chose the scope and approved each public step. Educational prototype, not for controlling real machinery.",
+   "baca": "A codelab in English and in Malay teaches the resource manager. I built this with Claude Code and the QNX agent skills. I chose the scope, and approved each public step. Educational prototype, not for controlling real machinery."}
+ ]
+}

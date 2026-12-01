@@ -23,3 +23,9 @@ __pycache__/
 plugins/qnx_resmgr/*.so
 plugins/qnx_resmgr/*.o
 plugins/qnx_resmgr/tests/lifecycle
+# Video engine workspace (pakej video): takes, voice cache, renders and the generated index.html stay local
+video/assets/
+video/work/
+video/out/
+video/.hyperframes/
+video/index.html

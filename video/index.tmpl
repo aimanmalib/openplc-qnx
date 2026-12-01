@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- SOURCE of the demo video. index.html is GENERATED: python3 -P -E ~/hackathon/pakej video bina <repo>.
+     Colours and faces = the deck tokens (deck/tema.css: the codelab and tank page palette). Words = video/filem.json "teks";
+     spoken lines = video/skrip.json; footage = video/assets/ (scripts/video-assets.sh). Scene times follow docs/hantar/SKRIP-VIDEO.md. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!--TOKEN-->
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); color: var(--dakwat); font-family: var(--fon-teks); }
+      .scene { position: absolute; inset: 0; overflow: hidden; background: var(--latar); }
+      /* Footage sits in frames on the grey panel; the bottom band (y > 900) belongs to the captions. */
+      .frame { position: absolute; object-fit: contain; background: #14191a; border: 1px solid var(--garis); border-radius: 6px;
+               box-shadow: 0 18px 40px -18px rgba(26, 34, 31, .45); }
+      .src { position: absolute; font: 500 26px/1.3 var(--fon-teks); color: var(--lembut); }
+      .name { position: absolute; font: 700 44px/1.05 var(--fon-paparan); color: var(--dakwat); letter-spacing: -0.005em; }
+      #full-page { left: 160px; top: 96px; width: 1600px; height: 900px; }
+      #s1-term { right: 96px; top: 64px; width: 740px; height: 457px; }
+      #install-a, #install-b { left: 288px; top: 120px; width: 1344px; height: 831px; }
+      #t-a, #t-b, #t-c, #t-d, #t-e { left: 64px; top: 150px; width: 1060px; height: 655px; }
+      #p-a, #p-b, #p-c { right: 64px; top: 218px; width: 700px; height: 394px; }
+      #cl-en, #cl-ms { left: 240px; top: 64px; width: 1440px; height: 810px; }
+      .still { position: absolute; left: 240px; top: 64px; width: 1440px; height: 810px; object-fit: contain; }
+      .title { position: absolute; left: 200px; top: 300px; }
+      .title img { width: 132px; height: 132px; display: block; margin-bottom: 44px; }
+      .title h1 { font: 700 128px/0.95 var(--fon-paparan); letter-spacing: -0.02em; color: var(--dakwat); max-width: 1500px; }
+      .title p { font: 500 44px/1.3 var(--fon-teks); color: var(--lembut); margin-top: 28px; max-width: 1300px; }
+      .end { position: absolute; left: 200px; right: 200px; top: 200px; }
+      .end h2 { font: 700 96px/1 var(--fon-paparan); letter-spacing: -0.015em; }
+      .end p { font: 500 36px/1.4 var(--fon-teks); color: var(--dakwat); margin-top: 36px; max-width: 1400px; }
+      .end .quiet { color: var(--lembut); font-size: 30px; margin-top: 20px; }
+      .cap { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 600 40px/1.25 var(--fon-teks); color: #fff; background: rgba(26, 34, 31, .88); padding: 8px 22px 10px; border-radius: 8px; max-width: 1600px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
+
+      <!-- 1. Proof first: the tank page and uname -a, both from the QNX target -->
+      <div id="s1" class="clip scene" data-start="0" data-duration="9.6" data-track-index="1" data-track-kind="graphics">
+        <div class="src" style="left:160px; top:40px">{{src_target}}</div>
+      </div>
+      <video id="full-page" class="clip frame" src="assets/tank-page.mp4" data-start="0" data-duration="9.6" data-media-start="16" data-track-index="10" muted playsinline></video>
+      <video id="s1-term" class="clip frame" src="assets/tank-term.mp4" data-start="0.8" data-duration="8.8" data-media-start="0" data-track-index="11" muted playsinline></video>
+
+      <!-- 2. Why: title card, then the Editor still -->
+      <div id="s2" class="clip scene" data-start="9.6" data-duration="6" data-track-index="1" data-track-kind="graphics">
+        <div class="title"><img src="assets/logo.svg" alt="" /><h1 id="t-h1">{{tajuk}}</h1><p id="t-p">{{slogan}}</p></div>
+      </div>
+      <div id="s2b" class="clip scene" data-start="15.6" data-duration="7.6" data-track-index="1" data-track-kind="graphics">
+        <img class="still frame" src="assets/editor.png" alt="" />
+        <div class="src" style="left:240px; top:892px">{{src_editor}}</div>
+      </div>
+
+      <!-- 3. Install: one command on the target -->
+      <div id="s3" class="clip scene" data-start="23.2" data-duration="14" data-track-index="1" data-track-kind="graphics">
+        <div class="src" style="left:288px; top:60px">{{src_install}}</div>
+      </div>
+      <video id="install-a" class="clip frame" src="assets/install.mp4" data-start="23.2" data-duration="10" data-media-start="5" data-track-index="12" muted playsinline></video>
+      <video id="install-b" class="clip frame" src="assets/install.mp4" data-start="33.2" data-duration="4" data-media-start="25" data-track-index="13" muted playsinline></video>
+
+      <!-- 4. /dev/openplc: terminal and tank page on one clock -->
+      <div id="s4" class="clip scene" data-start="37.2" data-duration="16.4" data-track-index="1" data-track-kind="graphics">
+        <div class="name" style="left:64px; top:72px">{{name_devfs}}</div>
+        <div class="src" style="right:64px; top:630px; width:700px">{{src_page}}</div>
+      </div>
+      <video id="t-a" class="clip frame" src="assets/tank-term.mp4" data-start="37.2" data-duration="5" data-media-start="{{ta}}" data-track-index="14" muted playsinline></video>
+      <video id="p-a" class="clip frame" src="assets/tank-page.mp4" data-start="37.2" data-duration="5" data-media-start="{{pa}}" data-track-index="15" muted playsinline></video>
+      <video id="t-b" class="clip frame" src="assets/tank-term.mp4" data-start="42.2" data-duration="6" data-media-start="{{tb}}" data-track-index="16" muted playsinline></video>
+      <video id="p-b" class="clip frame" src="assets/tank-page.mp4" data-start="42.2" data-duration="6" data-media-start="{{pb}}" data-track-index="17" muted playsinline></video>
+      <video id="t-c" class="clip frame" src="assets/tank-term.mp4" data-start="48.2" data-duration="5.4" data-media-start="{{tc}}" data-track-index="18" muted playsinline></video>
+      <video id="p-c" class="clip frame" src="assets/tank-page.mp4" data-start="48.2" data-duration="5.4" data-media-start="{{pc}}" data-track-index="19" muted playsinline></video>
+
+      <!-- 5. Resilience: kill -9 of the REST server -->
+      <div id="s5" class="clip scene" data-start="53.6" data-duration="9.6" data-track-index="1" data-track-kind="graphics">
+        <div class="name" style="left:64px; top:72px">{{name_kill}}</div>
+        <div class="src" style="left:1160px; top:150px; width:680px">{{src_kill}}</div>
+      </div>
+      <video id="t-d" class="clip frame" src="assets/tank-term.mp4" data-start="53.6" data-duration="5" data-media-start="{{td}}" data-track-index="21" muted playsinline></video>
+      <video id="t-e" class="clip frame" src="assets/tank-term.mp4" data-start="58.6" data-duration="4.6" data-media-start="{{te}}" data-track-index="22" muted playsinline></video>
+
+      <!-- 6. Upstream tests on the port -->
+      <div id="s6" class="clip scene" data-start="63.2" data-duration="19.2" data-track-index="1" data-track-kind="graphics">
+        <img class="still frame" src="assets/status.png" alt="" />
+        <div class="src" style="left:240px; top:892px">{{src_status}}</div>
+      </div>
+
+      <!-- 7. Codelab EN, then BM -->
+      <div id="s7" class="clip scene" data-start="82.4" data-duration="13.6" data-track-index="1" data-track-kind="graphics">
+        <div class="src" style="left:240px; top:892px">{{src_codelab}}</div>
+      </div>
+      <video id="cl-en" class="clip frame" src="assets/codelab-en.mp4" data-start="82.4" data-duration="6.8" data-media-start="1" data-track-index="23" muted playsinline></video>
+      <video id="cl-ms" class="clip frame" src="assets/codelab-ms.mp4" data-start="89.2" data-duration="6.8" data-media-start="1" data-track-index="24" muted playsinline></video>
+
+      <!-- End card -->
+      <div id="s-end" class="clip scene" data-start="96" data-duration="{{akhir_tempoh}}" data-track-index="1" data-track-kind="graphics">
+        <div class="end">
+          <h2 id="e-h2">{{tajuk}}</h2>
+          <p>{{akhir_prototaip}}</p>
+          <p class="quiet">{{label_ai}}</p>
+          <p class="quiet">{{akhir_tm}}</p>
+        </div>
+      </div>
+
+      <div id="captions" data-track-kind="captions">
+        <!--SARI-->
+      </div>
+      <!--SUARA-->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // The one authored moment: the title wipes in from the left, the line under it follows.
+      tl.fromTo("#t-h1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "expo.out" }, 9.8);
+      tl.fromTo("#t-p", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 10.3);
+      tl.fromTo("#e-h2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "expo.out" }, 96.1);
+      document.querySelectorAll(".cap span").forEach((s) => {
+        const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);
+        tl.to(s, { opacity: 0, duration: 0.1, ease: "power2.in" }, st + du - 0.1);
+      });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
