@@ -28,9 +28,9 @@ passing, and a reason for every failure. The first run on the QSTI showed:
   `PYTHONPATH` for each run. The installed runtime is not changed.
 - `port/qnx/psutil-qnx.patch` treats `ESRCH` as `NoSuchProcess` when the C module has no
   `proc_is_zombie()`. The installer's psutil check fakes that case, so an older patched copy is replaced.
-- The run sets `TMPDIR` to the physical path of its scratch directory, so tests that make symlinks in a
-  temporary directory do not go through the `/tmp` link. This is a property of the test environment on
-  this image, recorded here.
+- The symlink test is listed as a platform difference. Its fixture fixes `dir="/tmp"`, so pointing
+  `TMPDIR` at the physical path does not reach it (tried on the target, same `ENOSYS`). Upstream code is
+  not patched for it: the runtime does not create symlinks under `/tmp`.
 - The EtherDOG leftover search is not patched: EtherCAT is disabled on QNX. The failing test is listed as
   a port gap.
 - `scripts/testreport.py --exceptions port/qnx/test-exceptions.json` matches every failure to a reviewed
@@ -43,5 +43,4 @@ passing, and a reason for every failure. The first run on the QSTI showed:
 - `results/qnx/T1.md` and `T2.md` are generated from the raw output in `results/qnx/tests/`; edit the
   rules, then `scripts/run-tests-qnx.sh --report-only`.
 - Patching the EtherDOG manager for `/proc/<pid>/exefile` is open work if EtherCAT is ever enabled on QNX.
-- Rollback: drop the `TMPDIR` line and the symlink test fails again with `ENOSYS`; nothing else depends
-  on it.
+- Rollback: drop `--exceptions` from `run-tests-qnx.sh` and the reports list raw failures only.

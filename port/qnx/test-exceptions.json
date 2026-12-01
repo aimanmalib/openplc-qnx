@@ -66,6 +66,11 @@
    "match": "tests.pytest.discovery.test_etherdog_manager::test_leftover_etherdog_is_killed",
    "class": "port gap",
    "reason": "EtherCAT is disabled in the QNX configuration (results/status-port.md). The leftover search reads the /proc/<pid>/exe link, which QNX procfs does not have; it has /proc/<pid>/exefile (ADR 0012)."
+  },
+  {
+   "match": "tests.pytest.discovery.test_etherdog_manager::test_session_file_is_not_written_through_a_symlink",
+   "class": "platform difference",
+   "reason": "The fixture creates its directory under a fixed dir=\"/tmp\". On the QSTI /tmp is a link to /data/var/tmp and symlink() through it returns ENOSYS; the same call on /data/var/tmp works (ADR 0012)."
   }
  ]
 }
