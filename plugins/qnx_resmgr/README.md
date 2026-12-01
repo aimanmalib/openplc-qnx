@@ -1,11 +1,11 @@
 # qnx_resmgr: the PLC I/O image as files under /dev/openplc
 
-A native OpenPLC Runtime v4 plugin for QNX 8.0. When finished, any QNX process or shell script
-can read the PLC outputs and set PLC inputs with plain `read` and `write`:
+A native OpenPLC Runtime v4 plugin for QNX 8.0. Any QNX process or shell script can read the PLC
+outputs and set PLC inputs with plain `read` and `write`:
 
 | Path | Read | Write |
 |---|---|---|
-| `/dev/openplc/status` | `key=value` lines | refused |
+| `/dev/openplc/status` | `key=value` lines: `plugin`, `plc` (`RUNNING`, `STOPPED`, `ERROR`), `cycles`, `version`, ranges | refused (`EACCES`) |
 | `/dev/openplc/ix/<byte>.<bit>` | `0` or `1` | `0` or `1` sets the input |
 | `/dev/openplc/iw/<n>` | 0..65535 | sets the input word |
 | `/dev/openplc/qx/<byte>.<bit>`, `/dev/openplc/qw/<n>` | last output after a scan | refused (`EACCES`) |
@@ -14,9 +14,26 @@ Educational prototype, not for controlling real machinery.
 
 ## Status
 
-Skeleton. The lifecycle and the shadow image are in place and tested on a Linux host; the
-resource manager itself (`resmgr_attach`, `io_open`, `io_read`, `io_write`) is added on the QNX
-target, where the headers live.
+Works on the QNX 8.0 target with the tank demo program: `scripts/qnx-resmgr.sh` builds it there,
+uploads the program and runs `tests/devfs.sh` (`results/qnx/resmgr-fungsi.log`). The stress test
+under load is still to come. Decisions: `docs/decisions/0014-dev-openplc-resource-manager.md`.
+
+```sh
+ls /dev/openplc                 # iw  ix  qw  qx  status
+echo 100 > /dev/openplc/iw/0    # tank level 100: the program starts the pump
+cat /dev/openplc/qx/0.0         # 1
+echo 1 > /dev/openplc/ix/0.3    # stop input (simulated): the program stops the pump
+```
+
+## Turning it on
+
+A program upload enables exactly the plugins whose `conf/<plugin>.json` is in the uploaded bundle.
+A program that uses `/dev/openplc` must carry `conf/qnx_resmgr.json`:
+
+```sh
+python3 scripts/payload.py variant demo/tank/payload/program.zip /tmp/program.zip \
+  --add conf/qnx_resmgr.json=plugins/qnx_resmgr/qnx_resmgr.json
+```
 
 ## Design
 
@@ -29,19 +46,27 @@ target, where the headers live.
 - **Lifecycle.** The service thread starts in `start_loop` and is stopped and joined in
   `stop_loop`; `cleanup` stops it too. The runtime calls `cleanup`, `dlclose`, `dlopen` and
   `init` on every PLC start, so no thread may outlive `cleanup`.
-- **Priority.** The resource manager thread runs at a fixed low priority below every PLC task, on
-  a channel that does not take on the priority of the client that sends to it, so client traffic
-  cannot raise it above the scan threads.
+- **Priority.** The resource manager thread runs at a fixed low priority (`SCHED_RR`,
+  `service_priority`) below the PLC task threads, on a channel created with
+  `_NTO_CHF_FIXED_PRIORITY`. Normally a QNX server thread takes on the priority of the client that
+  sends to it; here it does not, so a high-priority client cannot raise it above the scan threads.
+  With the shadow lock (priority inheritance, fixed-size copies only), the delay a client can add
+  to a scan stays bounded.
+- **Errors.** Unknown path `ENOENT`; bad value `EINVAL`; writing an output, `status` or a directory
+  `EACCES`, checked in `io_open` too, because root ignores mode bits.
 
 Settings (mount point, file mode, address ranges, thread priority) are in `qnx_resmgr.json`.
 
 ## Build and test
 
 ```sh
-make OPENPLC_SRC=/opt/openplc-runtime            # on the target
+make OPENPLC_SRC=/opt/openplc-runtime TEST_LIBS=-lpthread test   # on the target (as root)
 make OPENPLC_SRC=../../upstream test             # lifecycle harness on a Linux host
 ```
 
 `tests/lifecycle.c` loads and unloads the plugin 25 times in a row with the thread running, and
-checks the shadow image rules (`ENOENT` for addresses out of range, `EINVAL` for bad values).
-`scripts/resmgr-lifecycle.sh` runs it and writes `results/linux/resmgr-lifecycle.log`.
+checks the shadow image rules (`ENOENT` for addresses out of range, `EINVAL` for bad values) and
+the settings parser. On QNX as root each pair really attaches and detaches
+`/dev/openplc-lifecycle` (`tests/lifecycle.json`). `tests/devfs.sh` is the functional test on the
+target. On the Linux host the resource manager is not built and the thread only waits for stop
+(`scripts/resmgr-lifecycle.sh` → `results/linux/resmgr-lifecycle.log`).

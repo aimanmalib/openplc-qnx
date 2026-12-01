@@ -44,7 +44,7 @@ expect "qw entries = qw_words" "$(status_key qw_words)" "$(ls "$D/qw" | wc -l | 
 c1=$(status_key cycles)
 sleep "$SCAN_WAIT"
 c2=$(status_key cycles)
-if [ "$c2" -gt "$c1" ]; then ok "scan cycles counted ($c1 -> $c2)"; else bad "cycles did not grow ($c1 -> $c2)"; fi
+if [ "$c2" -gt "$c1" ]; then ok "scan cycles counted (the count grew)"; else bad "cycles did not grow"; fi
 
 echo "## inputs written through $D reach the program, outputs come back"
 echo 0 > "$D/ix/0.3"
