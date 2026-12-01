@@ -1,0 +1,470 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: dfe0bc4aa62a0140df5b4ad755de8ab75d9f9edb
+# utc: 2026-12-01T14:40:55Z
+
+## fresh image
+no /opt/openplc-runtime
+
+## sudo as on a stock image: the lab rule is moved aside
+rules that let qnxuser run sudo now (stock image only):
+User qnxuser may run the following commands on qnxqemu:
+    (ALL : ALL) ALL
+    (ALL : ALL) NOPASSWD: ALL
+    (ALL) NOPASSWD: /usr/bin/shutdown -S reboot
+    (ALL) NOPASSWD: /usr/bin/shutdown -S system
+
+## codelab page: codelab/en/run-openplc-on-qnx.md
+codelab/en/run-openplc-on-qnx.md: OK, 12 steps, 60 min, 14 target, 1 replace, 1 skip blocks
+
+## run the codelab commands as root (sudo -i, page order)
+(login welcome text of the image left out)
+== step 2: Install OpenPLC Runtime with one command (line 64)
+OK: 3616.2 MiB in 632 packages
+== step 2: Install OpenPLC Runtime with one command (line 72)
+==> apk packages: git cmake make clang pkgconf python3 python3-dev python3-pip python3-psutil openssl bash curl
+    [dry-run] apk update
+    [dry-run] apk add python3-dev python3-psutil
+==> this repository into /opt/openplc-qnx
+    [dry-run] rm -rf /opt/openplc-qnx.new
+    [dry-run] mkdir -p /opt/openplc-qnx.new
+    [dry-run] cp -R /data/home/root/openplc-qnx/. /opt/openplc-qnx.new/
+    [dry-run] rm -rf /opt/openplc-qnx
+    [dry-run] mv /opt/openplc-qnx.new /opt/openplc-qnx
+==> upstream v4.3.2 into /opt/openplc-runtime
+    [dry-run] git clone --quiet --branch v4.3.2 --depth 1 https://github.com/Autonomy-Logic/openplc-runtime.git /opt/openplc-runtime
+==> patches from /opt/openplc-qnx/patches
+    none
+==> native build (CC=cc CXX=c++)
+    [dry-run] env CC=cc CXX=c++ cmake -S /opt/openplc-runtime -B /opt/openplc-runtime/build
+    [dry-run] cmake --build /opt/openplc-runtime/build -j 4
+    [dry-run] make -C /opt/openplc-qnx/plugins/qnx_resmgr OPENPLC_SRC=/opt/openplc-runtime CC=cc
+==> Python venv /opt/openplc-runtime/venvs/runtime
+    [dry-run] python3 -m venv --system-site-packages /opt/openplc-runtime/venvs/runtime
+    [dry-run] /opt/openplc-runtime/venvs/runtime/bin/python3 -m pip install --quiet -r /opt/openplc-runtime/requirements.txt
+==> psutil for the runtime manager
+    [dry-run] patch a copy of psutil into the venv when needed
+==> HTTPS certificate
+    [dry-run] openssl req -x509 -config <subjectAltName localhost, 127.0.0.1>
+==> data directories, plugins.conf and control script
+    [dry-run] mkdir -p /var/lib/openplc-runtime /var/run/openplc-qnx
+    [dry-run] write /opt/openplc-runtime/plugins.conf
+    [dry-run] cp /data/home/root/openplc-qnx/port/qnx/openplc-qnx.conf /etc/openplc-qnx.conf
+    [dry-run] cp /data/home/root/openplc-qnx/port/qnx/openplc-ctl.sh /usr/bin/openplc-ctl
+    [dry-run] chmod 0755 /usr/bin/openplc-ctl
+    [dry-run] touch /opt/openplc-runtime/.installed
+==> start at boot: add the slm supervisor block in /usr/etc/startup/post_startup.sh
+    [dry-run] write /etc/openplc-qnx-slm.xml and /usr/etc/startup/post_startup.sh
+==> done. Next: sudo openplc-ctl start, then open https://<guest>:8443
+== step 2: Install OpenPLC Runtime with one command (line 80)
+==> apk packages: git cmake make clang pkgconf python3 python3-dev python3-pip python3-psutil openssl bash curl
+qnx-core  [file:///data/share/packages/8.0.5/qnx-core]
+qnx-extra  [file:///data/share/packages/8.0.5/qnx-extra]
+8.0.5-1787840908230 [https://repo.oss.qnx.com/8.0.5/qnx-extra]
+8.0.5-1796069217780 [https://repo.oss.qnx.com/8.0.5/core]
+8.0.5-1796134906523 [https://repo.oss.qnx.com/8.0.5/extra]
+8.0.4-1777488359119 [https://repo.oss.qnx.com/8.0.4/core]
+8.0.3-1779375680994 [https://repo.oss.qnx.com/8.0.3/core]
+8.0.3-1787667863585 [https://repo.oss.qnx.com/8.0.3/extra]
+OK: 3487 distinct packages available
+( 1/10) Upgrading python3 (3.14.0-r4 -> 3.14.0-r5)
+( 2/10) Upgrading lz4-libs (1.10.0-r0 -> 1.10.0-r1)
+( 3/10) Upgrading python3-doc (3.14.0-r4 -> 3.14.0-r5)
+( 4/10) Installing sqlite-dev (3.51.0-r1)
+( 5/10) Installing readline-dev (8.3.001-r0)
+( 6/10) Installing lz4-dev (1.10.0-r1)
+( 7/10) Installing ncurses-dev (6.6-r1)
+( 8/10) Installing qnx-fd-notify-dev (8.0.5-r0)
+( 9/10) Installing python3-dev (3.14.0-r5)
+(10/10) Installing python3-psutil (7.2.2_alpha-r0)
+Executing busybox-1.36.1_p0-r1.trigger
+Executing man-db-2.13.1-r0.trigger
+OK: 3655.9 MiB in 639 packages
+==> this repository into /opt/openplc-qnx
+    copied from /data/home/root/openplc-qnx
+==> upstream v4.3.2 into /opt/openplc-runtime
+warning: refs/tags/v4.3.2 c2f3e9350415ab74bceb23b123ba66f79c4f145c is not a commit!
+Note: switching to '9fb5e1a29b574806f5aea3a4e78202c7a5d658ee'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+==> patches from /opt/openplc-qnx/patches
+==> native build (CC=cc CXX=c++)
+Error: Could not run showmem:
+No such file or directory
+-- The C compiler identification is Clang 22.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- The CXX compiler identification is Clang 22.1.8
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found PkgConfig: /usr/bin/pkg-config (found version "2.3.0")
+-- Checking for module 'python3-embed'
+--   Found python3-embed, version 3.14
+-- Performing Test OPENPLC_ATOMICS_BUILTIN
+-- Performing Test OPENPLC_ATOMICS_BUILTIN - Success
+-- Configuring done (22.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /opt/openplc-runtime/build
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/plc_main.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/utils/utils.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/utils/log.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/utils/watchdog.c.o
+[-12%] Building CXX object core/src/CMakeFiles/plc_main.dir/plc_app/image_tables.cpp.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/located_globals.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/journal_buffer.c.o
+[-12%] Building CXX object core/src/CMakeFiles/plc_main.dir/plc_app/debug_write_journal.cpp.o
+[-12%] Building CXX object core/src/CMakeFiles/plc_main.dir/plc_app/plc_retain.cpp.o
+[-12%] Building CXX object core/src/CMakeFiles/plc_main.dir/plc_app/plc_retain_file_store.cpp.o
+[-12%] Building CXX object core/src/CMakeFiles/plc_main.dir/plc_app/plc_state_manager.cpp.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/plc_switch.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/plc_boot.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/plcapp_manager.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/scan_cycle_manager.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/task_policy.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/drivers/plugin_driver.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/drivers/plugin_config.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/drivers/plugin_plc_requests.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/drivers/vpp_plugin_seal.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/unix_socket.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/debug_handler.c.o
+[-12%] Building C object core/src/CMakeFiles/plc_main.dir/plc_app/client_tcp_udp.c.o
+[-12%] Linking CXX executable ../../plc_main
+[-12%] Built target plc_main
+make: Entering directory '/usr/opt/openplc-qnx/plugins/qnx_resmgr'
+cc -O2 -std=c11 -Wall -Wextra -fPIC -D_POSIX_C_SOURCE=200809L -I/opt/openplc-runtime/core/src/drivers -I/opt/openplc-runtime/core/src/drivers/plugins/native -I. -c -o plugin_logger.o /opt/openplc-runtime/core/src/drivers/plugins/native/plugin_logger.c
+cc -O2 -std=c11 -Wall -Wextra -fPIC -D_POSIX_C_SOURCE=200809L -I/opt/openplc-runtime/core/src/drivers -I/opt/openplc-runtime/core/src/drivers/plugins/native -I. -Werror -shared -o libqnx_resmgr.so qnx_resmgr.c qnx_resmgr_shadow.c qnx_resmgr_conf.c qnx_resmgr_dev.c plugin_logger.o -lpthread
+make: Leaving directory '/usr/opt/openplc-qnx/plugins/qnx_resmgr'
+==> Python venv /opt/openplc-runtime/venvs/runtime
+
+[notice] A new release of pip is available: 25.2 -> 26.3
+[notice] To update, run: /opt/openplc-runtime/venvs/runtime/bin/python3 -m pip install --upgrade pip
+[0;34m[INFO][0m Using Python version: 3.14.0
+[0;34m[INFO][0m Creating virtual environment for plugin: modbus_slave
+[0;34m[INFO][0m Creating Python virtual environment at: /opt/openplc-runtime/venvs/modbus_slave
+[0;34m[INFO][0m Upgrading pip...
+Requirement already satisfied: pip in /opt/openplc-runtime/venvs/modbus_slave/lib/python3.14/site-packages (25.2)
+Collecting pip
+  Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 2.3 MB/s  0:00:01
+Installing collected packages: pip
+  Attempting uninstall: pip
+    Found existing installation: pip 25.2
+    Uninstalling pip-25.2:
+      Successfully uninstalled pip-25.2
+Successfully installed pip-26.3
+[0;34m[INFO][0m Installing dependencies from: /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_slave/requirements.txt
+Collecting pymodbus==3.11.2 (from -r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_slave/requirements.txt (line 1))
+  Downloading pymodbus-3.11.2-py3-none-any.whl.metadata (15 kB)
+Collecting asyncio-mqtt==0.16.2 (from -r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_slave/requirements.txt (line 2))
+  Downloading asyncio_mqtt-0.16.2-py3-none-any.whl.metadata (17 kB)
+Collecting pytest (from -r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_slave/requirements.txt (line 3))
+  Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting paho-mqtt>=1.6.0 (from asyncio-mqtt==0.16.2->-r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_slave/requirements.txt (line 2))
+  Downloading paho_mqtt-2.2.0-py3-none-any.whl.metadata (24 kB)
+Collecting iniconfig>=2 (from pytest->-r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_slave/requirements.txt (line 3))
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest->-r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_slave/requirements.txt (line 3))
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest->-r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_slave/requirements.txt (line 3))
+  Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest->-r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_slave/requirements.txt (line 3))
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Downloading pymodbus-3.11.2-py3-none-any.whl (164 kB)
+Downloading asyncio_mqtt-0.16.2-py3-none-any.whl (17 kB)
+Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Downloading paho_mqtt-2.2.0-py3-none-any.whl (77 kB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Installing collected packages: pymodbus, pygments, pluggy, paho-mqtt, packaging, iniconfig, pytest, asyncio-mqtt
+
+Successfully installed asyncio-mqtt-0.16.2 iniconfig-2.3.1 packaging-26.4 paho-mqtt-2.2.0 pluggy-1.7.0 pygments-2.21.0 pymodbus-3.11.2 pytest-9.2.0
+[0;32m[SUCCESS][0m Dependencies installed successfully
+[0;32m[SUCCESS][0m Virtual environment created successfully at: /opt/openplc-runtime/venvs/modbus_slave
+[0;34m[INFO][0m To use this venv in plugins.conf, add the venv path as the 6th field:
+[0;34m[INFO][0m   modbus_slave,./path/to/plugin.py,1,0,./path/to/config.json,/opt/openplc-runtime/venvs/modbus_slave
+[0;34m[INFO][0m Using Python version: 3.14.0
+[0;34m[INFO][0m Creating virtual environment for plugin: modbus_master
+[0;34m[INFO][0m Creating Python virtual environment at: /opt/openplc-runtime/venvs/modbus_master
+[0;34m[INFO][0m Upgrading pip...
+Requirement already satisfied: pip in /opt/openplc-runtime/venvs/modbus_master/lib/python3.14/site-packages (25.2)
+Collecting pip
+  Using cached pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+Using cached pip-26.3-py3-none-any.whl (2.0 MB)
+Installing collected packages: pip
+  Attempting uninstall: pip
+    Found existing installation: pip 25.2
+    Uninstalling pip-25.2:
+      Successfully uninstalled pip-25.2
+Successfully installed pip-26.3
+[0;34m[INFO][0m Installing dependencies from: /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_master/requirements.txt
+Collecting pymodbus==3.11.2 (from -r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_master/requirements.txt (line 1))
+  Using cached pymodbus-3.11.2-py3-none-any.whl.metadata (15 kB)
+Collecting pyserial>=3.5 (from -r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_master/requirements.txt (line 2))
+  Using cached pyserial-3.5-py2.py3-none-any.whl.metadata (1.6 kB)
+Collecting asyncio-mqtt==0.16.2 (from -r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_master/requirements.txt (line 3))
+  Using cached asyncio_mqtt-0.16.2-py3-none-any.whl.metadata (17 kB)
+Collecting pytest (from -r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_master/requirements.txt (line 4))
+  Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting paho-mqtt>=1.6.0 (from asyncio-mqtt==0.16.2->-r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_master/requirements.txt (line 3))
+  Using cached paho_mqtt-2.2.0-py3-none-any.whl.metadata (24 kB)
+Collecting iniconfig>=2 (from pytest->-r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_master/requirements.txt (line 4))
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest->-r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_master/requirements.txt (line 4))
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest->-r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_master/requirements.txt (line 4))
+  Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest->-r /opt/openplc-runtime/core/src/drivers/plugins/python/modbus_master/requirements.txt (line 4))
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Using cached pymodbus-3.11.2-py3-none-any.whl (164 kB)
+Using cached asyncio_mqtt-0.16.2-py3-none-any.whl (17 kB)
+Using cached pyserial-3.5-py2.py3-none-any.whl (90 kB)
+Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Using cached paho_mqtt-2.2.0-py3-none-any.whl (77 kB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Installing collected packages: pyserial, pymodbus, pygments, pluggy, paho-mqtt, packaging, iniconfig, pytest, asyncio-mqtt
+
+Successfully installed asyncio-mqtt-0.16.2 iniconfig-2.3.1 packaging-26.4 paho-mqtt-2.2.0 pluggy-1.7.0 pygments-2.21.0 pymodbus-3.11.2 pyserial-3.5 pytest-9.2.0
+[0;32m[SUCCESS][0m Dependencies installed successfully
+[0;32m[SUCCESS][0m Virtual environment created successfully at: /opt/openplc-runtime/venvs/modbus_master
+[0;34m[INFO][0m To use this venv in plugins.conf, add the venv path as the 6th field:
+[0;34m[INFO][0m   modbus_master,./path/to/plugin.py,1,0,./path/to/config.json,/opt/openplc-runtime/venvs/modbus_master
+==> psutil for the runtime manager
+    patched copy in /opt/openplc-runtime/venvs/runtime/lib/python3.14/site-packages/psutil
+==> HTTPS certificate
+==> data directories, plugins.conf and control script
+==> start at boot: add the slm supervisor block in /usr/etc/startup/post_startup.sh
+==> done. Next: sudo openplc-ctl start, then open https://<guest>:8443
+== step 3: Start the service (line 103)
+started (pid 7786530); https://<guest>:8443
+running (pid 7786530, supervised by slm /dev/slm-openplc)
+lrwxrwxrwx  1 root root 8 2026-12-01 14:46 /run -> /var/run
+== step 3: Start the service (line 112)
+OK: 3655.9 MiB in 639 packages
+{"version":"v4.3.2"}
+
+== step 4: Load the tank program (line 144)
+payload: /tmp/tank-devfs.zip (38 files)
+{"id":1,"msg":"User created","role":"admin"}
+
+{"CompilationStatus":"COMPILING","ProjectSnapshotWarning":"","UploadFileFail":""}
+
+== step 4: Load the tank program (line 164)
+{"exit_code":0,"logs":["[INFO] Image: installed image.conf from upload (bool_input=8 bits, bool_output=8 bits, int_input=1 words)\n","[DEBUG] update_plugin_configurations called with generated_dir='core/generated'\n","[DEBUG] Looking for config files in: core/generated/conf\n","[DEBUG] Loaded 6 plugins from plugins.conf\n","[DEBUG] Initial state - modbus_slave: enabled=True, config_path='./core/src/drivers/plugins/python/modbus_slave/modbus_slave_config.json'\n","[DEBUG] Initial state - modbus_master: enabled=True, config_path='./core/src/drivers/plugins/python/modbus_master/modbus_master.json'\n","[DEBUG] Initial state - opcua: enabled=False, config_path='./core/src/drivers/plugins/python/opcua/opcua.json'\n","[DEBUG] Initial state - s7comm: enabled=False, config_path='./core/src/drivers/plugins/native/s7comm/s7comm_config.json'\n","[DEBUG] Initial state - ethercat: enabled=False, config_path='./build/plugins/ethercat_iomapping.json'\n","[DEBUG] Initial state - qnx_resmgr: enabled=True, config_path='/opt/openplc-qnx/plugins/qnx_resmgr/qnx_resmgr.json'\n","[INFO] Found 3 config files in core/generated/conf: ['ethercat', 'modbus_slave', 'qnx_resmgr']\n","[INFO] Copied config file from core/generated/conf/modbus_slave.json to ./core/src/drivers/plugins/python/modbus_slave/modbus_slave.json\n","[INFO] Enabled plugin 'modbus_slave' with config: ./core/src/drivers/plugins/python/modbus_slave/modbus_slave.json\n","[INFO] Disabled plugin 'modbus_master' (no config file found)\n","[INFO] Copied config file from core/generated/conf/qnx_resmgr.json to /opt/openplc-qnx/plugins/qnx_resmgr/qnx_resmgr.json\n","[INFO] Plugin configuration update complete. 2 plugins updated.\n","[DEBUG] Final state - modbus_slave: enabled=True, config_path='./core/src/drivers/plugins/python/modbus_slave/modbus_slave.json'\n","[DEBUG] Final state - modbus_master: enabled=False, config_path='./core/src/drivers/plugins/python/modbus_master/modbus_master.json'\n","[DEBUG] Final state - opcua: enabled=False, config_path='./core/src/drivers/plugins/python/opcua/opcua.json'\n","[DEBUG] Final state - s7comm: enabled=False, config_path='./core/src/drivers/plugins/native/s7comm/s7comm_config.json'\n","[DEBUG] Final state - ethercat: enabled=False, config_path='./build/plugins/ethercat_iomapping.json'\n","[DEBUG] Final state - qnx_resmgr: enabled=True, config_path='/opt/openplc-qnx/plugins/qnx_resmgr/qnx_resmgr.json'\n","[INFO] Plugin summary: 2/6 enabled (3 Python, 3 Native)\n","[WARNING] Plugin validation issues found:\n","[WARNING] Plugin 'opcua': Virtual environment does not exist: ./venvs/opcua\n","[WARNING] Plugin 's7comm': Path does not exist: ./build/plugins/libs7comm_plugin.so\n","[WARNING] Plugin 'ethercat': Path does not exist: ./build/plugins/libethercat_plugin.so\n","[INFO] Starting compilation\n","[INFO] Compiling core/generated/configuration.cpp...\n","[INFO] Compiling core/generated/generated_debug.cpp...\n","g++ -std=c++17 -O1 -pipe -fPIC -Wall -DSTRUCPP_THREADED  -MMD -MP -Wno-unknown-pragmas -Wno-deprecated-declarations -I core/generated -I core/generated/strucpp_runtime/include -I core/src/plc_app/include -include iec_python.h -c core/generated/configuration.cpp -o build/configuration.o\n","[INFO] Compiling core/generated/pou_TANK.cpp...\n","g++ -std=c++17 -O1 -pipe -fPIC -Wall -DSTRUCPP_THREADED  -MMD -MP -Wno-unknown-pragmas -Wno-deprecated-declarations -I core/generated -I core/generated/strucpp_runtime/include -I core/src/plc_app/include -include iec_python.h -c core/generated/generated_debug.cpp -o build/generated_debug.o\n","g++ -std=c++17 -O1 -pipe -fPIC -Wall -DSTRUCPP_THREADED  -MMD -MP -Wno-unknown-pragmas -Wno-deprecated-declarations -I core/generated -I core/generated/strucpp_runtime/include -I core/src/plc_app/include -include iec_python.h -c core/generated/pou_TANK.cpp -o build/pou_TANK.o\n","[ERROR] In file included from core/generated/pou_TANK.cpp:4:\n","[ERROR] In file included from core/generated/generated.hpp:7:\n","[ERROR] core/generated/strucpp_runtime/include/iec_var.hpp:482:22: warning: use of bitwise '|' with boolean operands [-Wbitwise-instead-of-logical]\n","[ERROR]   482 |     return IECVar<T>(a.get() | b.get());\n","[ERROR]       |                      ^~~~~~~~~~~~~~~~~\n","[ERROR]       |                              ||\n","[ERROR] core/generated/pou_TANK.cpp:22:25: note: in instantiation of function template specialization 'strucpp::operator|<bool>' requested here\n","[ERROR]    22 |     PUMP = ((((LOW_REQ) | (PUMP))) & (!HIGH_REQ)) & (!STOP_INPUT);\n","[ERROR]       |                         ^\n","[ERROR] core/generated/strucpp_runtime/include/iec_var.hpp:482:22: note: cast one or both operands to int to silence this warning\n","[ERROR]   482 |     return IECVar<T>(a.get() | b.get());\n","[ERROR]       |                      ^\n","[ERROR] 1 warning generated.\n","[INFO] Compiling runtime_v4_entry.cpp...\n","g++ -std=c++17 -O1 -pipe -fPIC -Wall -DSTRUCPP_THREADED  -MMD -MP -Wno-unknown-pragmas -Wno-deprecated-declarations -I core/generated -I core/generated/strucpp_runtime/include -I core/src/plc_app/include -DSTRUCPP_SHIM_HAS_RETAIN -c core/strucpp_runtime/runtime_v4_entry.cpp -o build/runtime_v4_entry.o\n","[INFO] Compiling python_loader.c...\n","gcc -O2 -fPIC -MMD -MP -I core/src/plc_app -c core/src/plc_app/python_loader.c -o build/python_loader.o\n","g++ -shared -fPIC -o build/new_libplc.so build/configuration.o build/generated_debug.o build/pou_TANK.o build/runtime_v4_entry.o build/python_loader.o -lpthread -lrt\n","[INFO] Build complete: build/new_libplc.so\n","[INFO] Build finished successfully\n","[INFO] Cleanup finished successfully\n","[DEBUG] update_plugin_configurations called with generated_dir='core/generated'\n","[DEBUG] Looking for config files in: core/generated/conf\n","[DEBUG] Loaded 6 plugins from plugins.conf\n","[DEBUG] Initial state - modbus_slave: enabled=True, config_path='./core/src/drivers/plugins/python/modbus_slave/modbus_slave.json'\n","[DEBUG] Initial state - modbus_master: enabled=False, config_path='./core/src/drivers/plugins/python/modbus_master/modbus_master.json'\n","[DEBUG] Initial state - opcua: enabled=False, config_path='./core/src/drivers/plugins/python/opcua/opcua.json'\n","[DEBUG] Initial state - s7comm: enabled=False, config_path='./core/src/drivers/plugins/native/s7comm/s7comm_config.json'\n","[DEBUG] Initial state - ethercat: enabled=False, config_path='./build/plugins/ethercat_iomapping.json'\n","[DEBUG] Initial state - qnx_resmgr: enabled=True, config_path='/opt/openplc-qnx/plugins/qnx_resmgr/qnx_resmgr.json'\n","[INFO] Found 3 config files in core/generated/conf: ['ethercat', 'modbus_slave', 'qnx_resmgr']\n","[INFO] Copied config file from core/generated/conf/modbus_slave.json to ./core/src/drivers/plugins/python/modbus_slave/modbus_slave.json\n","[INFO] Copied config file from core/generated/conf/qnx_resmgr.json to /opt/openplc-qnx/plugins/qnx_resmgr/qnx_resmgr.json\n","[INFO] Plugin configuration update complete. 0 plugins updated.\n","[DEBUG] Final state - modbus_slave: enabled=True, config_path='./core/src/drivers/plugins/python/modbus_slave/modbus_slave.json'\n","[DEBUG] Final state - modbus_master: enabled=False, config_path='./core/src/drivers/plugins/python/modbus_master/modbus_master.json'\n","[DEBUG] Final state - opcua: enabled=False, config_path='./core/src/drivers/plugins/python/opcua/opcua.json'\n","[DEBUG] Final state - s7comm: enabled=False, config_path='./core/src/drivers/plugins/native/s7comm/s7comm_config.json'\n","[DEBUG] Final state - ethercat: enabled=False, config_path='./build/plugins/ethercat_iomapping.json'\n","[DEBUG] Final state - qnx_resmgr: enabled=True, config_path='/opt/openplc-qnx/plugins/qnx_resmgr/qnx_resmgr.json'\n","[INFO] Plugin summary: 2/6 enabled (3 Python, 3 Native)\n","[WARNING] Plugin validation issues found:\n","[WARNING] Plugin 'opcua': Virtual environment does not exist: ./venvs/opcua\n","[WARNING] Plugin 's7comm': Path does not exist: ./build/plugins/libs7comm_plugin.so\n","[WARNING] Plugin 'ethercat': Path does not exist: ./build/plugins/libethercat_plugin.so\n"],"status":"SUCCESS"}
+{"status":"START:OK"}
+
+{"status":"STATUS:RUNNING","switchPosition":"run"}
+
+== step 5: Watch the tank (line 189)
+785
+== step 6: Move a PLC input from the shell (line 216)
+/dev/openplc:
+iw
+ix
+qw
+qx
+status
+
+/dev/openplc/ix:
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+1.0
+1.1
+1.2
+1.3
+1.4
+1.5
+1.6
+1.7
+2.0
+2.1
+2.2
+2.3
+2.4
+2.5
+2.6
+2.7
+3.0
+3.1
+3.2
+3.3
+3.4
+3.5
+3.6
+3.7
+4.0
+4.1
+4.2
+4.3
+4.4
+4.5
+4.6
+4.7
+5.0
+5.1
+5.2
+5.3
+5.4
+5.5
+5.6
+5.7
+6.0
+6.1
+6.2
+6.3
+6.4
+6.5
+6.6
+6.7
+7.0
+7.1
+7.2
+7.3
+7.4
+7.5
+7.6
+7.7
+
+/dev/openplc/qx:
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+1.0
+1.1
+1.2
+1.3
+1.4
+1.5
+1.6
+1.7
+2.0
+2.1
+2.2
+2.3
+2.4
+2.5
+2.6
+2.7
+3.0
+3.1
+3.2
+3.3
+3.4
+3.5
+3.6
+3.7
+4.0
+4.1
+4.2
+4.3
+4.4
+4.5
+4.6
+4.7
+5.0
+5.1
+5.2
+5.3
+5.4
+5.5
+5.6
+5.7
+6.0
+6.1
+6.2
+6.3
+6.4
+6.5
+6.6
+6.7
+7.0
+7.1
+7.2
+7.3
+7.4
+7.5
+7.6
+7.7
+plugin=running
+plc=RUNNING
+cycles=263
+version=0.1.0
+ix_bytes=8
+qx_bytes=8
+iw_words=8
+qw_words=8
+0
+== step 6: Move a PLC input from the shell (line 225)
+0
+== step 6: Move a PLC input from the shell (line 234)
+refused, as expected
+== step 6: Move a PLC input from the shell (line 241)
+== step 8: Stop the web server, keep the PLC (line 310)
+/data/home/qnxuser/.openplc-t5/codelab.sh: line 76: /dev/openplc/qx/0.0: Permission denied
+699 0 
+654 0 
+613 0 
+572 0 
+526 0 
+ 7909409 plc_main          
+ 8499230 python3           
+ 8499232 python3           
+ 8593443 python3           
+already running (pid 8593443)
+== step 10: Exercises (line 358)
+level 100 pump 1
+level 250 pump 1
+level 400 pump 1
+level 600 pump 1
+level 850 pump 0
+level 900 pump 0
+== step 11: Troubleshooting (line 392)
+codelab commands exit=0
+
+## after the codelab: the tank program is still running
+running (pid 8593443, supervised by slm /dev/slm-openplc)
+iw
+ix
+qw
+qx
+status
+{"msg":"Missing Authorization Header"}
+
+U5: 7 minutes from the fresh image to the end of the codelab commands
+exit=0

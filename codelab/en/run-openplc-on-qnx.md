@@ -6,7 +6,7 @@ tags: intermediate
 platforms: QEMU
 published: 2026-12-11
 featured: false
-status: draft
+status: published
 authors: Aiman Malib
 feedback_link: https://github.com/aimanmalib/openplc-qnx/issues
 
