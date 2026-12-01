@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # T3 on the QNX target: the end-to-end test (tests/e2e/t3.py) against the runtime installed by
 # scripts/build-qnx.sh, with the tank plant stub (demo/tank/modbus.py) running on the target where
-# the program's Modbus master expects it. Writes results/qnx/T3.md (report) and results/qnx/T3.log
-# (header + the test's own output). The test itself runs on this machine through an SSH tunnel.
+# the program's Modbus master expects it. Writes results/qnx/T3.md (report), results/qnx/T3.json (raw
+# steps), results/qnx/T3.log (header + the test's own output) and results/status-port.md
+# (scripts/status-port.py). The test itself runs on this machine through an SSH tunnel.
 #
 #   scripts/qnx-t3.sh
 #
@@ -53,10 +54,12 @@ rc=0
 
 echo "tail -n 80 '$OPENPLC_LOG_FILE'" | qnx_root > "$work/runtime.log" 2>&1 || true
 [ -s "$work/t3.json" ] || die "t3.py wrote no results (see $log)"
+cp "$work/t3.json" "$RESULTS_QNX/T3.json"
 python3 "$REPO_ROOT/scripts/t3report.py" --results "$work/t3.json" \
   --title "T3 end-to-end on the QNX target (QSTI in QEMU)" \
   --uname "$(qnx_ssh 'uname -a' | tr -d '\r')" \
   --upstream "$(upstream_get tag) $(upstream_get commit)" --repo "$(git -C "$REPO_ROOT" rev-parse HEAD)" \
   --runtime-log "$work/runtime.log" > "$report"
-echo "wrote $report and $log"
+python3 "$REPO_ROOT/scripts/status-port.py" --t3 "$RESULTS_QNX/T3.json"
+echo "wrote $report, $RESULTS_QNX/T3.json and $log"
 grep -q '^exit=0$' "$log"
