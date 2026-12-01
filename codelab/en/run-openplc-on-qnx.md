@@ -40,12 +40,14 @@ This is an educational prototype, not for controlling real machinery.
 - QNX 8.0 Quick Start Target Image (QSTI) running in QEMU, with network access from the guest.
   Follow the official codelab for [Ubuntu](https://qnx.github.io/codelabs/setup-qsti-qemu-on-ubuntu/)
   or [WSL](https://qnx.github.io/codelabs/qsti-qemu-on-wsl/) first.
-- A root shell on the guest (SSH or the QEMU console).
+- An SSH session on the guest as `qnxuser`, and that user's password (the image's default from the
+  QSTI codelab). The image refuses SSH logins as root; leave that as it is.
 - About an hour. No PLC hardware.
 - Optional: [OpenPLC Editor](https://github.com/Autonomy-Logic/openplc-editor/releases) on your computer. Every step
   also works without it.
 
-Run every command in this codelab as root on the QNX guest unless the step says otherwise.
+Open a root shell once with `sudo -i` and run every command in this codelab there, unless the
+step says otherwise.
 
 ## Install OpenPLC Runtime with one command
 Duration: 8:00
@@ -81,20 +83,25 @@ sh port/qnx/install-qnx.sh
 
 ### What you should see
 
-One `==>` line per step: `apk` packages, upstream tag, patches, native build, Python venv, then
-runtime directories, `plugins.conf` and the service. The last line names the next command.
+One `==>` line per step: `apk` packages, upstream tag, patches, native build, Python venv, psutil,
+HTTPS certificate, then data directories, `plugins.conf` and the control script. The last line
+names the next command.
 Run the installer again and every step reports that its result is already there.
 
 ## Start the service
 Duration: 3:00
 
-The runtime is an OpenRC service. `supervise-daemon` keeps the REST server running; the REST
-server starts the PLC core, which runs the scan cycle.
+The QSTI starts its own services with QNX's System Launch and Monitor and has no OpenRC, so the
+installer adds a small control script, `openplc-ctl`. It starts the REST server with QNX's `on -d`;
+the REST server starts the PLC core, which runs the scan cycle. The core keeps its sockets in
+`/run/runtime`, and `/run` is not part of the QNX image, so the script adds it to the process
+manager's path space with `ln -sP` (a link that lives until the next boot).
 
 <!-- t5: target -->
 ```sh
-rc-service openplc-runtime start
-rc-service openplc-runtime status
+openplc-ctl start
+openplc-ctl status
+ls -l /run
 ```
 
 Wait until the REST server answers:
@@ -291,17 +298,18 @@ threads. Kill the REST server hard and watch the outputs:
 
 <!-- t5: target -->
 ```sh
-SERVER=$(ps -A -o pid= -o args= | awk '/[w]ebserver\.app/ {print $1; exit}')
-kill -9 "$SERVER"
+kill -9 "$(cat /var/run/openplc-qnx/webserver.pid)"
 for _ in 1 2 3 4 5; do cat /dev/openplc/iw/0 /dev/openplc/qx/0.0 | tr '\n' ' '; echo; sleep 1; done
-ps -A -o pid= -o args= | grep '[w]ebserver\.app'
+pidin -F '%a %N' | grep -E 'python3|plc_main'
+openplc-ctl start
 ```
 
 ### What you should see
 
 The level keeps moving and the pump keeps switching while the server is gone: the scan cycle
-does not depend on it. The tank page shows the PLC state as unknown for a moment. Then
-`supervise-daemon` starts a new REST server, with a new process ID in the last line.
+does not depend on it, and `pidin` still lists `plc_main`. The tank page shows the PLC state as
+unknown until `openplc-ctl start` brings a new REST server, which finds the running core and
+takes it over.
 
 ## Why this needs a real-time OS
 Duration: 4:00

@@ -14,7 +14,7 @@ on those blocks or skip them without anyone noticing.
 ## Decision
 
 - Every ```` ```sh ```` (or `bash`) block in a codelab page has a marker on the line directly above it:
-  `<!-- t5: target -->` (run as root on the target, in page order), `<!-- t5: replace <key> -->` (the T5
+  `<!-- t5: target -->` (run as root on the target, through sudo as `qnxuser`, in page order; ADR 0009), `<!-- t5: replace <key> -->` (the T5
   runner defines `t5_replace_<key>` and does that step its own way) or `<!-- t5: skip <reason> -->`.
 - `scripts/codelab-arahan.py <page> --check` fails on a block without a marker, a marker that is not directly
   above a shell block, a skip without a reason, a `$ ` prompt (lines must be copyable), an unclosed fence, or

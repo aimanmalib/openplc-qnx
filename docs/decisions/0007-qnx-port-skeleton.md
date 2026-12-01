@@ -1,6 +1,6 @@
 # ADR 0007: QNX port skeleton (installer, service, settings, resmgr plugin stub)
 
-- Status: accepted
+- Status: accepted; the service part is replaced by ADR 0011 (the QSTI has no OpenRC)
 - Date: 2026-11-29
 
 ## Context
@@ -23,7 +23,8 @@ that drive the target, the `qnx_resmgr` plugin stub (PRD 4.5, red-team P5) and t
 - **Service runs the server directly.** OpenRC `supervise-daemon` runs `venvs/runtime/bin/python3 -m webserver.app`
   in the install prefix, which is what upstream `start_openplc.sh` ends with. The checks that script makes
   (installed marker, root) move to `start_pre` and the installer; the venv setup it does moves to the installer.
-  If QSTI does not use OpenRC, P11 switches mechanism and records it here.
+  If QSTI does not use OpenRC, P11 switches mechanism and records it here. (2026-12-01: it does not;
+  see ADR 0011.)
 - **Lock taken by the plugin.** PRD 4.5 says the cycle hooks copy under `mutex_take`/`mutex_give`. At v4.3.2 the
   runtime already holds its buffer mutex while it calls `cycle_start`/`cycle_end` (upstream
   `core/src/drivers/README.md`), and there is no separate take/give call in `plugin_runtime_args_t`. The plugin
