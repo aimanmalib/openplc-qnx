@@ -13,7 +13,8 @@ feedback_link: https://github.com/aimanmalib/openplc-qnx/issues
 <!--
 Every sh block has a t5 marker (ADR 0008). scripts/codelab-arahan.py --emit turns the
 target blocks into the script that the T5 clean-image test runs, so the page and the test
-cannot drift apart. Screenshots are added from that real run.
+cannot drift apart. Screenshots come from runs on the QNX guest (scripts/qnx-tank-shots.sh).
+scripts/codelab-html.py turns this page into docs/codelab/en/index.html (ADR 0019).
 -->
 
 # Run an open-source PLC on QNX 8.0 (no hardware needed)
@@ -191,6 +192,8 @@ cat /dev/openplc/iw/0
 Open `http://<guest>:8080` in a browser on your computer. If your QEMU uses user networking,
 forward guest port 8080 to a port on your computer first. The page has an English and Malay
 switch.
+
+![The tank page, served by web.py on the QNX guest, while the PLC program is running](img/tank-on-qnx.png)
 
 ### What you should see
 

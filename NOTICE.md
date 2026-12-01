@@ -10,6 +10,12 @@ The codelab text under `codelab/` and the HTML built from it under `docs/codelab
 under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). Code blocks inside the
 codelab stay under GPL-3.0-only.
 
+## Font
+
+`docs/codelab/fonts/barlow-semi-condensed-700-latin.woff2` is Barlow Semi Condensed Bold, Copyright 2017
+The Barlow Project Authors (https://github.com/jpt/barlow), licensed under the SIL Open Font License 1.1.
+The licence text is in `docs/codelab/fonts/OFL.txt`.
+
 ## Upstream
 
 - OpenPLC Runtime v4, https://github.com/Autonomy-Logic/openplc-runtime (GPL-3.0). This repository
