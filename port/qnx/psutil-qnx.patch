@@ -10,10 +10,24 @@ package 7.2.2_alpha-r0, https://github.com/qnx-ports/psutil branch qnx-7.2.2).
   are nanoseconds in debug_process_t; psutil returns seconds.
 - A process that exits between pids() and a /proc/<pid> read raised FileNotFoundError
   instead of NoSuchProcess, which ends process_iter() early.
+- A /proc/<pid> read for a process that has gone raises ESRCH (ProcessLookupError) on QNX;
+  the handler then called cext.proc_is_zombie(), which the QNX C module does not have, so
+  process_iter() ended with AttributeError (results/qnx/T2.md, test_ethercat_upload).
 
 --- a/psutil/_psqnx.py
 +++ b/psutil/_psqnx.py
-@@ -284,6 +284,12 @@
+@@ -277,13 +277,22 @@
+         try:
+             return fun(self, *args, **kwargs)
+         except ProcessLookupError as err:
+-            if cext.proc_is_zombie(pid):
++            # The QNX C module has no proc_is_zombie(): calling it raised
++            # AttributeError, which process_iter() does not catch.
++            is_zombie = getattr(cext, "proc_is_zombie", None)
++            if is_zombie is not None and is_zombie(pid):
+                 raise ZombieProcess(pid, name, ppid) from err
+             raise NoSuchProcess(pid, name) from err
+         except PermissionError as err:
              raise AccessDenied(pid, name) from err
          except cext.ZombieProcessError as err:
              raise ZombieProcess(pid, name, ppid) from err
@@ -26,7 +40,7 @@ package 7.2.2_alpha-r0, https://github.com/qnx-ports/psutil branch qnx-7.2.2).
  
      return wrapper
  
-@@ -361,7 +367,7 @@
+@@ -361,7 +370,7 @@
  
      @wrap_exceptions
      def ppid(self):
@@ -35,7 +49,7 @@ package 7.2.2_alpha-r0, https://github.com/qnx-ports/psutil branch qnx-7.2.2).
          return self._ppid
  
      @wrap_exceptions
-@@ -415,10 +421,11 @@
+@@ -415,10 +424,11 @@
  
      @wrap_exceptions
      def cpu_times(self):
@@ -50,7 +64,7 @@ package 7.2.2_alpha-r0, https://github.com/qnx-ports/psutil branch qnx-7.2.2).
              # children user / system times are not retrievable (set to 0)
              0.0,
              0.0,
-@@ -426,7 +433,8 @@
+@@ -426,7 +436,8 @@
  
      @wrap_exceptions
      def create_time(self, monotonic=False):
@@ -60,7 +74,7 @@ package 7.2.2_alpha-r0, https://github.com/qnx-ports/psutil branch qnx-7.2.2).
  
      @wrap_exceptions
      def num_ctx_switches(self):
-@@ -435,7 +443,7 @@
+@@ -435,7 +446,7 @@
  
      @wrap_exceptions
      def num_threads(self):

@@ -133,7 +133,14 @@ step_venv() {
 # system package is left alone.
 step_psutil() {
   say "psutil for the runtime manager"
-  check='import os, psutil; p = psutil.Process(os.getpid()); p.create_time(); p.ppid(); p.cpu_times()'
+  # The last lines fake a process that has gone (ESRCH on its /proc read): psutil must say
+  # NoSuchProcess. An older patched copy fails here and is replaced.
+  check='import os, psutil
+p = psutil.Process(os.getpid()); p.create_time(); p.ppid(); p.cpu_times()
+def gone(self, path): raise ProcessLookupError(3, "No such process", path)
+type(p._proc)._readfile = gone
+try: p._proc.cmdline()
+except psutil.NoSuchProcess: pass'
   if [ "$DRY" = 1 ]; then echo "    [dry-run] patch a copy of psutil into the venv when needed"; return 0; fi
   if "$OPENPLC_VENV/bin/python3" -c "$check" >/dev/null 2>&1; then echo "    works as installed"; return 0; fi
   src=$(python3 -c 'import os, psutil; print(os.path.dirname(psutil.__file__))') \
