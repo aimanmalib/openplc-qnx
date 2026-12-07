@@ -13,7 +13,7 @@
    "baca": "Each service is its own process. I kill the REST server. The P L C core keeps scanning. The supervisor starts the server again."},
   {"id": "ujian", "sari": "OpenPLC's own tests run on the port. 21 of 21 end-to-end steps, 6 of 6 C++ test programs, and 466 of 489 applicable pytest tests passed. Every failure has a written reason.",
    "baca": "Open P L C's own tests run on the port. Twenty-one of twenty-one end-to-end steps, six of six C plus plus test programs, and four hundred sixty-six of four hundred eighty-nine applicable pie-test tests passed. Every failure has a written reason."},
-  {"id": "tutup", "sari": "A codelab in English and in Malay teaches the resource manager. I built this with Claude Code and the QNX agent skills. I chose the scope and approved each public step. Educational prototype, not for controlling real machinery.",
-   "baca": "A codelab in English and in Malay teaches the resource manager. I built this with Claude Code and the QNX agent skills. I chose the scope, and approved each public step. Educational prototype, not for controlling real machinery."}
+  {"id": "tutup", "sari": "The codelab is in English and in Malay. Educational prototype, not for controlling real machinery.",
+   "baca": "The codelab is in English and in Malay. Educational prototype, not for controlling real machinery."}
  ]
 }

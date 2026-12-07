@@ -2,7 +2,7 @@
 """The demo video sources (slice P23): video/filem.json, video/skrip.json, video/index.tmpl, video/assets.txt.
 
 The rendered mp4 is not in git; these checks keep the committed sources consistent with each other and with
-the project rules (no timing figures, the prototype notice, the AI voice label, captions = the script)."""
+the project rules (no timing figures, the prototype notice, no tool label, captions = the script)."""
 import importlib.util
 import json
 import re
@@ -57,12 +57,23 @@ class Sources(unittest.TestCase):
     def test_length_within_the_plan(self):
         self.assertLessEqual(float(FILM["tempoh"]), 170)
 
-    def test_end_card_carries_the_notice_and_the_ai_voice_label(self):
+    def test_end_card_carries_the_repo_codelab_notice_and_credits(self):
         words = " ".join(FILM["teks"].values())
         self.assertIn("Educational prototype, not for controlling real machinery.", words)
-        self.assertIn("AI clone of the author's own voice", FILM["teks"]["label_ai"])
-        self.assertIn("{{label_ai}}", TMPL)
-        self.assertIn("{{akhir_prototaip}}", TMPL)
+        self.assertEqual(FILM["teks"]["akhir_repo"], "github.com/aimanmalib/openplc-qnx")
+        self.assertIn("Bahasa Melayu", FILM["teks"]["akhir_codelab"])
+        self.assertIn("Autonomy Logic", FILM["teks"]["akhir_tm"])
+        self.assertIn("BlackBerry", FILM["teks"]["akhir_tm"])
+        for key in ("akhir_repo", "akhir_codelab", "akhir_prototaip", "akhir_tm"):
+            self.assertIn("{{%s}}" % key, TMPL)
+
+    def test_no_tool_label_on_screen_or_in_the_narration(self):
+        # ADR 0026: the video names no authoring tool and carries no voice label
+        self.assertNotIn("label_ai", FILM["teks"])
+        self.assertNotIn("label_ai", TMPL)
+        text = " ".join([*(str(v) for v in FILM["teks"].values()),
+                         *(b["sari"] + " " + b.get("baca", "") for b in SCRIPT["baris"])])
+        self.assertIsNone(re.search(r"\bAI\b|Claude|agent skills|voice clone|clone of", text, re.I))
 
 
 class Words(unittest.TestCase):

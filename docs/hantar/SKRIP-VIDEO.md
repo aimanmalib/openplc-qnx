@@ -38,11 +38,11 @@ terminal, the pump on the page goes off.
 | 37.2–53.6 | `tank-term`: `ls /dev/openplc`, `cat`, `echo 1 > ix/0.3`; `tank-page` beside it, pump off | "A small QNX resource manager shows the PLC's inputs and outputs as files under /dev/openplc. I write 1 to the stop input. The PLC holds the pump off. Outputs belong to the PLC, so a write to them is refused." | `results/qnx/resmgr-fungsi.log`, `results/qnx/tangki-devfs.log` |
 | 53.6–63.2 | `tank-term`: `kill -9` of the REST server, `pidin` before and after, `plc=RUNNING` | "Each service is its own process. I kill the REST server. The PLC core keeps scanning. The supervisor starts the server again." | `results/qnx/tangki-devfs.log` |
 | 63.2–82.4 | status table still, then `EVIDENCE.md` | "OpenPLC's own tests run on the port. 21 of 21 end-to-end steps, 6 of 6 C++ test programs, and 466 of 489 applicable pytest tests passed. Every failure has a written reason." | `results/status-port.md`, `results/qnx/T1.md`, `T2.md`, `T3.md` |
-| 82.4–102 | `codelab-en`, then `codelab-ms`; end card | "A codelab in English and in Malay teaches the resource manager. I built this with Claude Code and the QNX agent skills. I chose the scope and approved each public step. Educational prototype, not for controlling real machinery." | `codelab/`, `AI_USAGE.md` |
+| 82.4–102 | `codelab-en`, then `codelab-ms`; end card | "The codelab is in English and in Malay. Educational prototype, not for controlling real machinery." | `codelab/`, `docs/codelab/` |
 
-End card text: "OpenPLC Runtime on QNX 8.0 · educational prototype, not for controlling real machinery ·
-Voice: AI clone of the author's own voice · OpenPLC is a project of Autonomy Logic; QNX is a trademark of
-BlackBerry Limited." No timing figures and no comparison with another operating system appear in the video.
+End card text: "OpenPLC Runtime on QNX 8.0 · github.com/aimanmalib/openplc-qnx · Codelab in English and Bahasa Melayu ·
+educational prototype, not for controlling real machinery · OpenPLC is a project of Autonomy Logic; QNX is a
+trademark of BlackBerry Limited." No timing figures and no comparison with another operating system appear in the video.
 
 ## Editor clip
 

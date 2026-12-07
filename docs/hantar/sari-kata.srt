@@ -123,30 +123,10 @@ and 466 of 489 applicable pytest tests passed.
 Every failure has a written reason.
 
 32
-00:01:22,950 --> 00:01:24,450
-A codelab in English and in Malay teaches
+00:01:22,950 --> 00:01:24,670
+The codelab is in English and in Malay.
 
 33
-00:01:24,460 --> 00:01:25,470
-the resource manager.
-
-34
-00:01:25,480 --> 00:01:27,560
-I built this with Claude Code and the
-
-35
-00:01:27,570 --> 00:01:28,170
-QNX agent skills.
-
-36
-00:01:28,030 --> 00:01:30,670
-I chose the scope and approved each public
-
-37
-00:01:30,680 --> 00:01:31,280
-step.
-
-38
-00:01:31,160 --> 00:01:35,650
+00:01:24,680 --> 00:01:29,010
 Educational prototype, not for controlling real machinery.
 
