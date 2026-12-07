@@ -3,13 +3,12 @@
 <h1 align="center">openplc-qnx</h1>
 
 <p align="center"><b>OpenPLC Runtime v4 ported to QNX 8.0</b> · <i>an open-source PLC, built and running natively on QNX</i><br>
-<a href="#verify-in-3-steps">Run it</a> · <a href="EVIDENCE.md">Evidence</a> · <a href="codelab/en/run-openplc-on-qnx.md">Codelab</a> · <a href="#limitations">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="demo/tank/README.md">▶ Tank demo</a> · <a href="#verify-in-3-steps">Run it</a> · <a href="EVIDENCE.md">Evidence</a> · <a href="codelab/en/run-openplc-on-qnx.md">Codelab</a> · <a href="#limitations">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 <img src="https://img.shields.io/badge/licence-GPL--3.0--only-12261F" alt="Licence: GPL-3.0-only"> <img src="https://img.shields.io/badge/QNX-8.0%20QSTI%20x86__64-E8A23A" alt="Target: QNX 8.0 QSTI x86_64"> <img src="https://img.shields.io/badge/upstream-v4.3.2-12261F" alt="Upstream tag v4.3.2"><br>
-Built in Malaysia by Aiman Malib for the QNX Global Hackathon 2026</p>
+Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a> for the QNX Global Hackathon 2026</p>
 
-I ported OpenPLC Runtime v4, an open-source PLC, to QNX 8.0. The PLC core and the user's program are
-compiled on the QNX target with its own clang, the REST server and Modbus run there, and a small
-resource manager shows the PLC's inputs and outputs as files under `/dev/openplc`.
+I ported OpenPLC Runtime v4, an open-source PLC, to QNX 8.0. It builds on the target with QNX's own
+clang, and a small resource manager shows the PLC's inputs and outputs as files under `/dev/openplc`.
 
 <p align="center"><img src="docs/img/tank-on-qnx.gif" width="720" alt="The tank demo page served by the QNX target: the PLC turns the pump on below 300 and off above 800 while the level moves"></p>
 
@@ -160,15 +159,6 @@ walkthrough, with "what you should see" after each step.
   `v4.3.2` (commit `9fb5e1a`), pinned in `UPSTREAM`. This repository holds patches and scripts only.
 - Contributions prepared and not yet opened: three `aports` recipes (`aports/`), a pyserial QNX patch,
   a psutil QNX patch, and a lesson draft for `qnx/qnx-agent-skills` (`docs/upstream/`).
-
-## How this was built
-
-I built this with AI coding agents, and I want to be clear about who did what. Claude Code, an AI
-coding agent from Anthropic, wrote the patches, scripts, plugin, demo and documentation. It worked
-over SSH on a QNX target in QEMU on my laptop and followed the porting rules in
-[qnx/qnx-agent-skills](https://github.com/qnx/qnx-agent-skills). A separate reviewer agent checked
-every slice of work before it counted as done. I decided the scope, set the rules, and approve every
-public step. Every claim links to a target log. Details are in [AI_USAGE.md](AI_USAGE.md).
 
 ## Limitations
 

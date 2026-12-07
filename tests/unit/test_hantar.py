@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""docs/hantar/HANTAR.md (the form text), NOTA-PEMILIK.md and scripts/hantar-html.py (the owner's copy sheet)."""
+"""docs/hantar/HANTAR.md (the form text) and scripts/hantar-html.py (the owner's copy sheet)."""
 import contextlib
 import glob
 import importlib.util
@@ -11,7 +11,6 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 HANTAR = REPO / "docs" / "hantar" / "HANTAR.md"
-NOTA = REPO / "docs" / "hantar" / "NOTA-PEMILIK.md"
 
 
 def load(name, file):
@@ -68,8 +67,13 @@ class FormText(unittest.TestCase):
     def test_description_has_the_devpost_and_required_sections(self):
         headings = re.findall(r"^## (.+)$", self.desc, re.M)
         for h in ("Inspiration", "What it does", "How I built it", "Evidence of QNX use", "Challenges I ran into",
-                  "What I learned", "What's next", "Limitations", "Use of AI tools"):
+                  "What I learned", "What's next", "Limitations"):
             self.assertIn(h, headings)
+        # ADR 0026: the text follows the event rules, which ask for no section on tools.
+        self.assertNotIn("Use of AI tools", headings)
+        innovation = self.desc.split("**Innovation & AI Creativity.**", 1)[1]
+        for mechanism in ("/dev/openplc", "_NTO_CHF_FIXED_PRIORITY", "slm", "on -u", "ThreadCtl"):
+            self.assertIn(mechanism, innovation)
         for c in ("Technological Implementation", "Design", "Potential Impact", "Innovation & AI Creativity"):
             self.assertIn(f"**{c}.**", self.desc)
 
@@ -87,15 +91,6 @@ class FormText(unittest.TestCase):
         named = set(re.findall(r"`((?:plugins|patches|port|aports|results|scripts|docs)/[^`\s]*)`", self.text))
         self.assertTrue(named)
         for path in named:
-            self.assertTrue(glob.glob(str(REPO / path)), path)
-
-
-class OwnerNote(unittest.TestCase):
-    def test_ten_questions(self):
-        self.assertEqual(len(re.findall(r"^## \d+\. ", NOTA.read_text(), re.M)), 10)
-
-    def test_files_it_names_exist(self):
-        for path in re.findall(r"`((?:docs|results|patches)/[^`\s…]*)`", NOTA.read_text()):
             self.assertTrue(glob.glob(str(REPO / path)), path)
 
 

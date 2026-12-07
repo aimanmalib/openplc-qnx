@@ -44,7 +44,7 @@
   "links": []
  },
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nInnovation & AI Creativity\nHow this was built\n\nI built this with AI coding agents, and I want to be clear about who did what.\n\nClaude Code, an AI coding agent from Anthropic, wrote the patches, scripts, plugin, demo and documentation.\nIt worked over SSH on a QNX target in QEMU on my laptop and followed the porting rules in qnx/qnx-agent-skills.\nA separate reviewer agent checked every slice of work before it counted as done.\nI decided the scope, set the rules, and approve every public step. Every claim links to a target log.",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nInnovation & AI Creativity\nQNX-specific\n\nThe port uses what QNX offers, not a Linux copy. Each mechanism lives in a file you can read.\n\nResource manager: PLC I/O as files under /dev/openplc, served on a fixed-priority channel (_NTO_CHF_FIXED_PRIORITY). plugins/qnx_resmgr/qnx_resmgr_dev.c\nslm starts the runtime at boot and restarts the REST server after a crash. port/qnx/install-qnx.sh\nAbilities: started with on -u and four abilities, the runtime needs no root process (six cases tested). scripts/qnx-nonroot.sh\nA QNX branch pins PLC task threads with ThreadCtl run masks, tested on its own. patches/0008",
   "links": []
  },
  {

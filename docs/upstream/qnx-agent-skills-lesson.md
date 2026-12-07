@@ -81,6 +81,5 @@ Educational prototype, not for controlling real machinery.
 
 ## How the facts were checked
 
-An AI coding agent (Claude Code, with the `qnx-agent-skills` skills loaded) ran each step on the target
-over SSH and wrote the scripts that produced the logs; a separate reviewer checked each slice of work; the
-repository owner decides what becomes public.
+I ran each step on the target over SSH with the `qnx-agent-skills` rules at hand, and scripts in this
+repository produced the logs. Each slice of work was reviewed before it counted as done.

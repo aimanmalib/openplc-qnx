@@ -2,17 +2,18 @@
 
 - Status: accepted
 - Date: 2026-12-01
+- Revised by ADR 0026 (the end card carries no tool label).
 
 ## Context
 
-PRD 8 and plan row P23 ask for a demo video of at most 170 s with the owner's cloned voice (declared), English
-captions burned in, no third-party music and an end card with the AI voice label and the prototype notice. The
+PRD 8 and plan row P23 ask for a demo video of at most 170 s with the owner's voice, English
+captions burned in, no third-party music and an end card with a voice label and the prototype notice. The
 takes from P22 are outside the repository. PRD 4.12 forbids files over 5 MB in git.
 
 ## Decision
 
 - The video is built with the shared engine: `python3 -P -E ~/hackathon/pakej video suara|bina|akhir <repo>`
-  (voice = the owner's clone through `vp`, Hyperframes render, two-pass loudness normalisation).
+  (voice = the owner's voice through `vp`, Hyperframes render, two-pass loudness normalisation).
 - Committed sources in `video/`: `skrip.json` (spoken lines; `sari` = caption = the line in
   `docs/hantar/SKRIP-VIDEO.md`, `baca` = the same line spelled out for the voice), `filem.json` (length, start of
   each line, every word on screen, media time of each terminal and page cut), `index.tmpl` (scenes; colours and

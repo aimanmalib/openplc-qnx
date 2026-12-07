@@ -10,6 +10,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `scripts/qnx-nonroot.sh`: the runtime as a non-root user with four QNX abilities, tested case by case
   (`results/qnx/tanpa-root.log`, ADR 0025). The service still runs as root.
 
+### Changed
+
+- Submission text, README and slides follow the event rules: no section on tools; a "QNX-specific"
+  slide and paragraph instead (ADR 0026).
+
 ## [1.0.0] - 2026-12-01
 
 First complete version, built for the QNX Global Hackathon 2026. Upstream: OpenPLC Runtime `v4.3.2`.
@@ -24,7 +29,7 @@ First complete version, built for the QNX Global Hackathon 2026. Upstream: OpenP
 - Test scripts for the target (T1 to T5) and their logs in `results/qnx/`.
 - A codelab in English and Malay, with HTML pages under `docs/codelab/`.
 - Three `aports` recipes built on the target with `abuild` (not yet sent upstream).
-- `README.md`, `EVIDENCE.md`, `AI_USAGE.md` and community files.
+- `README.md`, `EVIDENCE.md` and community files (one tools note, removed later; ADR 0026).
 
 ### Known issues
 

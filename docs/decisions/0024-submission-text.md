@@ -2,11 +2,12 @@
 
 - Status: accepted
 - Date: 2026-12-01
+- Revised by ADR 0026 (the section on tools is gone).
 
 ## Context
 
 PRD 8 and plan row P24 ask for the form text (`docs/hantar/HANTAR.md`, English, 500 to 900 words, the Devpost
-headings plus "Evidence of QNX use", "Limitations", "Use of AI tools" and one labelled paragraph per judging
+headings plus "Evidence of QNX use", "Limitations", a section on tools and one labelled paragraph per judging
 criterion), an owner Q&A in Malay, a complete `hantar.json`, and an HTML copy of the form text for the owner.
 The repository is private until the owner opens it on submission day (PRD K5), so its URL and the GitHub Pages
 codelab URL answer 404 today. The hackathon check `semak_hantar` failed D4 because the deck PDF had no link.

@@ -99,13 +99,6 @@ that QNX supports.
 - No public CI: under its licence QNX cannot run on public CI, so the target tests ran on my laptop.
 - Educational prototype, not for controlling real machinery.
 
-## Use of AI tools
-
-Claude Code, an AI coding agent from Anthropic, wrote the patches, scripts, plugin, demo, codelab and this text. It
-worked over SSH on the QNX target and followed the porting rules in `qnx/qnx-agent-skills`. A separate reviewer agent
-checked every slice of work. I decided the scope, set the rules and approve every public step. The video narration is
-an AI voice made from my own voice, and the video says so.
-
 ## How it meets the judging criteria
 
 **Technological Implementation.** A real port, built on the target, checked by upstream's own test suites on QNX.
@@ -114,8 +107,10 @@ an AI voice made from my own voice, and the video says so.
 
 **Potential Impact.** A free PLC lab for QNX courses like UKM's, with a Bahasa Melayu codelab.
 
-**Innovation & AI Creativity.** PLC I/O as QNX files through a resource manager, built by an AI agent and a reviewer
-agent under my rules.
+**Innovation & AI Creativity.** The port uses what QNX offers, not a Linux copy. PLC I/O is a set of files under
+`/dev/openplc`, served by a resource manager on a fixed-priority channel (`_NTO_CHF_FIXED_PRIORITY`). `slm` starts
+the runtime at boot and restarts it after a crash. Started with `on -u` and four abilities, the runtime needs no root
+process (six cases tested). A QNX branch pins PLC threads with `ThreadCtl` run masks.
 <!-- huraian akhir -->
 
 ## Built with

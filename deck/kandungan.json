@@ -129,16 +129,16 @@
       ]
     },
     {
-      "id": "ai",
+      "id": "qnx",
       "jenis": "biasa",
-      "tajuk": "How this was built",
+      "tajuk": "QNX-specific",
       "kriteria": "Innovation & AI Creativity",
-      "lead": "I built this with AI coding agents, and I want to be clear about who did what.",
+      "lead": "The port uses what QNX offers, not a Linux copy. Each mechanism lives in a file you can read.",
       "poin": [
-        "Claude Code, an AI coding agent from Anthropic, wrote the patches, scripts, plugin, demo and documentation.",
-        "It worked over SSH on a QNX target in QEMU on my laptop and followed the porting rules in qnx/qnx-agent-skills.",
-        "A separate reviewer agent checked every slice of work before it counted as done.",
-        "I decided the scope, set the rules, and approve every public step. Every claim links to a target log."
+        "Resource manager: PLC I/O as files under /dev/openplc, served on a fixed-priority channel (_NTO_CHF_FIXED_PRIORITY). plugins/qnx_resmgr/qnx_resmgr_dev.c",
+        "slm starts the runtime at boot and restarts the REST server after a crash. port/qnx/install-qnx.sh",
+        "Abilities: started with on -u and four abilities, the runtime needs no root process (six cases tested). scripts/qnx-nonroot.sh",
+        "A QNX branch pins PLC task threads with ThreadCtl run masks, tested on its own. patches/0008"
       ]
     },
     {
