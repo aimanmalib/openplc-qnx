@@ -121,12 +121,14 @@
       "jenis": "biasa",
       "tajuk": "Who it helps",
       "kriteria": "Potential Impact",
-      "lead": "Students and engineers who want to learn real-time control on QNX with a PLC they can read.",
+      "lead": "Lecturers and students in QNX courses, and OpenPLC users who want their programs on QNX.",
       "poin": [
-        "Open-source PLC code, a real-time microkernel and a free emulator: no hardware needed to start.",
-        "Prepared for upstream, not yet opened: three aports recipes, a pyserial QNX patch, a psutil QNX patch and a lesson draft for qnx-agent-skills.",
-        "Code under GPL-3.0-only; codelab text also under CC BY 4.0."
-      ]
+        "UKM is the first university in ASEAN to bring QNX Everywhere into its curriculum, as an elective for Industry 5.0. A course like that needs a PLC to practise on.",
+        "No lab hardware: QNX in QEMU on a laptop, and a codelab in English and in Bahasa Melayu.",
+        "OpenPLC users: an Editor program uploads over the same REST API and is compiled on the QNX target, where slm restarts the runtime.",
+        "Prepared for upstream, not yet opened: three aports recipes, a pyserial QNX patch, a psutil QNX patch and a lesson draft for qnx-agent-skills."
+      ],
+      "kaki": ["Source: BlackBerry and UKM press release, 11 June 2026: https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere"]
     },
     {
       "id": "qnx",

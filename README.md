@@ -133,6 +133,22 @@ the PLC threads. Bad paths, values and writes to outputs are refused with `ENOEN
 - `aports/extra/`: three `APKBUILD` recipes built natively on the target with `abuild`.
 - `results/qnx/`: every target log starts with the target's `uname -a`.
 
+## Who it helps
+
+QNX runs systems "from medical devices and factory floors to trains, robots", in the words of the
+[hackathon page](https://qnx.devpost.com/). Factory floors run on PLCs, so a PLC is a natural thing
+to learn QNX with.
+
+- **Lecturers and students in QNX courses.** On 11 June 2026 BlackBerry and Universiti Kebangsaan
+  Malaysia (UKM) announced that UKM is the first university in ASEAN to bring QNX Everywhere into its
+  curriculum, as an elective from late 2026, to build skills for Industry 5.0 in Malaysia
+  ([press release](https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere)).
+  A course like that needs a PLC to practise on. This one needs no lab hardware: QNX in QEMU on a
+  laptop, and a codelab in English and in Bahasa Melayu.
+- **OpenPLC users.** A program made in the OpenPLC Editor uploads over the same REST API and is
+  compiled on the QNX target. On QNX the web server runs as its own process, `slm` starts the runtime
+  at boot and restarts it, and any QNX program can read the PLC's I/O under `/dev/openplc`.
+
 ## Install and run
 
 | | |

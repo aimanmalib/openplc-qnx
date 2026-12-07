@@ -35,9 +35,11 @@ Technologies.
 ## Inspiration
 
 In June 2026 BlackBerry QNX and Universiti Kebangsaan Malaysia (UKM) announced that UKM would be the first university
-in ASEAN to integrate QNX Everywhere into its curriculum, with courses expected to start in late 2026. Students who
-learn industrial control also need a PLC to practise on, and PLC lab hardware is expensive. I wanted a PLC lab that
-needs no hardware at all: an open-source PLC on QNX 8.0, running in QEMU on a laptop.
+in ASEAN to integrate QNX Everywhere into its curriculum, with courses expected to start in late 2026, to build skills
+for Industry 5.0 in Malaysia ([press release](https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere)).
+The hackathon page says QNX runs "factory floors", and factory floors run on PLCs. Students who learn industrial
+control need a PLC to practise on, and PLC lab hardware is expensive. I wanted a PLC lab that needs no hardware at
+all: an open-source PLC on QNX 8.0, running in QEMU on a laptop.
 
 ## What it does
 
