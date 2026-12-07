@@ -94,6 +94,29 @@ class FormText(unittest.TestCase):
             self.assertTrue(glob.glob(str(REPO / path)), path)
 
 
+
+class YouTubeDescription(unittest.TestCase):
+    """docs/hantar/youtube-description.txt: pasted as-is into the YouTube upload form."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = (REPO / "docs" / "hantar" / "youtube-description.txt").read_text()
+
+    def test_fits_youtube_limits(self):
+        # YouTube allows 5,000 characters and refuses angle brackets in a description.
+        self.assertLessEqual(len(self.text), 5000)
+        self.assertNotRegex(self.text, r"[<>]")
+
+    def test_names_the_repository_notice_and_trademarks(self):
+        for needed in ("https://github.com/aimanmalib/openplc-qnx", "https://github.com/Autonomy-Logic/openplc-runtime",
+                       "QNX Global Hackathon", "Educational prototype, not for controlling real machinery.",
+                       "OpenPLC is a project of Autonomy Logic.", "QNX is a trademark of BlackBerry Limited."):
+            self.assertIn(needed, self.text)
+
+    def test_has_no_timing_figures(self):
+        # PRD M1: no QNX timing or performance numbers in public material.
+        self.assertNotRegex(self.text, r"\d\s*(?:ms|µs|us|ns|Hz|%)\b")
+
 class Sheet(unittest.TestCase):
     def test_fields_split_and_description_is_between_markers(self):
         title, items = hh.fields(SAMPLE)

@@ -1,0 +1,8 @@
+OpenPLC Runtime v4, an open-source PLC, built and running natively on QNX 8.0. My entry for the QNX Global Hackathon 2026. The video shows the port being installed on the QNX target with one command, the tank demo (a simulated tank, a PLC program that switches the pump, and a web page that draws both), the PLC's inputs and outputs served as files under /dev/openplc by a small QNX resource manager, a refused write to a PLC output, the REST server killed while the PLC core keeps scanning, and the results of OpenPLC's own tests on the port. Every claim in the video links to a log in the repository.
+
+Repository and codelab (English and Bahasa Melayu): https://github.com/aimanmalib/openplc-qnx
+Upstream project: https://github.com/Autonomy-Logic/openplc-runtime
+
+Educational prototype, not for controlling real machinery.
+
+OpenPLC is a project of Autonomy Logic. QNX is a trademark of BlackBerry Limited. This port is not affiliated with or endorsed by BlackBerry.
