@@ -39,3 +39,15 @@ Generated from OpenPLC's own tests on the port. Three plugins are off by choice:
 ![Everything on the right runs on the QNX target, built there from the pinned upstream tag and eight patches.](06-architecture.png)
 
 Everything on the right runs on the QNX target, built there from the pinned upstream tag and eight patches. Source: `README.md · port/qnx/ · plugins/qnx_resmgr/`.
+
+## Upstream's end-to-end test, run on QNX
+
+![OpenPLC's own end-to-end steps against the runtime on the QNX target: upload, compile on the target, run, Modbus, stop. 21 of 21 steps passed.](07-upstream-e2e.png)
+
+OpenPLC's own end-to-end steps against the runtime on the QNX target: upload, compile on the target, run, Modbus, stop. 21 of 21 steps passed. Source: `results/qnx/T3.log · results/qnx/T3.md`.
+
+## A codelab that teaches the resource manager
+
+![Twelve steps, in English and in Bahasa Melayu. Step 7 follows one write through the resource manager's handlers, then you change the C code.](08-codelab.png)
+
+Twelve steps, in English and in Bahasa Melayu. Step 7 follows one write through the resource manager's handlers, then you change the C code. Source: `codelab/en/run-openplc-on-qnx.md · codelab/ms/run-openplc-on-qnx.md`.

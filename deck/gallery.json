@@ -147,6 +147,58 @@
         "client_resmgr": "open, read, write",
         "modbus_core": "reads and writes the image tables"
       }
+    },
+    {
+      "id": "07-upstream-e2e",
+      "kind": "terminal",
+      "title": "Upstream's end-to-end test, run on QNX",
+      "caption": "OpenPLC's own end-to-end steps against the runtime on the QNX target: upload, compile on the target, run, Modbus, stop. 21 of 21 steps passed.",
+      "log": "results/qnx/T3.log",
+      "after": "^# uname -a: QNX",
+      "source": "results/qnx/T3.log · results/qnx/T3.md",
+      "steps": [
+        {
+          "cmd": "",
+          "pick": [
+            "^# uname -a: QNX"
+          ]
+        },
+        {
+          "cmd": "",
+          "pick": [
+            "PASS runtime answers /api/version",
+            "PASS log in as the lab admin",
+            "PASS upload program.zip",
+            "PASS compile on the runtime",
+            "PASS start, status RUNNING"
+          ]
+        },
+        {
+          "cmd": "",
+          "pick": [
+            "PASS Modbus write to a spare coil",
+            "PASS debug WebSocket writes LOW_LEVEL",
+            "PASS stop, status STOPPED"
+          ]
+        },
+        {
+          "cmd": "",
+          "pick": [
+            "PASS final stop",
+            "^exit=0$"
+          ]
+        }
+      ],
+      "columns": 1
+    },
+    {
+      "id": "08-codelab",
+      "kind": "image",
+      "title": "A codelab that teaches the resource manager",
+      "caption": "Twelve steps, in English and in Bahasa Melayu. Step 7 follows one write through the resource manager's handlers, then you change the C code.",
+      "image": "docs/img/codelab-en-step7.png",
+      "crop_top": 0,
+      "source": "codelab/en/run-openplc-on-qnx.md · codelab/ms/run-openplc-on-qnx.md"
     }
   ]
 }
