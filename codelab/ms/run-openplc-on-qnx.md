@@ -10,16 +10,18 @@ status: published
 authors: Aiman Malib
 feedback_link: https://github.com/aimanmalib/openplc-qnx/issues
 
+# Jalankan PLC sumber terbuka atas QNX 8.0 (tanpa perkakasan)
+
+## Gambaran keseluruhan
+Duration: 3:00
+
+English summary: this is the Malay version of the [English codelab](https://github.com/aimanmalib/openplc-qnx/blob/main/codelab/en/run-openplc-on-qnx.md). It has the same steps and the same commands, so you can follow it with the English page open next to it.
+
 <!--
 Malay version of codelab/en/run-openplc-on-qnx.md. Every code block is byte-for-byte the same as in
 the English page (tests/unit/test_codelab_ms.py), so the English T5 run covers these commands too.
 Change a command in the English page first, then copy it here. The term table is in the same folder.
 -->
-
-# Jalankan PLC sumber terbuka atas QNX 8.0 (tanpa perkakasan)
-
-## Gambaran keseluruhan
-Duration: 3:00
 
 Anda akan memasang OpenPLC Runtime v4 atas QNX 8.0 yang berjalan dalam QEMU, memuatkan program
 tangki air yang kecil, dan melihat PLC mengawal pam simulasi. Selepas itu anda akan membaca dan

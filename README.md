@@ -3,7 +3,7 @@
 <h1 align="center">openplc-qnx</h1>
 
 <p align="center"><b>OpenPLC Runtime v4 ported to QNX 8.0</b> · <i>an open-source PLC, built and running natively on QNX</i><br>
-<a href="demo/tank/README.md">▶ Tank demo</a> · <a href="#verify-in-3-steps">Run it</a> · <a href="EVIDENCE.md">Evidence</a> · <a href="codelab/en/run-openplc-on-qnx.md">Codelab</a> · <a href="#limitations">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="demo/tank/README.md">▶ Tank demo</a> · <a href="#verify-in-3-steps">Run it</a> · <a href="EVIDENCE.md">Evidence</a> · <a href="docs/deck.pdf">Slides (PDF)</a> · <a href="codelab/en/run-openplc-on-qnx.md">Codelab</a> · <a href="#limitations">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 <a href="https://github.com/aimanmalib/openplc-qnx/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/openplc-qnx/actions/workflows/ci.yml/badge.svg" alt="CI: host tests, shellcheck, patches apply"></a> <img src="https://img.shields.io/badge/licence-GPL--3.0--only-12261F" alt="Licence: GPL-3.0-only"> <img src="https://img.shields.io/badge/QNX-8.0%20QSTI%20x86__64-E8A23A" alt="Target: QNX 8.0 QSTI x86_64"> <img src="https://img.shields.io/badge/upstream-v4.3.2-12261F" alt="Upstream tag v4.3.2"><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a> for the QNX Global Hackathon 2026</p>
 
@@ -21,6 +21,20 @@ switches the pump, and a web page that draws both.
 - Slides: [`docs/deck.pdf`](docs/deck.pdf) · pictures with captions: [`docs/gallery/`](docs/gallery/README.md)
 
 This is an educational prototype, not for controlling real machinery.
+
+## For judges
+
+One row for each judging criterion and bonus prize. Every row links to the file that shows it, and
+[`EVIDENCE.md`](EVIDENCE.md) maps each claim to a line in a target log.
+
+| Criterion | What I did | Where to look |
+|---|---|---|
+| Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Eight guarded patches, each one from an error seen on the target. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) |
+| Design | One installer with `--dry-run`, one settings file, a tank page served by the target, and "what you should see" after each codelab step. | [Verify in 3 steps](#verify-in-3-steps), [gallery](docs/gallery/README.md), [slides](docs/deck.pdf) |
+| Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, and the same Editor workflow for OpenPLC users. | [Who it helps](#who-it-helps) |
+| Innovation & AI Creativity | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c) |
+| Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log) |
+| Best Codelab | 12 steps in English and Bahasa Melayu. The English commands ran in order on a fresh image (T5). | [English](codelab/en/run-openplc-on-qnx.md), [Bahasa Melayu](codelab/ms/run-openplc-on-qnx.md), [`results/qnx/T5.log`](results/qnx/T5.log) |
 
 ## Verify in 3 steps
 
@@ -169,6 +183,22 @@ walkthrough, with "what you should see" after each step.
 - `scripts/run-tests-qnx.sh` runs upstream's T1 and T2 suites on the target and writes `results/qnx/T1.md` and `T2.md`.
 - `scripts/qnx-t3.sh` runs the end-to-end test; `scripts/qnx-t4.sh` the 30 minute run; `scripts/qnx-t5.sh` the codelab on a fresh image.
 
+## Related work
+
+- Zen-cronic ported the OpenPLC core to QNX 8.0 and sent it upstream on 3 December 2026:
+  [openplc-runtime#287](https://github.com/Autonomy-Logic/openplc-runtime/issues/287),
+  [#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288) and
+  [qnx-ports/build-files#357](https://github.com/qnx-ports/build-files/pull/357). Patches 0002 and 0007
+  here fix the same two problems. They came from errors on my target on 1 December (commit `fb6f5c6`).
+- tsang326 ported the v4.4.0 core with a Modbus plugin to QNX on aarch64 on 4 December:
+  [tsang326/openplc-qnx](https://github.com/tsang326/openplc-qnx).
+- This port started on 29 November (commit `242e291`). It also runs the web server, program upload
+  compiled on the target, the Modbus master, the debug WebSocket, HTTPS, the service under `slm` and
+  `/dev/openplc`.
+
+Upstream is pinned at `v4.3.2`, the last tag before v4.4.0 added a licensing module with a hardware ID
+reader ([136 commits](https://github.com/Autonomy-Logic/openplc-runtime/compare/v4.3.2...v4.4.0)).
+
 ## Upstream and contributions
 
 - Upstream: [Autonomy-Logic/openplc-runtime](https://github.com/Autonomy-Logic/openplc-runtime) at tag
@@ -182,7 +212,7 @@ walkthrough, with "what you should see" after each step.
 - OPC UA, S7comm and EtherCAT are off. After a `kill -9` of the REST server, a later program
   upload can stall until `openplc-ctl restart` (open issue, ADR 0015).
 - QEMU is an emulator. This project makes no timing claims about QNX.
-- No public CI: QNX software cannot run on public CI under its licence, so the target tests run on my laptop.
+- The public CI runs host checks only (unit tests, shellcheck, patches apply). QNX software cannot run on public CI under its licence, so the target tests run on my laptop.
 - The QNX licence used is non-commercial.
 - Educational prototype, not for controlling real machinery.
 
