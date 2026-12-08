@@ -39,94 +39,86 @@ every time.
 QNX is built for that.
 
 11
-00:00:23,550 --> 00:00:25,330
+00:00:23,350 --> 00:00:25,410
 One command installs the port.
 
 12
-00:00:25,340 --> 00:00:26,800
+00:00:25,420 --> 00:00:27,160
 It builds the PLC core and the user's
 
 13
-00:00:26,810 --> 00:00:29,320
+00:00:27,170 --> 00:00:29,470
 program on the target with QNX clang.
 
 14
-00:00:29,330 --> 00:00:30,850
-The service starts.
+00:00:29,480 --> 00:00:32,930
+The service starts under the slm supervisor.
 
 15
-00:00:30,860 --> 00:00:32,730
-The program is built in the official OpenPLC
-
-16
-00:00:32,740 --> 00:00:35,530
-Editor and uploaded over the REST API.
-
-17
-00:00:37,550 --> 00:00:40,940
+00:00:33,550 --> 00:00:36,940
 A small QNX resource manager shows the PLC's
 
-18
-00:00:40,950 --> 00:00:45,300
+16
+00:00:36,950 --> 00:00:41,300
 inputs and outputs as files under /dev/openplc.
 
-19
-00:00:45,310 --> 00:00:46,840
+17
+00:00:41,310 --> 00:00:42,840
 I write 1 to the stop input.
 
-20
-00:00:46,850 --> 00:00:48,360
+18
+00:00:42,850 --> 00:00:44,360
 The PLC holds the pump off.
 
-21
-00:00:48,370 --> 00:00:50,180
+19
+00:00:44,370 --> 00:00:46,180
 Outputs belong to the PLC,
 
-22
-00:00:50,190 --> 00:00:52,490
+20
+00:00:46,190 --> 00:00:48,490
 so a write to them is refused.
 
-23
-00:00:54,150 --> 00:00:56,100
+21
+00:00:49,950 --> 00:00:51,900
 Each service is its own process.
 
-24
-00:00:56,110 --> 00:00:56,910
+22
+00:00:51,910 --> 00:00:52,710
 I kill the REST server.
 
-25
-00:00:56,920 --> 00:00:58,270
+23
+00:00:52,720 --> 00:00:54,070
 The PLC core keeps scanning.
 
-26
-00:00:58,280 --> 00:01:01,330
+24
+00:00:54,080 --> 00:00:57,130
 The supervisor starts the server again.
 
-27
-00:01:03,750 --> 00:01:06,480
+25
+00:01:00,950 --> 00:01:03,680
 OpenPLC's own tests run on the port.
 
-28
-00:01:06,490 --> 00:01:10,400
+26
+00:01:03,690 --> 00:01:07,600
 21 of 21 end-to-end steps,
 
-29
-00:01:10,410 --> 00:01:12,190
+27
+00:01:07,610 --> 00:01:09,390
 6 of 6 C++ test programs,
 
-30
-00:01:12,200 --> 00:01:17,020
+28
+00:01:09,400 --> 00:01:14,220
 and 466 of 489 applicable pytest tests passed.
 
-31
-00:01:17,030 --> 00:01:21,170
+29
+00:01:14,230 --> 00:01:18,370
 Every failure has a written reason.
 
-32
-00:01:22,950 --> 00:01:24,670
+30
+00:01:18,950 --> 00:01:20,670
 The codelab is in English and in Malay.
 
-33
-00:01:24,680 --> 00:01:29,010
+31
+00:01:20,680 --> 00:01:25,010
 Educational prototype, not for controlling real machinery.
 

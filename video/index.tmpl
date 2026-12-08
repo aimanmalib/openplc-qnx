@@ -24,6 +24,21 @@
       #install-a, #install-b { left: 288px; top: 120px; width: 1344px; height: 831px; }
       #t-a, #t-b, #t-c, #t-d, #t-e { left: 64px; top: 150px; width: 1060px; height: 655px; }
       #p-a, #p-b, #p-c { right: 64px; top: 218px; width: 700px; height: 394px; }
+      #vm-page { left: 160px; top: 128px; width: 1500px; height: 760px; }
+      /* kill -9: the terminal on the left, the PIDs it printed on the right (mono = they are data) */
+      .pids { position: absolute; left: 1176px; top: 196px; width: 680px; border-collapse: collapse; }
+      .pids th { font: 600 24px/1.2 var(--fon-teks); color: var(--lembut); text-align: right; padding: 0 0 14px 24px; }
+      .pids th:first-child { text-align: left; padding-left: 0; }
+      .pids td { font: 500 34px/1 var(--fon-mono); color: var(--dakwat); text-align: right; padding: 18px 0 18px 24px;
+                 border-top: 1px solid var(--garis); font-variant-numeric: tabular-nums; }
+      .pids td:first-child { font: 600 30px/1 var(--fon-teks); text-align: left; padding-left: 0; }
+      .pids .new { color: var(--aksen); font-weight: 700; }
+      /* Upstream tests: one row per suite, the figure leads, the file it comes from follows */
+      .tests { position: absolute; left: 200px; top: 250px; width: 1520px; }
+      .tests .row { display: grid; grid-template-columns: 680px 1fr; align-items: baseline; padding: 30px 0 26px; border-top: 1px solid var(--garis); }
+      .tests .n { white-space: nowrap; font: 700 128px/0.9 var(--fon-paparan); letter-spacing: -0.015em; color: var(--dakwat); font-variant-numeric: tabular-nums; }
+      .tests .what { font: 500 40px/1.25 var(--fon-teks); color: var(--dakwat); }
+      .tests .file { display: block; font: 500 26px/1.4 var(--fon-mono); color: var(--lembut); margin-top: 6px; }
       #cl-en, #cl-ms { left: 240px; top: 64px; width: 1440px; height: 810px; }
       .still { position: absolute; left: 240px; top: 64px; width: 1440px; height: 810px; object-fit: contain; }
       .title { position: absolute; left: 200px; top: 300px; }
@@ -48,57 +63,73 @@
       <video id="full-page" class="clip frame" src="assets/tank-page.mp4" data-start="0" data-duration="9.6" data-media-start="16" data-track-index="10" muted playsinline></video>
       <video id="s1-term" class="clip frame" src="assets/tank-term.mp4" data-start="0.8" data-duration="8.8" data-media-start="0" data-track-index="11" muted playsinline></video>
 
-      <!-- 2. Why: title card, then the Editor still -->
+      <!-- 2. Why: title card, then the whole lab in one virtual machine -->
       <div id="s2" class="clip scene" data-start="9.6" data-duration="6" data-track-index="1" data-track-kind="graphics">
         <div class="title"><img src="assets/logo.svg" alt="" /><h1 id="t-h1">{{tajuk}}</h1><p id="t-p">{{slogan}}</p></div>
       </div>
-      <div id="s2b" class="clip scene" data-start="15.6" data-duration="7.6" data-track-index="1" data-track-kind="graphics">
-        <img class="still frame" src="assets/editor.png" alt="" />
-        <div class="src" style="left:240px; top:892px">{{src_editor}}</div>
+      <div id="s2b" class="clip scene" data-start="15.6" data-duration="7.2" data-track-index="1" data-track-kind="graphics">
+        <div class="src" style="left:160px; top:48px; width:1500px">{{src_vm}}</div>
       </div>
+      <video id="vm-page" class="clip frame" src="assets/tank-page.mp4" data-start="15.6" data-duration="7.2" data-media-start="26" data-track-index="9" muted playsinline></video>
 
       <!-- 3. Install: one command on the target -->
-      <div id="s3" class="clip scene" data-start="23.2" data-duration="14" data-track-index="1" data-track-kind="graphics">
+      <div id="s3" class="clip scene" data-start="22.8" data-duration="10.4" data-track-index="1" data-track-kind="graphics">
         <div class="src" style="left:288px; top:60px">{{src_install}}</div>
       </div>
-      <video id="install-a" class="clip frame" src="assets/install.mp4" data-start="23.2" data-duration="10" data-media-start="5" data-track-index="12" muted playsinline></video>
-      <video id="install-b" class="clip frame" src="assets/install.mp4" data-start="33.2" data-duration="4" data-media-start="25" data-track-index="13" muted playsinline></video>
+      <video id="install-a" class="clip frame" src="assets/install.mp4" data-start="22.8" data-duration="6.4" data-media-start="5" data-track-index="12" muted playsinline></video>
+      <video id="install-b" class="clip frame" src="assets/install.mp4" data-start="29.2" data-duration="4" data-media-start="25" data-track-index="13" muted playsinline></video>
 
       <!-- 4. /dev/openplc: terminal and tank page on one clock -->
-      <div id="s4" class="clip scene" data-start="37.2" data-duration="16.4" data-track-index="1" data-track-kind="graphics">
+      <div id="s4" class="clip scene" data-start="33.2" data-duration="16.4" data-track-index="1" data-track-kind="graphics">
         <div class="name" style="left:64px; top:72px">{{name_devfs}}</div>
         <div class="src" style="right:64px; top:630px; width:700px">{{src_page}}</div>
       </div>
-      <video id="t-a" class="clip frame" src="assets/tank-term.mp4" data-start="37.2" data-duration="5" data-media-start="{{ta}}" data-track-index="14" muted playsinline></video>
-      <video id="p-a" class="clip frame" src="assets/tank-page.mp4" data-start="37.2" data-duration="5" data-media-start="{{pa}}" data-track-index="15" muted playsinline></video>
-      <video id="t-b" class="clip frame" src="assets/tank-term.mp4" data-start="42.2" data-duration="6" data-media-start="{{tb}}" data-track-index="16" muted playsinline></video>
-      <video id="p-b" class="clip frame" src="assets/tank-page.mp4" data-start="42.2" data-duration="6" data-media-start="{{pb}}" data-track-index="17" muted playsinline></video>
-      <video id="t-c" class="clip frame" src="assets/tank-term.mp4" data-start="48.2" data-duration="5.4" data-media-start="{{tc}}" data-track-index="18" muted playsinline></video>
-      <video id="p-c" class="clip frame" src="assets/tank-page.mp4" data-start="48.2" data-duration="5.4" data-media-start="{{pc}}" data-track-index="19" muted playsinline></video>
+      <video id="t-a" class="clip frame" src="assets/tank-term.mp4" data-start="33.2" data-duration="5" data-media-start="{{ta}}" data-track-index="14" muted playsinline></video>
+      <video id="p-a" class="clip frame" src="assets/tank-page.mp4" data-start="33.2" data-duration="5" data-media-start="{{pa}}" data-track-index="15" muted playsinline></video>
+      <video id="t-b" class="clip frame" src="assets/tank-term.mp4" data-start="38.2" data-duration="6" data-media-start="{{tb}}" data-track-index="16" muted playsinline></video>
+      <video id="p-b" class="clip frame" src="assets/tank-page.mp4" data-start="38.2" data-duration="6" data-media-start="{{pb}}" data-track-index="17" muted playsinline></video>
+      <video id="t-c" class="clip frame" src="assets/tank-term.mp4" data-start="44.2" data-duration="5.4" data-media-start="{{tc}}" data-track-index="18" muted playsinline></video>
+      <video id="p-c" class="clip frame" src="assets/tank-page.mp4" data-start="44.2" data-duration="5.4" data-media-start="{{pc}}" data-track-index="19" muted playsinline></video>
 
       <!-- 5. Resilience: kill -9 of the REST server -->
-      <div id="s5" class="clip scene" data-start="53.6" data-duration="9.6" data-track-index="1" data-track-kind="graphics">
+      <div id="s5" class="clip scene" data-start="49.6" data-duration="11" data-track-index="1" data-track-kind="graphics">
         <div class="name" style="left:64px; top:72px">{{name_kill}}</div>
-        <div class="src" style="left:1160px; top:150px; width:680px">{{src_kill}}</div>
+        <table class="pids">
+          <thead><tr><th></th><th>{{pid_sebelum}}</th><th class="after">{{pid_selepas}}</th></tr></thead>
+          <tbody>
+            <tr><td>{{pid_teras}}</td><td>{{pid_teras_a}}</td><td class="after">{{pid_teras_b}}</td></tr>
+            <tr><td>{{pid_rest}}</td><td>{{pid_rest_a}}</td><td class="after new">{{pid_rest_b}}</td></tr>
+          </tbody>
+        </table>
+        <div class="src" style="left:1176px; top:470px; width:680px">{{src_kill}}</div>
+        <div class="src" style="left:1176px; top:640px; width:680px; font-size:22px">{{pid_sumber}}</div>
       </div>
-      <video id="t-d" class="clip frame" src="assets/tank-term.mp4" data-start="53.6" data-duration="5" data-media-start="{{td}}" data-track-index="21" muted playsinline></video>
-      <video id="t-e" class="clip frame" src="assets/tank-term.mp4" data-start="58.6" data-duration="4.6" data-media-start="{{te}}" data-track-index="22" muted playsinline></video>
+      <video id="t-d" class="clip frame" src="assets/tank-term.mp4" data-start="49.6" data-duration="5.5" data-media-start="{{td}}" data-track-index="21" muted playsinline></video>
+      <video id="t-e" class="clip frame" src="assets/tank-term.mp4" data-start="55.1" data-duration="5.5" data-media-start="{{te}}" data-track-index="22" muted playsinline></video>
 
       <!-- 6. Upstream tests on the port -->
-      <div id="s6" class="clip scene" data-start="63.2" data-duration="19.2" data-track-index="1" data-track-kind="graphics">
+      <div id="s6" class="clip scene" data-start="60.6" data-duration="13.4" data-track-index="1" data-track-kind="graphics">
+        <div class="name" style="left:200px; top:150px">{{name_tests}}</div>
+        <div class="tests">
+          <div class="row" id="u1"><span class="n">{{u1_n}}</span><span class="what">{{u1_apa}}<span class="file">{{u1_src}}</span></span></div>
+          <div class="row" id="u2"><span class="n">{{u2_n}}</span><span class="what">{{u2_apa}}<span class="file">{{u2_src}}</span></span></div>
+          <div class="row" id="u3"><span class="n">{{u3_n}}</span><span class="what">{{u3_apa}}<span class="file">{{u3_src}}</span></span></div>
+        </div>
+      </div>
+      <div id="s6b" class="clip scene" data-start="74" data-duration="4.6" data-track-index="1" data-track-kind="graphics">
         <img class="still frame" src="assets/status.png" alt="" />
         <div class="src" style="left:240px; top:892px">{{src_status}}</div>
       </div>
 
       <!-- 7. Codelab EN, then BM -->
-      <div id="s7" class="clip scene" data-start="82.4" data-duration="13.6" data-track-index="1" data-track-kind="graphics">
+      <div id="s7" class="clip scene" data-start="78.6" data-duration="9" data-track-index="1" data-track-kind="graphics">
         <div class="src" style="left:240px; top:892px">{{src_codelab}}</div>
       </div>
-      <video id="cl-en" class="clip frame" src="assets/codelab-en.mp4" data-start="82.4" data-duration="6.8" data-media-start="1" data-track-index="23" muted playsinline></video>
-      <video id="cl-ms" class="clip frame" src="assets/codelab-ms.mp4" data-start="89.2" data-duration="6.8" data-media-start="1" data-track-index="24" muted playsinline></video>
+      <video id="cl-en" class="clip frame" src="assets/codelab-en.mp4" data-start="78.6" data-duration="4.5" data-media-start="1" data-track-index="23" muted playsinline></video>
+      <video id="cl-ms" class="clip frame" src="assets/codelab-ms.mp4" data-start="83.1" data-duration="4.5" data-media-start="1" data-track-index="24" muted playsinline></video>
 
       <!-- End card -->
-      <div id="s-end" class="clip scene" data-start="96" data-duration="{{akhir_tempoh}}" data-track-index="1" data-track-kind="graphics">
+      <div id="s-end" class="clip scene" data-start="87.6" data-duration="{{akhir_tempoh}}" data-track-index="1" data-track-kind="graphics">
         <div class="end">
           <h2 id="e-h2">{{tajuk}}</h2>
           <p>{{akhir_repo}}</p>
@@ -116,10 +147,14 @@
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      // The one authored moment: the title wipes in from the left, the line under it follows.
+      // The title wipes in from the left, the line under it follows.
       tl.fromTo("#t-h1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "expo.out" }, 9.8);
       tl.fromTo("#t-p", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 10.3);
-      tl.fromTo("#e-h2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "expo.out" }, 96.1);
+      tl.fromTo("#e-h2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "expo.out" }, 87.7);
+      // kill -9: the After column wipes in when the second pidin prints; each test figure lands as it is spoken.
+      tl.fromTo(".pids .after", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "expo.out" }, 56.0);
+      [["#u1", 64.2], ["#u2", 67.6], ["#u3", 70.5]].forEach(([id, t]) =>
+        tl.fromTo(id, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, t));
       document.querySelectorAll(".cap span").forEach((s) => {
         const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
         tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);

@@ -1,26 +1,34 @@
 {
  "_nota": "Demo video values that change without touching code: length, start of each spoken line (s), caption size, the words on screen ({{key}} in index.tmpl) and the media time of each terminal/page cut (ta..te = tank-term, pa..pc = tank-page; the page runs about 4 s after the terminal). After a change: python3 -P -E ~/hackathon/pakej video bina <repo>",
- "tempoh": 102,
+ "tempoh": 94,
  "sari": {"maks_perkataan": 8, "tanpa": []},
  "suara": [
   {"id": "buka", "mula": 0.8},
   {"id": "sebab", "mula": 10.4},
-  {"id": "pasang", "mula": 23.6},
-  {"id": "devfs", "mula": 37.6},
-  {"id": "tahan", "mula": 54.2},
-  {"id": "ujian", "mula": 63.8},
-  {"id": "tutup", "mula": 83.0}
+  {"id": "pasang", "mula": 23.4},
+  {"id": "devfs", "mula": 33.6},
+  {"id": "tahan", "mula": 50.0},
+  {"id": "ujian", "mula": 61.0},
+  {"id": "tutup", "mula": 79.0}
  ],
  "teks": {
   "tajuk": "OpenPLC Runtime on QNX 8.0",
   "slogan": "An open-source PLC, ported to a real-time operating system, with a tank to control and a lab to learn from.",
   "src_target": "Recorded on the QNX 8.0 target in QEMU: the tank page and a root shell, same clock.",
-  "src_editor": "The official OpenPLC Editor building the tank program (docs/img/editor-tank-build.png).",
+  "src_vm": "The tank is simulated on the same target. QNX runs in a QEMU virtual machine, so the lab needs no PLC hardware.",
   "src_install": "sh port/qnx/install-qnx.sh on the target, then openplc-ctl status (second run on the lab image).",
   "name_devfs": "The PLC's I/O as files: /dev/openplc",
   "src_page": "The tank page on the same target. Stop input held: the pump stays off.",
   "name_kill": "kill -9 the REST server",
   "src_kill": "plc_main keeps its process ID. The slm supervisor starts the REST server again with a new one.",
+  "pid_sebelum": "Before the kill", "pid_selepas": "After",
+  "pid_teras": "plc_main", "pid_teras_a": "18141217", "pid_teras_b": "18141217",
+  "pid_rest": "REST server", "pid_rest_a": "18014240", "pid_rest_b": "19333152",
+  "pid_sumber": "pidin -f an, from the terminal on the left.",
+  "name_tests": "OpenPLC's own tests, run on the port",
+  "u1_n": "21 of 21", "u1_apa": "end-to-end steps against the running runtime", "u1_src": "results/qnx/T3.md",
+  "u2_n": "6 of 6", "u2_apa": "C++ test programs", "u2_src": "results/qnx/T1.md",
+  "u3_n": "466 of 489", "u3_apa": "applicable pytest tests", "u3_src": "results/qnx/T2.md",
   "src_status": "Upstream OpenPLC tests on the port. Every failure has a written reason: results/status-port.md.",
   "src_codelab": "The codelab, in English and in Malay: docs/codelab/.",
   "akhir_prototaip": "Educational prototype, not for controlling real machinery.",
@@ -31,7 +39,7 @@
   "ta": "11", "pa": "15",
   "tb": "40", "pb": "44",
   "tc": "64.5", "pc": "68.5",
-  "td": "75",
-  "te": "85.6"
+  "td": "74.5",
+  "te": "93.5"
  }
 }
