@@ -4,7 +4,7 @@
 
 <p align="center"><b>OpenPLC Runtime v4 ported to QNX 8.0</b> · <i>an open-source PLC, built and running natively on QNX</i><br>
 <a href="demo/tank/README.md">▶ Tank demo</a> · <a href="#verify-in-3-steps">Run it</a> · <a href="EVIDENCE.md">Evidence</a> · <a href="codelab/en/run-openplc-on-qnx.md">Codelab</a> · <a href="#limitations">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
-<img src="https://img.shields.io/badge/licence-GPL--3.0--only-12261F" alt="Licence: GPL-3.0-only"> <img src="https://img.shields.io/badge/QNX-8.0%20QSTI%20x86__64-E8A23A" alt="Target: QNX 8.0 QSTI x86_64"> <img src="https://img.shields.io/badge/upstream-v4.3.2-12261F" alt="Upstream tag v4.3.2"><br>
+<a href="https://github.com/aimanmalib/openplc-qnx/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/openplc-qnx/actions/workflows/ci.yml/badge.svg" alt="CI: host tests, shellcheck, patches apply"></a> <img src="https://img.shields.io/badge/licence-GPL--3.0--only-12261F" alt="Licence: GPL-3.0-only"> <img src="https://img.shields.io/badge/QNX-8.0%20QSTI%20x86__64-E8A23A" alt="Target: QNX 8.0 QSTI x86_64"> <img src="https://img.shields.io/badge/upstream-v4.3.2-12261F" alt="Upstream tag v4.3.2"><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a> for the QNX Global Hackathon 2026</p>
 
 I ported OpenPLC Runtime v4, an open-source PLC, to QNX 8.0. It builds on the target with QNX's own

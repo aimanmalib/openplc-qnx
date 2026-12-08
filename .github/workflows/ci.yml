@@ -1,0 +1,35 @@
+# Host-only checks. No target software, images or SDK run here, and no secrets
+# are used: the target build and the T1-T4 runs happen on a licensed lab machine
+# and their logs are committed under results/.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests/unit -t . -v
+
+      - name: shellcheck (errors)
+        run: |
+          command -v shellcheck >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q shellcheck; }
+          shellcheck --version | head -2
+          git ls-files -z '*.sh' | xargs -0 shellcheck -S error
+
+      - name: Patches apply on the pinned upstream tag
+        env:
+          UPSTREAM_DIR: ${{ runner.temp }}/upstream
+        run: |
+          bash scripts/fetch-upstream.sh
+          bash scripts/apply-patches.sh
