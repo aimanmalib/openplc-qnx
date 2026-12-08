@@ -1,7 +1,14 @@
 [
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nOpenPLC Runtime v4 on QNX 8.0\n\nAn open-source PLC, built and running natively on QNX, with its inputs and outputs served as QNX files.\n\nThe tank demo page, served by the QNX target\n\nCategory: Open-Source Contribution & Ports. Built in Malaysia by Aiman Malib.\n\nUpstream, referenced by URL: https://github.com/Autonomy-Logic/openplc-runtime\n\nEducational prototype, not for controlling real machinery.",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nOpenPLC Runtime v4 on QNX 8.0\n\nAn open-source PLC, built and running natively on QNX, with its inputs and outputs served as QNX files.\n\nThe tank demo page, served by the QNX target\n\nCategory: Open-Source Contribution & Ports. Built in Malaysia by Aiman Malib.\n\nVideo (94 s): https://youtu.be/6ifJYl9n8uo\n\nUpstream, referenced by URL: https://github.com/Autonomy-Logic/openplc-runtime\n\nEducational prototype, not for controlling real machinery.",
   "links": [
+   {
+    "href": "https://youtu.be/6ifJYl9n8uo",
+    "x": 287.984375,
+    "y": 851.21875,
+    "w": 334.90625,
+    "h": 30
+   },
    {
     "href": "https://github.com/Autonomy-Logic/openplc-runtime",
     "x": 498.03125,
