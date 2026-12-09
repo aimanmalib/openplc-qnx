@@ -124,7 +124,7 @@ inputs and outputs.
 
 **Potential Impact.** A free PLC lab for QNX courses like UKM's, with a Bahasa Melayu codelab.
 
-**Innovation & AI Creativity.** The port uses what QNX offers, not a Linux copy. PLC I/O is a set of files under
+**Innovation.** The port uses what QNX offers, not a Linux copy. PLC I/O is a set of files under
 `/dev/openplc`, served by a resource manager on a fixed-priority channel (`_NTO_CHF_FIXED_PRIORITY`). `slm` starts
 the runtime at boot and restarts it after a crash. Started with `on -u` and four abilities, the runtime needs no root
 process (six cases tested). A QNX branch pins PLC threads with `ThreadCtl` run masks.

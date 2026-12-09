@@ -71,11 +71,13 @@ class FormText(unittest.TestCase):
             self.assertIn(h, headings)
         # ADR 0026: the text follows the event rules, which ask for no section on tools.
         self.assertNotIn("Use of AI tools", headings)
-        innovation = self.desc.split("**Innovation & AI Creativity.**", 1)[1]
+        innovation = self.desc.split("**Innovation.**", 1)[1]
         for mechanism in ("/dev/openplc", "_NTO_CHF_FIXED_PRIORITY", "slm", "on -u", "ThreadCtl"):
             self.assertIn(mechanism, innovation)
-        for c in ("Technological Implementation", "Design", "Potential Impact", "Innovation & AI Creativity"):
+        for c in ("Technological Implementation", "Design", "Potential Impact", "Innovation"):
             self.assertIn(f"**{c}.**", self.desc)
+        # ADR 0028: the description names no tools and uses the short label for the fourth criterion.
+        self.assertIsNone(re.search(r"\bAI\b", self.desc))
 
     def test_description_carries_the_prototype_line_and_the_upstream_url(self):
         self.assertIn("Educational prototype, not for controlling real machinery.", self.desc)
