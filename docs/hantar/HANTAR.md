@@ -37,7 +37,7 @@ Technologies.
 ## Inspiration
 
 In June 2026 BlackBerry QNX and Universiti Kebangsaan Malaysia (UKM) announced that UKM would be the first university
-in ASEAN to integrate QNX Everywhere into its curriculum, with courses expected to start in late 2026, to build skills
+in ASEAN to integrate QNX Everywhere into its curriculum, to build skills
 for Industry 5.0 in Malaysia ([press release](https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere)).
 The hackathon page says QNX runs "factory floors", and factory floors run on PLCs. Students learn control on PLC lab
 hardware, and that hardware is expensive. I wanted an open-source PLC that a student can run on QNX with only a laptop.
@@ -64,17 +64,21 @@ v4.3.2, because v4.4.0 adds a licensing module with a hardware ID. The port is 8
 error I saw on the target and is guarded, so Linux builds do not change. One script with one settings file builds
 everything on the guest.
 
-Two other ports of the OpenPLC core to QNX appeared on 3 and 4 December. This one started on 29 November, and it also
-runs the web server and program upload.
+## Other OpenPLC work on QNX
+
+Two other people ported OpenPLC to QNX 8.0 in the same week, and I credit both. Zen-cronic cross-built the v4.4.0
+core and sent the first QNX changes upstream (openplc-runtime #286, #287, #288, #293 and qnx-ports/build-files#357).
+tsang326 cross-built v4.4.0 for aarch64 with a Modbus TCP plugin and ran 12 published programs, 7 unchanged.
+
+What this entry adds: the whole runtime built on the target with QNX's own clang, including the web server and Editor
+upload; PLC I/O as files under `/dev/openplc`; `slm` start and restart; OpenPLC's own suites run on the target; and a
+codelab in English and Bahasa Melayu.
 
 ## Evidence of QNX use
 
-- `plugins/qnx_resmgr/qnx_resmgr_dev.c`: `resmgr_attach`, `io_read`, `io_write`, a fixed-priority channel, a
-  `SCHED_RR` thread.
-- `patches/0008-*.patch`: CPU affinity with `ThreadCtl_r(_NTO_TCTL_RUNMASK)`.
-- `port/qnx/openplc-ctl.sh`, `install-qnx.sh`: `slmctl`, `on -d`, `ln -sP`, start at boot under `slm`.
-- `scripts/qnx-nonroot.sh`: the runtime as a non-root user with `on -u` and four abilities.
-- `results/qnx/`: every target log starts with `uname -a`, like the first shot of the video.
+`plugins/qnx_resmgr/qnx_resmgr_dev.c` (resource manager), `patches/0008-*.patch` (`ThreadCtl`),
+`port/qnx/openplc-ctl.sh` (`slm`) and `scripts/qnx-nonroot.sh` (`on -u`). Every log in `results/qnx/` starts with the
+target's `uname -a`.
 
 ## Tested on the target
 
@@ -124,7 +128,7 @@ inputs and outputs.
 
 **Potential Impact.** A free PLC lab for QNX courses like UKM's, with a Bahasa Melayu codelab.
 
-**Innovation.** The port uses what QNX offers, not a Linux copy. PLC I/O is a set of files under
+**Innovation.** PLC I/O is a set of files under
 `/dev/openplc`, served by a resource manager on a fixed-priority channel (`_NTO_CHF_FIXED_PRIORITY`). `slm` starts
 the runtime at boot and restarts it after a crash. Started with `on -u` and four abilities, the runtime needs no root
 process (six cases tested). A QNX branch pins PLC threads with `ThreadCtl` run masks.

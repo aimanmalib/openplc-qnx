@@ -79,6 +79,18 @@ class FormText(unittest.TestCase):
         # ADR 0028: the description names no tools and uses the short label for the fourth criterion.
         self.assertIsNone(re.search(r"\bAI\b", self.desc))
 
+    def test_other_qnx_ports_are_credited_in_the_readme_and_the_description(self):
+        readme = (REPO / "README.md").read_text()
+        for text in (readme, self.desc):
+            self.assertIn("## Other OpenPLC work on QNX", text)
+            for who in ("Zen-cronic", "tsang326", "What this entry adds"):
+                self.assertIn(who, text)
+            # Credit, not a race: no claim to be the first or the only port.
+            self.assertIsNone(re.search(r"\b(first|only) (port|OpenPLC)", text, re.I))
+        for link in ("openplc-runtime/pull/288", "openplc-runtime/pull/293", "openplc-runtime/issues/287",
+                     "build-files/pull/357", "github.com/tsang326/openplc-qnx"):
+            self.assertIn(link, readme)
+
     def test_description_carries_the_prototype_line_and_the_upstream_url(self):
         self.assertIn("Educational prototype, not for controlling real machinery.", self.desc)
         self.assertIn("https://github.com/Autonomy-Logic/openplc-runtime", self.fields["Links"])

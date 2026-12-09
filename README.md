@@ -184,18 +184,30 @@ walkthrough, with "what you should see" after each step.
 - `scripts/run-tests-qnx.sh` runs upstream's T1 and T2 suites on the target and writes `results/qnx/T1.md` and `T2.md`.
 - `scripts/qnx-t3.sh` runs the end-to-end test; `scripts/qnx-t4.sh` the 30 minute run; `scripts/qnx-t5.sh` the codelab on a fresh image.
 
-## Related work
+## Other OpenPLC work on QNX
 
-- Zen-cronic ported the OpenPLC core to QNX 8.0 and sent it upstream on 3 December 2026:
-  [openplc-runtime#287](https://github.com/Autonomy-Logic/openplc-runtime/issues/287),
-  [#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288) and
-  [qnx-ports/build-files#357](https://github.com/qnx-ports/build-files/pull/357). Patches 0002 and 0007
-  here fix the same two problems. They came from errors on my target on 1 December (commit `fb6f5c6`).
-- tsang326 ported the v4.4.0 core with a Modbus plugin to QNX on aarch64 on 4 December:
-  [tsang326/openplc-qnx](https://github.com/tsang326/openplc-qnx).
-- This port started on 29 November (commit `242e291`). It also runs the web server, program upload
-  compiled on the target, the Modbus master, the debug WebSocket, HTTPS, the service under `slm` and
-  `/dev/openplc`.
+Two other people ported OpenPLC to QNX 8.0 in the same week, and Zen-cronic sent the first QNX
+changes upstream. Each cell for their work comes from their own README or pull request.
+
+| | [Zen-cronic](https://github.com/Autonomy-Logic/openplc-runtime/pull/288) | [tsang326/openplc-qnx](https://github.com/tsang326/openplc-qnx) | This entry |
+|---|---|---|---|
+| Started | 3 December (issue #287, PR #288) | 4 December (first commit) | 29 November (commit `242e291`) |
+| OpenPLC version | v4.4.0 (`4bae930`) and `development` | v4.4.0 | v4.3.2 (`9fb5e1a`) |
+| CPU | x86_64 and aarch64le built, x86_64 run | aarch64le | x86_64 |
+| Built where | on a Linux host with `qcc` | on a Linux host with `qcc` | on the QNX target with its own clang |
+| I/O | a test plugin that reads files (not in the PR) | a native Modbus TCP plugin | `/dev/openplc` resource manager, Modbus TCP, REST, debug WebSocket |
+| Web server and Editor upload | not included | not included; programs built on a host | included; uploads compiled on the target |
+| Tests on QNX | upstream's host tests, 26 of 26 programs (#293) | 12 published programs, 7 run unchanged | upstream's suites: T3 21 of 21, C++ 6 of 6, pytest 466 of 489 |
+| Delivered as | upstream PRs [#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288), [#293](https://github.com/Autonomy-Logic/openplc-runtime/pull/293); issues [#286](https://github.com/Autonomy-Logic/openplc-runtime/issues/286), [#287](https://github.com/Autonomy-Logic/openplc-runtime/issues/287); [qnx-ports/build-files#357](https://github.com/qnx-ports/build-files/pull/357) | its own repository, GPL-3.0 | this repository; upstream changes prepared |
+
+Patches 0002 and 0007 here fix the same two problems as Zen-cronic's `prctl` guard and #288. They came
+from errors on my target on 1 December (commit `fb6f5c6`).
+
+**What this entry adds.** The whole runtime is built on the QNX target with QNX's own clang, not
+cross-built, including the web server and program upload from the OpenPLC Editor. A resource manager
+serves the PLC's I/O as files under `/dev/openplc`. `slm` starts the runtime at boot and restarts the
+web server after a `kill -9`. OpenPLC's own T1, T2 and T3 suites run on the target, and a codelab in
+English and Bahasa Melayu takes a student from a fresh image to a running tank.
 
 Upstream is pinned at `v4.3.2`, the last tag before v4.4.0 added a licensing module with a hardware ID
 reader ([136 commits](https://github.com/Autonomy-Logic/openplc-runtime/compare/v4.3.2...v4.4.0)).
