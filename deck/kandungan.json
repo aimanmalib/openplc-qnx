@@ -53,7 +53,7 @@
       "id": "devfs",
       "jenis": "biasa",
       "tajuk": "PLC inputs and outputs as QNX files",
-      "kriteria": "Innovation & AI Creativity",
+      "kriteria": "Innovation",
       "lead": "The qnx_resmgr plugin is a QNX resource manager inside the runtime. Any program, even a shell script, can be a sensor.",
       "poin": [
         "resmgr_attach with io_read and io_write handlers serves status, ix, qx, iw and qw.",
@@ -135,7 +135,7 @@
       "id": "qnx",
       "jenis": "biasa",
       "tajuk": "QNX-specific",
-      "kriteria": "Innovation & AI Creativity",
+      "kriteria": "Innovation",
       "lead": "The port uses what QNX offers, not a Linux copy. Each mechanism lives in a file you can read.",
       "poin": [
         "Resource manager: PLC I/O as files under /dev/openplc, served on a fixed-priority channel (_NTO_CHF_FIXED_PRIORITY). plugins/qnx_resmgr/qnx_resmgr_dev.c",
