@@ -4,7 +4,8 @@
 #
 #   scripts/qnx-advisor.sh [log-name]      default advisor
 #
-# Steps: copy the committed tree to the target; upload the tank program with conf/qnx_resmgr.json
+# Steps: copy the committed tree to the target and build the qnx_resmgr plugin there (the copy
+# replaces the directory that holds the built library); upload the tank program with conf/qnx_resmgr.json
 # at mode OPENPLC_ADVISOR_DEVFS_MODE (any user may read, only root writes) and conf/modbus_master.json
 # dropped; run demo/advisor/tests/advisor-scenarios.sh as root (it starts the plant and runs the
 # advisor as OPENPLC_ADVISOR_ID); then upload the usual 0660 bundle again.
@@ -61,6 +62,9 @@ rc=0
   echo
   echo "## upload the tank program with /dev/openplc at mode $OPENPLC_ADVISOR_DEVFS_MODE (REST API through an SSH tunnel)"
   qnx_push_repo
+  { echo "DIR='$OPENPLC_PORT_DIR/plugins/qnx_resmgr'; SRC='$OPENPLC_PREFIX'; CC='$OPENPLC_CC'"
+    echo 'make -C "$DIR" OPENPLC_SRC="$SRC" CC="$CC" clean libqnx_resmgr.so >/dev/null && echo "built $DIR/libqnx_resmgr.so"'
+  } | qnx_root || rc=$?
   qnx_https_tunnel
   python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
     --payload "$work/advisor.zip" --hold "$HOLD_S" || rc=$?
