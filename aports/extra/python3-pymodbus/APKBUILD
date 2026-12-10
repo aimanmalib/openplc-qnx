@@ -14,8 +14,8 @@ makedepends="
     python3-wheel
     "
 # The upstream suite needs pytest-asyncio and pytest-timeout (pyproject.toml
-# "development" extra). Neither is packaged for QNX yet, so the suite cannot be
-# collected here. On the target the package was checked with a Modbus TCP
+# "development" extra). pytest-timeout is in extra; pytest-asyncio is not merged
+# yet (qnx-ports/aports#819), so the suite cannot be collected here. On the target the package was checked with a Modbus TCP
 # client/server round trip, and the release's test/ directory was run against
 # the installed package in a venv that adds only those two tools.
 options="!check"

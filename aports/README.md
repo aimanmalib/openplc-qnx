@@ -48,8 +48,8 @@ and `tests/apk/smoke.py python3-dotenv` still checks the upstream package.
   into its own venv with pip, so this package does not replace that pin; it makes pymodbus
   available to other QNX users.
 - Source is the GitHub release archive (it has `test/` and `examples/`; the PyPI sdist does not).
-- `options="!check"`: the suite needs `pytest-asyncio` and `pytest-timeout`, which are not
-  packaged for QNX. Instead, `scripts/qnx-pymodbus-suite.sh` runs the release's `test/`
+- `options="!check"`: the suite needs `pytest-asyncio` and `pytest-timeout`. `pytest-timeout` is
+  in `extra` now; `pytest-asyncio` is still an open pull request (qnx-ports/aports#819, 10 Dec 2026). Instead, `scripts/qnx-pymodbus-suite.sh` runs the release's `test/`
   directory against the installed package in a throwaway venv where pip adds only those two
   tools (versions from the release's `pyproject.toml`). The simulator tests are left out
   because they need `aiohttp`, which is not packaged for QNX either; the package still installs
