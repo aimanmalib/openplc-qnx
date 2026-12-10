@@ -26,7 +26,9 @@ be recorded, and there is still no recorded OpenPLC Editor clip.
   - the eight patch titles, three of them with their reason;
   - the three recipes with their logs and where each one stands upstream.
 - The install scene stops before the `showmem` line appears and resumes after the build lines that
-  print durations have scrolled away. No timing figure from the target is on screen.
+  print durations have scrolled away. No timing figure from the target is on screen. The `showmem`
+  line is on screen from media 10.57 s of the install take (measured frame by frame), so the first
+  cut covers media 3.6–10.4 s; a cut ending at 10.6 s left it visible for one frame.
 - Where each recipe stands upstream is a word in `video/filem.json` (`h1_keadaan` to `h3_keadaan`),
   not in the narration. When a pull request opens or merges, only that word changes and the video is
   built again; the spoken line stays true either way.

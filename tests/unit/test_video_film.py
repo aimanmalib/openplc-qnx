@@ -99,11 +99,11 @@ class Version3(unittest.TestCase):
             self.assertIn("{{p%d}}" % i, TMPL)
 
     def test_install_cut_skips_the_showmem_lines(self):
-        # install.mp4: the showmem error is on screen from about 11 s and the cmake lines with
-        # durations scroll off at about 26 s (frames checked for ADR 0030)
+        # install.mp4: the showmem error is on screen from media 10.57 s (measured frame by frame;
+        # 10.4 s is clean) and the cmake lines with durations scroll off at about 26 s (ADR 0030)
         a = re.search(r'id="install-a"[^>]*data-duration="([\d.]+)" data-media-start="([\d.]+)"', TMPL)
         b = re.search(r'id="install-b"[^>]*data-duration="([\d.]+)" data-media-start="([\d.]+)"', TMPL)
-        self.assertLessEqual(float(a.group(2)) + float(a.group(1)), 10.6 + 1e-6)
+        self.assertLessEqual(float(a.group(2)) + float(a.group(1)), 10.45)
         self.assertGreaterEqual(float(b.group(2)), 26.4)
 
     def test_code_face_is_embedded(self):
