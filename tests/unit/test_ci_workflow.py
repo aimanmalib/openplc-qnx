@@ -12,9 +12,10 @@ class CiWorkflowTest(unittest.TestCase):
     def setUp(self):
         self.text = CI.read_text(encoding="utf-8")
 
-    def test_runs_the_three_host_checks(self):
+    def test_runs_the_host_checks(self):
         for needle in ("unittest discover -s tests/unit", "shellcheck -S error",
-                       "scripts/fetch-upstream.sh", "scripts/apply-patches.sh"):
+                       "scripts/fetch-upstream.sh", "scripts/apply-patches.sh",
+                       "tests/host/log-stall.sh"):
             self.assertIn(needle, self.text)
 
     def test_triggers_and_read_only_token(self):

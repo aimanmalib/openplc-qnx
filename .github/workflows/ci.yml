@@ -33,3 +33,8 @@ jobs:
         run: |
           bash scripts/fetch-upstream.sh
           bash scripts/apply-patches.sh
+
+      - name: Logger never blocks on a stalled connection (patch 0009, host build)
+        env:
+          UPSTREAM_DIR: ${{ runner.temp }}/upstream
+        run: bash tests/host/log-stall.sh

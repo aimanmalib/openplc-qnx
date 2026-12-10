@@ -91,8 +91,11 @@ class Version3(unittest.TestCase):
         self.assertIn("top: calc(10 * 1.5em); height: 3em;", TMPL)
 
     def test_patch_titles_are_the_patches_in_order(self):
-        files = sorted(p.name for p in (ROOT / "patches").glob("0*.patch"))
-        self.assertEqual(len(files), 8)
+        # version 3 shows the eight patches that make the runtime build and run; patch 0009
+        # (ADR 0032) came after the video and is named in the README, not in the film
+        files = sorted(p.name for p in (ROOT / "patches").glob("0*.patch"))[:8]
+        self.assertEqual(files[-1][:4], "0008")
+        self.assertNotIn("p9", FILM["teks"])
         for i, name in enumerate(files, 1):
             title = FILM["teks"]["p%d" % i]
             self.assertTrue(title.startswith(name[:4] + " "), title)
