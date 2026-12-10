@@ -44,6 +44,21 @@ class EvidenceTest(unittest.TestCase):
             if line is not None:
                 self.assertLessEqual(line, len(target.read_text().splitlines()), f"{path}:{line}")
 
+    def test_cited_pass_lines_share_a_word_with_their_row(self):
+        """A cited `PASS …` log line names what the row claims (PL-58: range checks pass on a wrong line)."""
+        word = re.compile(r"[a-z][a-z0-9_]{4,}")
+        checked = 0
+        for row in (REPO / "EVIDENCE.md").read_text().splitlines():
+            claims = set(word.findall(row.lower()))
+            for path, line in references(row):
+                if line is None or "*" in path or not path.startswith("results/"):
+                    continue
+                text = (REPO / path).read_text().splitlines()[line - 1]
+                if text.startswith("PASS "):
+                    checked += 1
+                    self.assertTrue(set(word.findall(text.lower())) & claims, f"{path}:{line} {text}")
+        self.assertGreater(checked, 0)
+
     def test_reference_parser_reads_short_lines(self):
         refs = references("| x | `results/qnx/a.log:3`, `:9` |")
         self.assertEqual(refs, [("results/qnx/a.log", 3), ("results/qnx/a.log", 9)])
