@@ -1,5 +1,5 @@
 {
-  "_about": "Third-party OpenPLC programs for the compatibility matrix (scripts/compat-build.sh, scripts/qnx-compat.sh). Not vendored: each file is fetched at the pinned commit into the state folder and checked against sha256. Licence = the repository's SPDX id from the GitHub API.",
+  "_about": "Third-party OpenPLC programs for the compatibility matrix (scripts/compat-build.sh, scripts/qnx-compat.sh). Not vendored: each file is fetched at the pinned commit into the state folder and checked against sha256. Licence = the repository's SPDX id from the GitHub API. An optional note explains a known cause of a failure, from reading the generated code or the Editor log.",
   "programs": [
     {
       "id": "strucpp-blink",
@@ -47,7 +47,8 @@
       "commit": "4cb500d5a8881b784a2b8b5ad38181f33be45a54",
       "path": "OpenPLC/config/script.st",
       "license": "MPL-2.0",
-      "sha256": "e2a2eb5d91e91a808e49e6a5d83f7a03e7f0624fc77575ad61d584d4dcb2860f"
+      "sha256": "e2a2eb5d91e91a808e49e6a5d83f7a03e7f0624fc77575ad61d584d4dcb2860f",
+      "note": "cause: the program declares BOOL variables at word addresses (%QW100, %QW101); Editor v4 checks address sizes, OpenPLC v3 did not"
     },
     {
       "id": "openplc-v2-blank",
@@ -71,7 +72,8 @@
       "commit": "1af07bd4a5cb83f345131c78b1df228ebf39acc1",
       "path": "plc_prog.st",
       "license": "GPL-3.0",
-      "sha256": "b21e1385bbeacac2f663c76f7fc9aea6c56b74fc1ee04e84021ff918d8e9860a"
+      "sha256": "b21e1385bbeacac2f663c76f7fc9aea6c56b74fc1ee04e84021ff918d8e9860a",
+      "note": "cause: the function block is SFC text (INITIAL_STEP), which the Editor v4 ST parser does not accept"
     },
     {
       "id": "grficsv3-main",
@@ -87,7 +89,8 @@
       "commit": "56639c786a2643065a4d60452ed2f0b42f773aaa",
       "path": "hmi_vm/HMI/simplified_te.st",
       "license": "GPL-3.0",
-      "sha256": "11ed70c8f10f8c216bfa765c83c182df4f41ce31ee39bbb3d9d4809420b5bb9a"
+      "sha256": "11ed70c8f10f8c216bfa765c83c182df4f41ce31ee39bbb3d9d4809420b5bb9a",
+      "note": "cause: the program's function block flow_control has the same name as FLOW_CONTROL in the OSCAT Basic library that Editor v4 adds to every build, so generated.hpp defines the class twice; not specific to QNX"
     }
   ]
 }

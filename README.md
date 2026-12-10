@@ -31,7 +31,7 @@ to a line in a target log.
 
 | Criterion | What I did | Where to look |
 |---|---|---|
-| Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Nine guarded patches, each one from an error seen on the target. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) · evidence [E2](#e2), [E3](#e3), [E4](#e4), [E5](#e5) |
+| Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Nine guarded patches, each one from an error seen on the target. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) · evidence [E2](#e2), [E3](#e3), [E4](#e4), [E5](#e5), [E10](#e10) |
 | Design | One installer with `--dry-run`, one settings file, a tank page served by the target, and "what you should see" after each codelab step. | [Verify in 3 steps](#verify-in-3-steps), [gallery](docs/gallery/README.md), [slides](docs/deck.pdf), [Reproduce](#reproduce-install-and-run) · evidence [E6](#e6), [E7](#e7) |
 | Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, and the same Editor workflow for OpenPLC users. | [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
 | Innovation | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c) · evidence [E8](#e8) |
@@ -81,6 +81,9 @@ These are results of OpenPLC's own tests on my port:
 - 30 minute run (T4): the tank program stayed `RUNNING`, with no watchdog fault.
 - Fresh image (T5): the English codelab's commands, run in order on a fresh QSTI image, end with
   the tank running.
+- Third-party programs: 8 of 11 OpenPLC programs from public, licensed repositories built with
+  the Editor, compiled on the target and ran. The other 3 fail before the port: two in the Editor,
+  one on a name clash in the Editor's generated code ([`results/qnx/compat.md`](results/qnx/compat.md)).
 
 ## Evidence index
 
@@ -99,6 +102,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e7"></a>E7 | The installer on a fresh image; `slm` restarts the server after `kill -9` and starts it after a reboot | [install-bersih.log](results/qnx/install-bersih.log) |
 | <a name="e8"></a>E8 | `/dev/openplc`: files, values and errors; two clients at once; the tank runs through it | [resmgr-fungsi.log](results/qnx/resmgr-fungsi.log), [resmgr-tekanan.log](results/qnx/resmgr-tekanan.log), [tangki-devfs.log](results/qnx/tangki-devfs.log) |
 | <a name="e9"></a>E9 | The runtime as a non-root user with four abilities; without any one of them, one feature fails (the service itself still runs as root) | [tanpa-root.log](results/qnx/tanpa-root.log) |
+| <a name="e10"></a>E10 | Third-party OpenPLC programs: 8 of 11 build, compile on the target and run; each failure has its cause | [compat.md](results/qnx/compat.md), [compat.log](results/qnx/compat.log) |
 
 ## Why QNX for a PLC
 
@@ -228,6 +232,7 @@ ports. The installer is idempotent: run it again and each step reports that its 
 ## Tests
 
 - `python3 -m unittest discover -s tests/unit -t .` runs the host unit tests.
+- `python3 scripts/compat.py build` then `scripts/qnx-compat.sh` runs the third-party programs in `tests/compat/programs.json` on the target.
 - `scripts/run-tests-qnx.sh` runs upstream's T1 and T2 suites on the target and writes `results/qnx/T1.md` and `T2.md`.
 - `scripts/qnx-t3.sh` runs the end-to-end test; `scripts/qnx-t4.sh` the 30 minute run; `scripts/qnx-t5.sh` the codelab on a fresh image.
 

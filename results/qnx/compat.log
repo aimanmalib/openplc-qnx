@@ -1,0 +1,83 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 159e02613cbba370594cddf5650607c594bb9fb0
+# utc: 2026-12-10T23:17:25Z
+# Compatibility matrix: third-party OpenPLC programs built with the Editor, run on the QNX target.
+# Educational prototype, not for controlling real machinery.
+
+log in as the stored admin: HTTP 200
+program strucpp-blink (Autonomy-Logic/STruCpp examples/blink.st @ ea008e1f64ad)
+  PASS Editor build: program.zip
+  PASS upload: HTTP 200
+  PASS compile on the runtime: status=SUCCESS exit_code=0
+  PASS start, status RUNNING: STATUS:RUNNING
+  PASS still RUNNING after 5 s: STATUS:RUNNING
+  PASS debug WebSocket MD5 = payload: GET_MD5 8f1792d2faaffc682850b05692bc797e (payload 8f1792d2faaffc682850b05692bc797e)
+  PASS stop, status STOPPED: STATUS:STOPPED
+program strucpp-motor (Autonomy-Logic/STruCpp examples/motor_control.st @ ea008e1f64ad)
+  PASS Editor build: program.zip
+  PASS upload: HTTP 200
+  PASS compile on the runtime: status=SUCCESS exit_code=0
+  PASS start, status RUNNING: STATUS:RUNNING
+  PASS still RUNNING after 5 s: STATUS:RUNNING
+  PASS debug WebSocket MD5 = payload: GET_MD5 113c0741db7990daa53a123892ea7472 (payload 113c0741db7990daa53a123892ea7472)
+  PASS stop, status STOPPED: STATUS:STOPPED
+program cybics (mniedermaier/CybICS software/OpenPLC/cybICS.st @ e487370feb9e)
+  PASS Editor build: program.zip
+  PASS upload: HTTP 200
+  PASS compile on the runtime: status=SUCCESS exit_code=0
+  PASS start, status RUNNING: STATUS:RUNNING
+  PASS still RUNNING after 5 s: STATUS:RUNNING
+  PASS debug WebSocket MD5 = payload: GET_MD5 06f91af69d69cc454f0150a2c637769a (payload 06f91af69d69cc454f0150a2c637769a)
+  PASS stop, status STOPPED: STATUS:STOPPED
+program ot-testbed-heater (Fraunhofer-AISEC/ot-security-testbed PLC/PLC-Programs/heater.st @ 5ab5285d9802)
+  PASS Editor build: program.zip
+  PASS upload: HTTP 200
+  PASS compile on the runtime: status=SUCCESS exit_code=0
+  PASS start, status RUNNING: STATUS:RUNNING
+  PASS still RUNNING after 5 s: STATUS:RUNNING
+  PASS debug WebSocket MD5 = payload: GET_MD5 481eaf8c49a6d5e8f1891a17966351e0 (payload 481eaf8c49a6d5e8f1891a17966351e0)
+  PASS stop, status STOPPED: STATUS:STOPPED
+program lidite-trip (CSecLab/LiDiTE config/openplc/trip.st @ e6e0f86792bb)
+  PASS Editor build: program.zip
+  PASS upload: HTTP 200
+  PASS compile on the runtime: status=SUCCESS exit_code=0
+  PASS start, status RUNNING: STATUS:RUNNING
+  PASS still RUNNING after 5 s: STATUS:RUNNING
+  PASS debug WebSocket MD5 = payload: GET_MD5 a7d45786820ffce666f419d5e9d64526 (payload a7d45786820ffce666f419d5e9d64526)
+  PASS stop, status STOPPED: STATUS:STOPPED
+program virtual-factory (Gradiant/virtual-factory OpenPLC/config/script.st @ 4cb500d5a888)
+  FAIL Editor build: no program.zip
+program openplc-v2-blank (thiagoralves/OpenPLC_v2 st_files/blank_program.st @ 72a70af7670c)
+  PASS Editor build: program.zip
+  PASS upload: HTTP 200
+  PASS compile on the runtime: status=SUCCESS exit_code=0
+  PASS start, status RUNNING: STATUS:RUNNING
+  PASS still RUNNING after 5 s: STATUS:RUNNING
+  PASS debug WebSocket MD5 = payload: GET_MD5 9b987249a81df31947f72c1e3bc3d3d8 (payload 9b987249a81df31947f72c1e3bc3d3d8)
+  PASS stop, status STOPPED: STATUS:STOPPED
+program uploader-prog (kinsamanka/openplc-uploader plc_prog.st @ e5eedd93f3f5)
+  PASS Editor build: program.zip
+  PASS upload: HTTP 200
+  PASS compile on the runtime: status=SUCCESS exit_code=0
+  PASS start, status RUNNING: STATUS:RUNNING
+  PASS still RUNNING after 5 s: STATUS:RUNNING
+  PASS debug WebSocket MD5 = payload: GET_MD5 35a50b562e2461efb728e49725edf3d0 (payload 35a50b562e2461efb728e49725edf3d0)
+  PASS stop, status STOPPED: STATUS:STOPPED
+program stm32-traffic (kinsamanka/openplc-stm32-freertos plc_prog.st @ 1af07bd4a5cb)
+  FAIL Editor build: no program.zip
+program grficsv3-main (Fortiphyd/GRFICSv3 plc/st_files/655326.st @ 9d9eb2f4467c)
+  PASS Editor build: program.zip
+  PASS upload: HTTP 200
+  PASS compile on the runtime: status=SUCCESS exit_code=0
+  PASS start, status RUNNING: STATUS:RUNNING
+  PASS still RUNNING after 5 s: STATUS:RUNNING
+  PASS debug WebSocket MD5 = payload: GET_MD5 c949e271e4c9c8d275e40f34c864e52f (payload c949e271e4c9c8d275e40f34c864e52f)
+  PASS stop, status STOPPED: STATUS:STOPPED
+program grfics-te (djformby/GRFICS hmi_vm/HMI/simplified_te.st @ 56639c786a26)
+  PASS Editor build: program.zip
+  PASS upload: HTTP 200
+  FAIL compile on the runtime: status=FAILED exit_code=1; core/generated/generated.hpp:445:7:: 7error: In file included from : / : | core/generated/generated.hpp7c::l445 a:error: 7redefinition of 'FLOW_CONTROL': / s445error: sredefinition of 'FLOW_CONTROL' FLOW_CONTROL {
+restore program.zip: upload HTTP 200, compile SUCCESS
+compat: 8 of 11 programs compiled and ran on the runtime
+exit=0

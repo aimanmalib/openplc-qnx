@@ -214,6 +214,9 @@ def cmd_report(args):
         build_file = STATE / "out" / p["id"] / "build.json"
         build = json.loads(build_file.read_text()) if build_file.exists() else {}
         result, why = outcome(run.get(p["id"], []), build)
+        if p.get("note"):
+            # The note says the cause in words; keep only the first clause of the raw compiler output.
+            why = f"{why.split(';')[0]}; {p['note']}" if result != "pass" else why
         link = f"https://github.com/{p['repo']}/blob/{p['commit']}/{p['path']}"
         rows.append(f"| [{p['repo']}]({link}) | `{p['path']}` | `{p['commit'][:12]}` | {p['license']} | {result} | "
                     f"{why.replace('|', '/')} |")

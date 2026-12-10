@@ -56,6 +56,7 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | 30 minute run: every status read `RUNNING` | `results/qnx/T4.log:94` |
 | 30 minute run: no watchdog fault in the runtime log | `results/qnx/T4.log:105` |
 | The English codelab's commands pass on a fresh image | `results/qnx/T5.log:460`, `:470` |
+| Third-party OpenPLC programs: 8 of 11 compiled and ran on the target | `results/qnx/compat.log:82`, `results/qnx/compat.md:15` |
 | The README animation was recorded from the target | `results/qnx/tank-gif.log:30` |
 
 ## Other QNX work

@@ -85,6 +85,8 @@ target's `uname -a`.
 OpenPLC's own suites ran on QNX: end-to-end 21 of 21 steps, C++ tests 6 of 6, pytest 466 of 489 applicable. Each of
 the 23 failures has a written reason, and 21 of them also fail on upstream Linux. A 30 minute run stayed `RUNNING`
 with no watchdog fault. The English codelab's commands, run in order on a fresh image, end with the tank running.
+8 of 11 OpenPLC programs from others' licensed repositories also compiled on the target and ran; the other 3
+fail in the Editor, not the port.
 
 ## Prepared for upstream
 
