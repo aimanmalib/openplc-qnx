@@ -29,3 +29,5 @@ video/work/
 video/out/
 video/.hyperframes/
 video/index.html
+# Advisor model settings (copy of advisor.conf.example; may name a private endpoint)
+/demo/advisor/advisor.conf

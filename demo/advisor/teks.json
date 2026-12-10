@@ -1,0 +1,39 @@
+{
+  "_comment": "Advisor text. Every key exists in both languages; tests/unit/test_advisor.py checks en and ms match. {level}, {low}, {high}, {alarm}, {state}, {trend} are filled in by advisor.py.",
+  "en": {
+    "trend_rising": "rising",
+    "trend_falling": "falling",
+    "trend_steady": "steady",
+    "trend_unknown": "first look",
+    "no_device": "I cannot read /dev/openplc. Is the PLC running with the qnx_resmgr plugin?",
+    "plc_not_running": "The PLC is {state}, not RUNNING. The tank is not under control.",
+    "no_values": "The PLC is RUNNING but a tank file gave no value.",
+    "alarm": "Alarm: level {level} is above the alarm mark {alarm}. Check the pump and the outflow.",
+    "stop_held": "The stop input is held, so the pump stays off. Level {level}, {trend}.",
+    "anomaly_stop_pump": "Check this: the stop input is held but the pump output is on (level {level}).",
+    "anomaly_low_pump_off": "Check this: level {level} is under {low} and the pump is off. The program should have started it.",
+    "anomaly_high_pump_on": "Check this: level {level} is over {high} and the pump is still on. The program should have stopped it.",
+    "filling": "Normal: the pump is on and the tank is filling. Level {level}, {trend}; the pump stops above {high}.",
+    "draining": "Normal: the pump is off and the tank is draining. Level {level}, {trend}; the pump starts below {low}.",
+    "model_system": "You explain the state of a small simulated water tank run by a PLC to an operator. Answer in English, in at most two short sentences, plain words. You only advise: you cannot change the PLC. Never invent values that are not in the data.",
+    "model_user": "Tank data (JSON): {data}\nRule-based summary: {rule}"
+  },
+  "ms": {
+    "trend_rising": "naik",
+    "trend_falling": "turun",
+    "trend_steady": "tetap",
+    "trend_unknown": "bacaan pertama",
+    "no_device": "Saya tidak dapat membaca /dev/openplc. Adakah PLC berjalan dengan pemalam qnx_resmgr?",
+    "plc_not_running": "PLC dalam keadaan {state}, bukan RUNNING. Tangki tidak dikawal.",
+    "no_values": "PLC RUNNING tetapi satu fail tangki tidak memberi nilai.",
+    "alarm": "Penggera: paras {level} melebihi tanda penggera {alarm}. Periksa pam dan aliran keluar.",
+    "stop_held": "Input henti ditahan, jadi pam kekal mati. Paras {level}, {trend}.",
+    "anomaly_stop_pump": "Periksa: input henti ditahan tetapi output pam hidup (paras {level}).",
+    "anomaly_low_pump_off": "Periksa: paras {level} di bawah {low} dan pam mati. Program sepatutnya menghidupkannya.",
+    "anomaly_high_pump_on": "Periksa: paras {level} melebihi {high} dan pam masih hidup. Program sepatutnya mematikannya.",
+    "filling": "Biasa: pam hidup dan tangki sedang diisi. Paras {level}, {trend}; pam berhenti di atas {high}.",
+    "draining": "Biasa: pam mati dan tangki sedang kosong perlahan. Paras {level}, {trend}; pam mula di bawah {low}.",
+    "model_system": "Anda menerangkan keadaan sebuah tangki air simulasi yang dikawal PLC kepada operator. Jawab dalam Bahasa Melayu, paling banyak dua ayat pendek, perkataan mudah. Anda hanya menasihati: anda tidak boleh mengubah PLC. Jangan reka nilai yang tiada dalam data.",
+    "model_user": "Data tangki (JSON): {data}\nRingkasan peraturan: {rule}"
+  }
+}

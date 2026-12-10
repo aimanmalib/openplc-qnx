@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Advisor settings. Code reads this file; edit here. Educational prototype, not for controlling real machinery.
+# The advisor runs OUTSIDE the PLC loop: a separate process, not root, that only reads /dev/openplc.
+
+[advisor]
+interval_s = 5                     # one look at the tank every interval_s seconds
+langs = ["en", "ms"]               # one sentence per language per look; text in teks.json
+tank_settings = "../tank/tank.toml"  # devfs root and signal files (one source for the tank demo)
+program_source = "../tank/st/tank.st"  # thresholds are read from the PLC program itself
+steady_band = 5                    # level change at or under this between two looks = steady
+
+[thresholds]
+# Name of each constant in program_source (Structured Text `NAME : INT := value;`).
+low = "LOW_LEVEL"
+high = "HIGH_LEVEL"
+alarm = "ALARM_LEVEL"
+
+[model]
+# Optional model mode: any endpoint that speaks the chat-completions JSON shape.
+# URL and model name come from advisor.conf (see advisor.conf.example) or the env LLM_URL / LLM_MODEL;
+# the key only from the env LLM_KEY. Nothing here is required: without them the advisor uses its rules.
+conf = "advisor.conf"
+timeout_s = 20
+max_tokens = 600            # room for the answer; a cut-off answer with no text falls back to the rule
