@@ -1,15 +1,59 @@
 {
- "_nota": "Demo video values that change without touching code: length, start of each spoken line (s), caption size, the words on screen ({{key}} in index.tmpl) and the media time of each terminal/page cut (ta..te = tank-term, pa..pc = tank-page; the page runs about 4 s after the terminal). After a change: python3 -P -E ~/hackathon/pakej video bina <repo>",
- "tempoh": 94,
- "sari": {"maks_perkataan": 8, "tanpa": []},
+ "_nota": "Demo video (version 3) values that change without touching code: length, start of each spoken line (s), caption size, the words on screen ({{key}} in index.tmpl) and the media time of each terminal/page cut (ta..te = tank-term, pa..pc = tank-page; the page runs about 4 s after the terminal). kod_petikan is io_open copied from plugins/qnx_resmgr/qnx_resmgr_dev.c (a unit test keeps them equal). h*_keadaan = where each recipe stands upstream; change it when a pull request opens or merges, then rebuild. After a change: python3 -P -E ~/hackathon/pakej video bina <repo>",
+ "tempoh": 150,
+ "sari": {
+  "maks_perkataan": 8,
+  "tanpa": []
+ },
  "suara": [
-  {"id": "buka", "mula": 0.8},
-  {"id": "sebab", "mula": 10.4},
-  {"id": "pasang", "mula": 23.4},
-  {"id": "devfs", "mula": 33.6},
-  {"id": "tahan", "mula": 50.0},
-  {"id": "ujian", "mula": 61.0},
-  {"id": "tutup", "mula": 79.0}
+  {
+   "id": "kait",
+   "mula": 0.8
+  },
+  {
+   "id": "buka",
+   "mula": 10.6
+  },
+  {
+   "id": "sebab",
+   "mula": 19.8
+  },
+  {
+   "id": "rajah",
+   "mula": 33.2
+  },
+  {
+   "id": "pasang",
+   "mula": 45.6
+  },
+  {
+   "id": "devfs",
+   "mula": 55.9
+  },
+  {
+   "id": "kod",
+   "mula": 73.0
+  },
+  {
+   "id": "tahan",
+   "mula": 81.0
+  },
+  {
+   "id": "tampalan",
+   "mula": 92.4
+  },
+  {
+   "id": "ujian",
+   "mula": 103.4
+  },
+  {
+   "id": "hulu",
+   "mula": 122.0
+  },
+  {
+   "id": "tutup",
+   "mula": 135.2
+  }
  ],
  "teks": {
   "tajuk": "OpenPLC Runtime on QNX 8.0",
@@ -21,25 +65,87 @@
   "src_page": "The tank page on the same target. Stop input held: the pump stays off.",
   "name_kill": "kill -9 the REST server",
   "src_kill": "plc_main keeps its process ID. The slm supervisor starts the REST server again with a new one.",
-  "pid_sebelum": "Before the kill", "pid_selepas": "After",
-  "pid_teras": "plc_main", "pid_teras_a": "18141217", "pid_teras_b": "18141217",
-  "pid_rest": "REST server", "pid_rest_a": "18014240", "pid_rest_b": "19333152",
+  "pid_sebelum": "Before the kill",
+  "pid_selepas": "After",
+  "pid_teras": "plc_main",
+  "pid_teras_a": "18141217",
+  "pid_teras_b": "18141217",
+  "pid_rest": "REST server",
+  "pid_rest_a": "18014240",
+  "pid_rest_b": "19333152",
   "pid_sumber": "pidin -f an, from the terminal on the left.",
   "name_tests": "OpenPLC's own tests, run on the port",
-  "u1_n": "21 of 21", "u1_apa": "end-to-end steps against the running runtime", "u1_src": "results/qnx/T3.md",
-  "u2_n": "6 of 6", "u2_apa": "C++ test programs", "u2_src": "results/qnx/T1.md",
-  "u3_n": "466 of 489", "u3_apa": "applicable pytest tests", "u3_src": "results/qnx/T2.md",
+  "u1_n": "21 of 21",
+  "u1_apa": "end-to-end steps against the running runtime",
+  "u1_src": "results/qnx/T3.md",
+  "u2_n": "6 of 6",
+  "u2_apa": "C++ test programs",
+  "u2_src": "results/qnx/T1.md",
+  "u3_n": "466 of 489",
+  "u3_apa": "applicable pytest tests",
+  "u3_src": "results/qnx/T2.md",
   "src_status": "Upstream OpenPLC tests on the port. Every failure has a written reason: results/status-port.md.",
-  "src_codelab": "The codelab, in English and in Malay: docs/codelab/.",
+  "src_codelab": "The codelab in English and in Malay. Its commands ran in order on a fresh image: results/qnx/T5.log.",
   "akhir_prototaip": "Educational prototype, not for controlling real machinery.",
   "akhir_tm": "OpenPLC is a project of Autonomy Logic. QNX is a trademark of BlackBerry Limited.",
   "akhir_repo": "github.com/aimanmalib/openplc-qnx",
   "akhir_codelab": "Codelab in English and Bahasa Melayu",
   "akhir_tempoh": "6",
-  "ta": "11", "pa": "15",
-  "tb": "40", "pb": "44",
-  "tc": "64.5", "pc": "68.5",
+  "ta": "11",
+  "pa": "15",
+  "tb": "40",
+  "pb": "44",
+  "tc": "64.5",
+  "pc": "68.5",
   "td": "74.5",
-  "te": "93.5"
+  "te": "93.5",
+  "kait_h": "A PLC on QNX: kill the web server, the PLC keeps running.",
+  "kait_src": "The tank page, served by the QNX 8.0 target in QEMU. The tank is simulated; the PLC program is real.",
+  "rajah_nama": "One target, separate processes",
+  "r_target": "QNX 8.0 target (QEMU)",
+  "r_shell": "shell",
+  "r_dev": "/dev/openplc",
+  "r_core": "plc_main",
+  "r_resmgr": "qnx_resmgr thread",
+  "r_resmgr_b": "fixed-priority channel",
+  "r_scan": "PLC scan cycle",
+  "r_rest": "REST server",
+  "r_rest_b": "Python, HTTPS 8443",
+  "r_slm": "slm",
+  "r_slm_b": "restarts it",
+  "r_sock": "unix socket",
+  "r_editor": "browser,",
+  "kod_nama": "Writes to outputs are refused in io_open",
+  "kod_fail": "plugins/qnx_resmgr/qnx_resmgr_dev.c",
+  "kod_petikan": "static int io_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *handle, void *extra)\n{\n    (void)handle;\n    int i = lookup(msg->connect.path);\n    if (i < 0)\n        return ENOENT;\n    /* Mode bits do not stop root, and the runtime's clients often are root: refuse writes to\n     * outputs and status here as well. */\n    const node_t *n = &g.nodes[i];\n    int writable = n->kind == K_FILE && (n->area == A_IX || n->area == A_IW);\n    if ((msg->connect.ioflag & _IO_FLAG_WR) && !writable && n->kind != K_ROOT && n->kind != K_DIR)\n        return EACCES;\n    return iofunc_open_default(ctp, msg, &g.attrs[i], extra);\n}",
+  "kod_src": "The PLC owns its outputs. Root is refused too.",
+  "p_nama": "Eight patches to upstream v4.3.2",
+  "p1": "0001 build: skip _FORTIFY_SOURCE on QNX",
+  "p2": "0002 fix(utils): skip prctl timer slack on QNX",
+  "p3": "0003 fix(retain): compare the blob length as size_t",
+  "p4": "0004 build: link libsocket and export runtime symbols",
+  "p5": "0005 fix(compile): read total memory with pidin",
+  "p6": "0006 fix(compile): pass -fno-gnu-unique to GCC only",
+  "p7": "0007 fix(socket): give the transition worker a valid priority",
+  "p8": "0008 feat(core): pin PLC task threads with ThreadCtl",
+  "p1_sebab": "QNX's fortified headers use a builtin clang does not provide.",
+  "p7_sebab": "QNX refuses SCHED_OTHER at priority 0.",
+  "p8_sebab": "QNX keeps a PLC task on its CPU with a ThreadCtl runmask.",
+  "p_src": "patches/, applied to the pinned tag by scripts/apply-patches.sh. Each one is guarded, so other builds are unchanged.",
+  "h_nama": "Recipes for qnx-ports/aports",
+  "h1": "python3-pyserial",
+  "h1_apa": "built and smoke-tested with abuild on the target",
+  "h1_src": "results/qnx/apk-python3-pyserial.log",
+  "h1_keadaan": "pull request prepared",
+  "h2": "python3-pymodbus",
+  "h2_apa": "built, TCP server and client tested on the target",
+  "h2_src": "results/qnx/apk-python3-pymodbus.log",
+  "h2_keadaan": "pull request prepared",
+  "h3": "python3-dotenv",
+  "h3_apa": "merged upstream first, so I dropped my copy",
+  "h3_src": "qnx-ports/aports#947",
+  "h3_keadaan": "in the tree",
+  "r_editor_b": "OpenPLC Editor",
+  "r_shell_b": "plant.py"
  }
 }

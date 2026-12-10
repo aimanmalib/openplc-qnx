@@ -75,6 +75,50 @@ class Sources(unittest.TestCase):
                          *(b["sari"] + " " + b.get("baca", "") for b in SCRIPT["baris"])])
         self.assertIsNone(re.search(r"\bAI\b|Claude|agent skills|voice clone|clone of", text, re.I))
 
+class Version3(unittest.TestCase):
+    """ADR 0030: the code, the patch titles and the install cut on screen stay true to the repository."""
+
+    def test_code_excerpt_is_io_open_from_the_plugin(self):
+        src = (ROOT / "plugins" / "qnx_resmgr" / "qnx_resmgr_dev.c").read_text(encoding="utf-8")
+        code = FILM["teks"]["kod_petikan"]
+        self.assertIn(code, src)
+        self.assertTrue(code.startswith("static int io_open("))
+        self.assertIn("return EACCES;", code)
+        # the highlight covers lines 10-11 of the excerpt: the write-flag check and its EACCES
+        lines = code.split("\n")
+        self.assertIn("_IO_FLAG_WR", lines[10])
+        self.assertIn("EACCES", lines[11])
+        self.assertIn("top: calc(10 * 1.5em); height: 3em;", TMPL)
+
+    def test_patch_titles_are_the_patches_in_order(self):
+        files = sorted(p.name for p in (ROOT / "patches").glob("0*.patch"))
+        self.assertEqual(len(files), 8)
+        for i, name in enumerate(files, 1):
+            title = FILM["teks"]["p%d" % i]
+            self.assertTrue(title.startswith(name[:4] + " "), title)
+            self.assertIn("{{p%d}}" % i, TMPL)
+
+    def test_install_cut_skips_the_showmem_lines(self):
+        # install.mp4: the showmem error is on screen from about 11 s and the cmake lines with
+        # durations scroll off at about 26 s (frames checked for ADR 0030)
+        a = re.search(r'id="install-a"[^>]*data-duration="([\d.]+)" data-media-start="([\d.]+)"', TMPL)
+        b = re.search(r'id="install-b"[^>]*data-duration="([\d.]+)" data-media-start="([\d.]+)"', TMPL)
+        self.assertLessEqual(float(a.group(2)) + float(a.group(1)), 10.6 + 1e-6)
+        self.assertGreaterEqual(float(b.group(2)), 26.4)
+
+    def test_code_face_is_embedded(self):
+        # without an embedded monospace face the renderer substitutes a proportional one that draws "->" as an arrow
+        m = re.search(r'@font-face \{ font-family: "([^"]+)";[^}]*src: url\("(fonts/[^"]+)"\)', TMPL)
+        self.assertIsNotNone(m)
+        self.assertTrue((VIDEO / m.group(2)).is_file())
+        self.assertTrue((VIDEO / "fonts" / "OFL.txt").is_file())
+        self.assertIn('--fon-mono: "%s"' % m.group(1), TMPL)
+
+    def test_spoken_lines_start_inside_their_scene_order(self):
+        starts = {v["id"]: v["mula"] for v in FILM["suara"]}
+        self.assertEqual(list(starts)[:4], ["kait", "buka", "sebab", "rajah"])
+        self.assertGreaterEqual(float(FILM["tempoh"]), max(starts.values()))
+
 
 class Words(unittest.TestCase):
     def all_text(self):

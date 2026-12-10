@@ -1,16 +1,16 @@
 {
  "enjin": "pakej-juri",
- "versi": "a81c2768d267",
- "masa": "2026-12-08T02:02:32Z",
+ "versi": "3cb5045e2ae4",
+ "masa": "2026-12-10T09:25:30Z",
  "mp4": "video/demo.mp4",
- "sha256_mp4": "3978c7bbf1a1809908fd3b511f8b9ebfd37bfd8947be24da912cadbd33c0455d",
- "bait_mp4": 11195068,
+ "sha256_mp4": "01025d739a692f98b884bf291e18941beab1402152a361fd0ce73a155c2825f1",
+ "bait_mp4": 14056495,
  "ukur": {
   "fail": "video/demo.mp4",
-  "tempoh_video": 94.0,
-  "tempoh_audio": 93.994,
+  "tempoh_video": 150.0,
+  "tempoh_audio": 149.994,
   "lufs": -16.5,
-  "puncak_dbtp": -4.0,
+  "puncak_dbtp": -3.5,
   "lebar": 1920,
   "tinggi": 1080,
   "semak": {
@@ -22,7 +22,7 @@
  },
  "sebelum": {
   "lufs": -14.2,
-  "puncak_dbtp": -1.4
+  "puncak_dbtp": -1.0
  },
  "suara": {
   "penjana": "vp",
@@ -31,12 +31,20 @@
   "bahasa": "en",
   "baris": [
    {
+    "id": "kait",
+    "sha256": "75ae0f6de56d1c91f2dbbded1a65a8c1bf9ac54b5e488c4133af3c22d0e48817"
+   },
+   {
     "id": "buka",
     "sha256": "0868781ad1a03a5c923460b6e73fde93e24966cf7ff545c5c4ed29a6a783d60a"
    },
    {
     "id": "sebab",
     "sha256": "5cac04c95444cab805cedf701e4c97ac4114d11658680458053966093b275034"
+   },
+   {
+    "id": "rajah",
+    "sha256": "1df4d30d537e6ca1e00642b50d7175bdf0e7ab91cf57ff05c83a38feaf2589a6"
    },
    {
     "id": "pasang",
@@ -47,12 +55,24 @@
     "sha256": "87707aee48ded28760db447d3297a3c3e818e7368d674b264e6f6cb60300d7ec"
    },
    {
+    "id": "kod",
+    "sha256": "b5f99aef2d2ca3c39e3f90334d889f03cdc1d1762cf3d0ba0dac3ae8bac8a20e"
+   },
+   {
     "id": "tahan",
     "sha256": "740a5e7e25a7b82fe60b9172cecc03bad76d2117ad6508a1b9012c0403dc8f37"
    },
    {
+    "id": "tampalan",
+    "sha256": "d2af898f0a6ee11b060a0447facf1c5690fb22520ad4559b61ffcbcb055f249e"
+   },
+   {
     "id": "ujian",
     "sha256": "a814a0fbcc3bdb3bb99f55d2231f2e2276ff84de8c8f8e4f62f96f8fa2bf1bb8"
+   },
+   {
+    "id": "hulu",
+    "sha256": "6b63e46a128e0af96664d25c2d6dda92b062aa02f3ce4866cc471fccb1b3a94a"
    },
    {
     "id": "tutup",
@@ -63,7 +83,7 @@
  "hyperframes": "0.9.52",
  "filem": {
   "fail": "video/filem.json",
-  "sha256": "8602ff5c9011503864b6e98521b008be939aab0ef308ecf752f869ba21f037c6"
+  "sha256": "f8f1040f65a0587317b3cd632d919edda0a07cc3fbca0215bdd697169f5349d2"
  },
  "tema": {
   "fail": [
