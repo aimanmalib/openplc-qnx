@@ -35,7 +35,7 @@ STATE = Path(os.environ.get("OPENPLC_QNX_STATE", Path.home() / ".local/state/ope
 RAW_URL = "https://raw.githubusercontent.com/{repo}/{commit}/{path}"
 HOLD_S = 5
 COMPILE_TIMEOUT_S = 600
-REASON_LINES = re.compile(r"error|abort|cannot|undefined|unsupported|not (found|declared|defined)", re.I)
+REASON_LINES = re.compile(r"error|abort|cannot|undefined reference|unsupported|not (found|declared|defined)", re.I)
 
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "tests" / "e2e"))

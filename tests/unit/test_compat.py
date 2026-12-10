@@ -124,6 +124,10 @@ class Report(unittest.TestCase):
         text = "[10-12-26 22:53:16]: Directories created.\n[10-12-26 22:53:17]: Compilation aborted: 6 located\n"
         self.assertEqual(compat.reason_from(text), "Compilation aborted: 6 located")
 
+    def test_reason_skips_the_host_info_line(self):
+        text = "[t]:       Processor - undefined\n[t]: a.st:5:5: error: Type 'BOOL' is not compatible\n"
+        self.assertEqual(compat.reason_from(text), "a.st:5:5: error: Type 'BOOL' is not compatible")
+
     def test_outcome_names_the_first_failed_step(self):
         ok = [{"step": "upload", "ok": True, "detail": ""}, {"step": "compile on the runtime", "ok": False,
                                                               "detail": "status=FAILED"}]
