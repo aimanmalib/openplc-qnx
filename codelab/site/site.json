@@ -42,5 +42,13 @@
   "pages": [
     {"lang": "en", "source": "codelab/en/run-openplc-on-qnx.md", "output": "docs/codelab/en/index.html", "other": "docs/codelab/ms/index.html"},
     {"lang": "ms", "source": "codelab/ms/run-openplc-on-qnx.md", "output": "docs/codelab/ms/index.html", "other": "docs/codelab/en/index.html"}
-  ]
+  ],
+  "upstream": {
+    "_note": "qnx/codelabs copy of the English page (scripts/codelab-upstream.py). Only the markdown/<id>/ folder goes into the pull request.",
+    "page": "codelab/en/run-openplc-on-qnx.md",
+    "images": "docs/codelab/en",
+    "feedback_link": "https://github.com/qnx/codelabs/issues",
+    "other_language": "This codelab is also in Bahasa Melayu: [Jalankan PLC sumber terbuka atas QNX 8.0]({url}).",
+    "other_language_url": "https://aimanmalib.github.io/openplc-qnx/codelab/ms/"
+  }
 }
