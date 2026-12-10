@@ -109,6 +109,28 @@ class FormText(unittest.TestCase):
 
 
 
+class VideoLink(unittest.TestCase):
+    """README, form text and deck slide 1 name one video, with the length of the rendered file."""
+
+    def test_one_video_link_and_its_length_everywhere(self):
+        import json
+        seconds = round(json.loads((REPO / "video" / "JANA.json").read_text())["ukur"]["tempoh_video"])
+        sources = {
+            "README.md": (REPO / "README.md").read_text(),
+            "HANTAR.md": (REPO / "docs" / "hantar" / "HANTAR.md").read_text(),
+            "deck": (REPO / "deck" / "kandungan.json").read_text(),
+        }
+        ids = set()
+        for name, text in sources.items():
+            found = set(re.findall(r"youtu\.be/([A-Za-z0-9_-]{11})", text))
+            self.assertEqual(len(found), 1, name)
+            ids |= found
+            self.assertIn(f"Video ({seconds} s", text, name)
+        self.assertEqual(len(ids), 1, ids)
+        head = "\n".join(sources["README.md"].splitlines()[:25])
+        self.assertIn(f"youtu.be/{ids.pop()}", head)
+
+
 class YouTubeDescription(unittest.TestCase):
     """docs/hantar/youtube-description.txt: pasted as-is into the YouTube upload form."""
 

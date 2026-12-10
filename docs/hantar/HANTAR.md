@@ -29,7 +29,7 @@ Technologies.
   same codelab is `codelab/en/run-openplc-on-qnx.md` in the repository)
 - Codelab (Bahasa Melayu): https://aimanmalib.github.io/openplc-qnx/codelab/ms/ (live when the repository opens;
   `codelab/ms/run-openplc-on-qnx.md`)
-- Video (94 s, YouTube): https://youtu.be/6ifJYl9n8uo
+- Video (150 s, YouTube): https://youtu.be/apQ8tsXQMLM
 
 ## About the project
 
