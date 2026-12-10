@@ -59,6 +59,42 @@ class EvidenceTest(unittest.TestCase):
         self.assertLess((REPO / "docs/img/tank-on-qnx.gif").stat().st_size, 5_000_000)
 
 
+def section(text, title):
+    """Body of the README section `## title`, up to the next `## ` heading."""
+    m = re.search(rf"^## {re.escape(title)}[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return m.group(1) if m else None
+
+
+class ReadmeIndexTest(unittest.TestCase):
+    """Slice G1: evidence index, Reproduce and Adopt sections; judges' rows link to the index."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.readme = (REPO / "README.md").read_text()
+
+    def test_three_sections_exist(self):
+        for title in ("Evidence index", "Reproduce", "Adopt"):
+            self.assertIsNotNone(section(self.readme, title), title)
+
+    def test_every_target_log_in_the_index_starts_with_qnx_uname(self):
+        body = section(self.readme, "Evidence index")
+        logs = sorted({p for p in re.findall(r"\]\((results/qnx/[^)]+)\)", body)})
+        self.assertGreaterEqual(len(logs), 8)
+        for path in logs:
+            head = "\n".join((REPO / path).read_text().splitlines()[:6])
+            self.assertRegex(head, r"QNX \S+ 8\.0\.0 .* x86_64", path)
+
+    def test_every_judging_row_links_to_an_index_row(self):
+        anchors = set(re.findall(r'<a name="(e\d+)"></a>', section(self.readme, "Evidence index")))
+        rows = [r for r in section(self.readme, "For judges").splitlines()
+                if r.startswith("| ") and not r.startswith(("| Criterion", "|---"))]
+        self.assertGreaterEqual(len(rows), 6)
+        for row in rows:
+            links = re.findall(r"\]\(#(e\d+)\)", row)
+            self.assertTrue(links, row[:40])
+            self.assertLessEqual(set(links), anchors, row[:40])
+
+
 class TankGifTest(unittest.TestCase):
     def test_two_pass_palette_commands(self):
         gif = load_gif()

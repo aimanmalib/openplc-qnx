@@ -25,17 +25,18 @@ This is an educational prototype, not for controlling real machinery.
 
 ## For judges
 
-One row for each judging criterion and bonus prize. Every row links to the file that shows it, and
-[`EVIDENCE.md`](EVIDENCE.md) maps each claim to a line in a target log.
+One row for each judging criterion and bonus prize. Every row links to the file that shows it and
+to its rows in the [evidence index](#evidence-index); [`EVIDENCE.md`](EVIDENCE.md) maps each claim
+to a line in a target log.
 
 | Criterion | What I did | Where to look |
 |---|---|---|
-| Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Eight guarded patches, each one from an error seen on the target. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) |
-| Design | One installer with `--dry-run`, one settings file, a tank page served by the target, and "what you should see" after each codelab step. | [Verify in 3 steps](#verify-in-3-steps), [gallery](docs/gallery/README.md), [slides](docs/deck.pdf) |
-| Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, and the same Editor workflow for OpenPLC users. | [Who it helps](#who-it-helps) |
-| Innovation | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c) |
-| Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log) |
-| Best Codelab | 12 steps in English and Bahasa Melayu. The English commands ran in order on a fresh image (T5). | [English](codelab/en/run-openplc-on-qnx.md), [Bahasa Melayu](codelab/ms/run-openplc-on-qnx.md), [`results/qnx/T5.log`](results/qnx/T5.log) |
+| Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Eight guarded patches, each one from an error seen on the target. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) · evidence [E2](#e2), [E3](#e3), [E4](#e4), [E5](#e5) |
+| Design | One installer with `--dry-run`, one settings file, a tank page served by the target, and "what you should see" after each codelab step. | [Verify in 3 steps](#verify-in-3-steps), [gallery](docs/gallery/README.md), [slides](docs/deck.pdf), [Reproduce](#reproduce-install-and-run) · evidence [E6](#e6), [E7](#e7) |
+| Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, and the same Editor workflow for OpenPLC users. | [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
+| Innovation | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c) · evidence [E8](#e8) |
+| Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log) · evidence [E8](#e8), [E9](#e9) |
+| Best Codelab | 12 steps in English and Bahasa Melayu. The English commands ran in order on a fresh image (T5). | [English](codelab/en/run-openplc-on-qnx.md), [Bahasa Melayu](codelab/ms/run-openplc-on-qnx.md), [`results/qnx/T5.log`](results/qnx/T5.log) · evidence [E6](#e6) |
 
 ## Verify in 3 steps
 
@@ -80,6 +81,24 @@ These are results of OpenPLC's own tests on my port:
 - 30 minute run (T4): the tank program stayed `RUNNING`, with no watchdog fault.
 - Fresh image (T5): the English codelab's commands, run in order on a fresh QSTI image, end with
   the tank running.
+
+## Evidence index
+
+Each row is a claim and the target logs that show it. Every log here starts with the target's
+`uname -a` (`QNX qnxqemu 8.0.0 ... x86pc x86_64`), the upstream commit and this repository's commit.
+[`EVIDENCE.md`](EVIDENCE.md) gives the line for each claim.
+
+| | Claim | Logs |
+|---|---|---|
+| <a name="e1"></a>E1 | The target is QNX 8.0.0 on x86_64; QNX clang, Python and apk-tools are on the target | [g0-inventori.log](results/qnx/g0-inventori.log) |
+| <a name="e2"></a>E2 | Upstream C++ host tests: 6 of 6 | [T1.md](results/qnx/T1.md) |
+| <a name="e3"></a>E3 | Upstream pytest suites: 466 of 489 applicable; each failure has a written reason | [T2.md](results/qnx/T2.md), [`test-exceptions.json`](port/qnx/test-exceptions.json) |
+| <a name="e4"></a>E4 | End-to-end: 21 of 21 steps | [T3.md](results/qnx/T3.md), [T3.log](results/qnx/T3.log) |
+| <a name="e5"></a>E5 | 30 minute run: every status read `RUNNING`, no watchdog fault | [T4.log](results/qnx/T4.log) |
+| <a name="e6"></a>E6 | The English codelab's commands, run in order on a fresh image, end with the tank running | [T5.log](results/qnx/T5.log) |
+| <a name="e7"></a>E7 | The installer on a fresh image; `slm` restarts the server after `kill -9` and starts it after a reboot | [install-bersih.log](results/qnx/install-bersih.log) |
+| <a name="e8"></a>E8 | `/dev/openplc`: files, values and errors; two clients at once; the tank runs through it | [resmgr-fungsi.log](results/qnx/resmgr-fungsi.log), [resmgr-tekanan.log](results/qnx/resmgr-tekanan.log), [tangki-devfs.log](results/qnx/tangki-devfs.log) |
+| <a name="e9"></a>E9 | The runtime as a non-root user with four abilities; without any one of them, one feature fails (the service itself still runs as root) | [tanpa-root.log](results/qnx/tanpa-root.log) |
 
 ## Why QNX for a PLC
 
@@ -148,7 +167,7 @@ the PLC threads. Bad paths, values and writes to outputs are refused with `ENOEN
 - `aports/extra/`: three `APKBUILD` recipes built natively on the target with `abuild`.
 - `results/qnx/`: every target log starts with the target's `uname -a`.
 
-## Who it helps
+## Adopt
 
 QNX runs systems "from medical devices and factory floors to trains, robots", in the words of the
 [hackathon page](https://qnx.devpost.com/). Factory floors run on PLCs, so a PLC is a natural thing
@@ -164,7 +183,20 @@ to learn QNX with.
   compiled on the QNX target. On QNX the web server runs as its own process, `slm` starts the runtime
   at boot and restarts it, and any QNX program can read the PLC's I/O under `/dev/openplc`.
 
-## Install and run
+What adopting it takes today:
+
+- **A course:** the codelab is the lab sheet. It ends with exercises (new pump thresholds, a low level
+  alarm, your own sensor written in shell), and its commands are tested on a fresh image ([E6](#e6)).
+- **An OpenPLC user:** the [Reproduce](#reproduce-install-and-run) steps, then upload from the Editor to
+  `https://<guest>:8443`. Nothing in the user's program changes.
+- **Packages:** `python3-dotenv` is already in [qnx-ports/aports](https://github.com/qnx-ports/aports)
+  (#947). The `pyserial` and `pymodbus` recipes in [`aports/`](aports/README.md) built on the target with
+  `abuild`; I plan to offer them to `qnx-ports/aports` (see [Upstream and contributions](#upstream-and-contributions)).
+
+## Reproduce: install and run
+
+From a fresh QSTI image to the tank page. These are the steps T5 runs on a fresh image ([E6](#e6));
+the [codelab](codelab/en/run-openplc-on-qnx.md) has every command and "what you should see".
 
 | | |
 |---|---|
@@ -173,10 +205,22 @@ to learn QNX with.
 | Compiler | QNX clang 22.1.8 on the target (no cross-compile) |
 | Runtime | Python 3.14.0, apk-tools 3.0.6 from the image's package repository |
 
+1. On your computer, install the QSTI package above through the QNX Software Center and start it in
+   QEMU with network access, as the official codelab for
+   [Ubuntu](https://qnx.github.io/codelabs/setup-qsti-qemu-on-ubuntu/) or
+   [WSL](https://qnx.github.io/codelabs/qsti-qemu-on-wsl/) shows.
+2. Log in over SSH as `qnxuser` and open a root shell with `sudo -i`.
+3. `apk add git && git clone https://github.com/aimanmalib/openplc-qnx.git ~/openplc-qnx`
+4. `cd ~/openplc-qnx && sh port/qnx/install-qnx.sh --dry-run` prints the steps; run it again without
+   `--dry-run` to build the runtime on the guest. Each step prints one `==>` line.
+5. `openplc-ctl start`, then `openplc-ctl status` reports `started` and
+   `curl -sk https://127.0.0.1:8443/api/version` answers.
+6. Codelab step "Load the tank program" (curl, no Editor needed): `/api/status` reports `RUNNING`.
+7. Codelab step "Watch the tank": start `demo/tank/plant.py` and `demo/tank/web.py`, then open
+   port 8080 of the guest. The pump starts below 300 and stops above 800.
+
 All settings are in one file, `port/qnx/openplc-qnx.conf`: paths, packages, compiler, plugins and
-ports. `sh port/qnx/install-qnx.sh --dry-run` prints the steps first. The installer is idempotent:
-run it again and each step reports that its result is already there. The codelab has the full
-walkthrough, with "what you should see" after each step.
+ports. The installer is idempotent: run it again and each step reports that its result is already there.
 
 ## Tests
 
