@@ -1,0 +1,93 @@
+{
+  "_about": "Third-party OpenPLC programs for the compatibility matrix (scripts/compat-build.sh, scripts/qnx-compat.sh). Not vendored: each file is fetched at the pinned commit into the state folder and checked against sha256. Licence = the repository's SPDX id from the GitHub API.",
+  "programs": [
+    {
+      "id": "strucpp-blink",
+      "repo": "Autonomy-Logic/STruCpp",
+      "commit": "ea008e1f64adc0fc0b70d671dbe33b6ec1db980f",
+      "path": "examples/blink.st",
+      "license": "GPL-3.0",
+      "sha256": "eb541b890e7c5a03fd1d1819c46580eb0c4a680b8c69b006d2ea6a430b7941e5"
+    },
+    {
+      "id": "strucpp-motor",
+      "repo": "Autonomy-Logic/STruCpp",
+      "commit": "ea008e1f64adc0fc0b70d671dbe33b6ec1db980f",
+      "path": "examples/motor_control.st",
+      "license": "GPL-3.0",
+      "sha256": "fe6512b9d8f429bccd035847224ee308a80d53a55a3c597a5686c2b579cd2380"
+    },
+    {
+      "id": "cybics",
+      "repo": "mniedermaier/CybICS",
+      "commit": "e487370feb9e68b856eac883ec9551b17a2a52d0",
+      "path": "software/OpenPLC/cybICS.st",
+      "license": "MIT",
+      "sha256": "da6a56bacfee2fc2506d3a57237245bfd47ea6293e61f0e5859fba7edb55329e"
+    },
+    {
+      "id": "ot-testbed-heater",
+      "repo": "Fraunhofer-AISEC/ot-security-testbed",
+      "commit": "5ab5285d98020bbdfacc792a1c073b3dc040e078",
+      "path": "PLC/PLC-Programs/heater.st",
+      "license": "Apache-2.0",
+      "sha256": "969ecf0cd98758804dd33391a721f09b0ab6eb1b1a0fc3fe85c61f19b651d844"
+    },
+    {
+      "id": "lidite-trip",
+      "repo": "CSecLab/LiDiTE",
+      "commit": "e6e0f86792bbf958b9f2216ced5d26fc04e7ec16",
+      "path": "config/openplc/trip.st",
+      "license": "AGPL-3.0",
+      "sha256": "7411e417a37c438abf979e959ade07e2a1ca77cb5cf3fcc5ec479d061404b759"
+    },
+    {
+      "id": "virtual-factory",
+      "repo": "Gradiant/virtual-factory",
+      "commit": "4cb500d5a8881b784a2b8b5ad38181f33be45a54",
+      "path": "OpenPLC/config/script.st",
+      "license": "MPL-2.0",
+      "sha256": "e2a2eb5d91e91a808e49e6a5d83f7a03e7f0624fc77575ad61d584d4dcb2860f"
+    },
+    {
+      "id": "openplc-v2-blank",
+      "repo": "thiagoralves/OpenPLC_v2",
+      "commit": "72a70af7670cf2375c21b1a708d2d5269ac3506b",
+      "path": "st_files/blank_program.st",
+      "license": "GPL-3.0",
+      "sha256": "2e04b2e3537f6649253da3208a1287162ee9da029cf688a4db417d46bd28076f"
+    },
+    {
+      "id": "uploader-prog",
+      "repo": "kinsamanka/openplc-uploader",
+      "commit": "e5eedd93f3f59ad137917468211ddb66e28d5d41",
+      "path": "plc_prog.st",
+      "license": "GPL-3.0",
+      "sha256": "98be23477168e1dba15ba73a9d7c15f73cf4ff5105c5e7cc8ee75e8fda56586d"
+    },
+    {
+      "id": "stm32-traffic",
+      "repo": "kinsamanka/openplc-stm32-freertos",
+      "commit": "1af07bd4a5cb83f345131c78b1df228ebf39acc1",
+      "path": "plc_prog.st",
+      "license": "GPL-3.0",
+      "sha256": "b21e1385bbeacac2f663c76f7fc9aea6c56b74fc1ee04e84021ff918d8e9860a"
+    },
+    {
+      "id": "grficsv3-main",
+      "repo": "Fortiphyd/GRFICSv3",
+      "commit": "9d9eb2f4467ce157188d18f9e945d6b5f53d3523",
+      "path": "plc/st_files/655326.st",
+      "license": "GPL-3.0",
+      "sha256": "c4716d251b0a5c12f2e7cbfecef3c9480d91c137a8bfc6496a7cc4b0ca105f1b"
+    },
+    {
+      "id": "grfics-te",
+      "repo": "djformby/GRFICS",
+      "commit": "56639c786a2643065a4d60452ed2f0b42f773aaa",
+      "path": "hmi_vm/HMI/simplified_te.st",
+      "license": "GPL-3.0",
+      "sha256": "11ed70c8f10f8c216bfa765c83c182df4f41ce31ee39bbb3d9d4809420b5bb9a"
+    }
+  ]
+}

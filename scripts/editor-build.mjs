@@ -41,6 +41,7 @@ const { chromium } = createRequire(join(playwrightDir, 'package.json'))('playwri
 
 // Messages the Editor prints in its Console tab (openplc-editor e2e/build-st-program-features.spec.ts).
 const BUILD_DONE = 'Compile only mode — skipping upload to runtime.'
+const BUILD_STOPPED = 'Stopping compilation process.'
 const TARGET_DIR = join('build', 'OpenPLC Runtime v4', 'src')
 
 const projectName = JSON.parse(readFileSync(join(projectSrc, 'project.json'), 'utf-8')).meta.name
@@ -104,10 +105,13 @@ try {
   await page.getByText('Build only', { exact: true }).click({ timeout: 15000 })
 
   const consoleTab = page.getByRole('tabpanel', { name: 'Console' })
-  await consoleTab.getByText(BUILD_DONE).first().waitFor({ state: 'visible', timeout: buildTimeoutMs })
+  // Wait for whichever comes first: the build finished, or the Editor stopped it (a compile error).
+  const done = consoleTab.getByText(BUILD_DONE).first()
+  await done.or(consoleTab.getByText(BUILD_STOPPED).first()).waitFor({ state: 'visible', timeout: buildTimeoutMs })
   const log = await consoleTab.innerText().catch(() => '')
   writeFileSync(join(workDir, 'editor-console.txt'), log)
   await page.screenshot({ path: join(workDir, 'editor-build.png') }).catch(() => undefined)
+  if (!(await done.isVisible())) throw new Error('the Editor stopped the build (see editor-console.txt)')
 
   const generated = join(project, TARGET_DIR)
   if (!existsSync(join(generated, 'generated.hpp'))) throw new Error(`no generated.hpp in ${generated}`)
