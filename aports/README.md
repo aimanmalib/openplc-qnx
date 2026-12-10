@@ -1,12 +1,14 @@
-# aports for QNX 8.0: python3-pyserial, python3-dotenv, python3-pymodbus
+# aports for QNX 8.0: python3-pyserial, python3-pymodbus
 
 Three Python packages the OpenPLC runtime uses (`pyserial>=3.5`, `python-dotenv`, `pymodbus`)
 were not in the QNX apk repositories when I checked (QNX 8.0.5 `core`/`extra` on the target, and
-the `qnx-ports/aports` tree of 30 Nov 2026), and no open pull request added them. These aports
+the `qnx-ports/aports` tree of 30 Nov 2026), and no open pull request added them. Since then
+`python3-dotenv` was added upstream in qnx-ports/aports#947 (merged 7 Dec 2026), so I removed my
+recipe for it. The two that remain are candidates for pull requests. These aports
 build them natively on the QNX target with `abuild`, in the layout of `qnx-ports/aports`
 (`extra/<pkgname>/APKBUILD`).
 
-They are drafts for a future contribution. **No pull request has been opened**, and the built
+They are drafts for a future contribution. **No pull request has been opened yet**, and the built
 packages stay on my lab target. Educational prototype, not for controlling real machinery.
 
 How to check them: `scripts/qnx-aports.sh` (one log per package, `results/qnx/apk-<pkgname>.log`)
@@ -17,7 +19,7 @@ and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log
 For each package, following the validation gate of the `qnx-apk-packaging` skill:
 name not in the configured repositories → `abuild fetch` + `verify` (sha512sums) → clean
 `unpack prepare` (patches apply, no `.rej`) → clean `abuild -r -c -K` (build, upstream tests,
-package, signed local index) → shared objects (none: all three are `noarch`) and the `depend`
+package, signed local index) → shared objects (none: both are `noarch`) and the `depend`
 lines read from each built `.apk` → install from the local repository, run
 `tests/apk/smoke.py <pkgname>`, remove again.
 
@@ -34,12 +36,11 @@ lines read from each built `.apk` → install from the local repository, run
   create). On the target it now lists `/dev/ser1` and `/dev/ser2`. The upstream test suite runs
   in `check()`.
 
-## python3-dotenv 1.2.4 (from Alpine `main/py3-dotenv`)
+## python3-dotenv: available upstream
 
-- Latest upstream release. Alpine logic kept, including the one deselected test
-  (`test_run_with_command_flags`) and the `dotenv` CLI subpackage.
-- Changed from Alpine: `py3-*` names → `python3-*`; no `-pyc` subpackage. The upstream suite
-  runs in `check()`.
+`python3-dotenv` 1.2.4 is in `qnx-ports/aports` (`extra/python3-dotenv`, #947). My recipe for the
+same version was removed (ADR 0029); its 1 Dec build log stays in `results/qnx/apk-python3-dotenv.log`,
+and `tests/apk/smoke.py python3-dotenv` still checks the upstream package.
 
 ## python3-pymodbus 3.16.2 (new aport, no Alpine aport exists)
 
@@ -74,4 +75,4 @@ Each failure, with what I found:
 | `test/examples/test_examples.py::TestExamples::test_simulator3` | Starts the simulator, which needs `aiohttp` (`NameError: name 'web' is not defined`). Same reason the simulator test files are left out. |
 | `test/server/test_server_asyncio.py::TestAsyncioServer::test_async_udp_server_roundtrip` | Open. The test waits for a UDP reply with a short fixed timeout and got `TimeoutError` in the QEMU lab VM. The matching UDP exception test passes. Cause not established (QEMU scheduling or QNX behaviour); I did not skip or patch it. Next step: run it alone, repeated, and on hardware. |
 
-The pyserial and python-dotenv suites run inside `check()`; their counts are in their logs.
+The pyserial suite runs inside `check()`; its counts are in its log.

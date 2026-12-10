@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-01
+- Revised by ADR 0029 (python3-dotenv dropped: it is upstream in qnx-ports/aports#947).
 
 ## Context
 

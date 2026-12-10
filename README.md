@@ -164,7 +164,8 @@ the PLC threads. Bad paths, values and writes to outputs are refused with `ENOEN
   `mem_lock`, `pathspace`, `network/privport`); each one left out loses one feature (ADR 0025).
 - `port/qnx/openplc-ctl.sh`: service control with `on -d`, `ln -sP` and `slmctl`.
 - `port/qnx/install-qnx.sh`: start at boot with a second System Launch and Monitor (`slm`) instance.
-- `aports/extra/`: three `APKBUILD` recipes built natively on the target with `abuild`.
+- `aports/extra/`: two `APKBUILD` recipes (`python3-pyserial`, `python3-pymodbus`) built natively on the target
+  with `abuild`. A third, `python3-dotenv`, is now in `qnx-ports/aports` (#947), so I dropped my copy.
 - `results/qnx/`: every target log starts with the target's `uname -a`.
 
 ## Adopt
@@ -260,7 +261,7 @@ reader ([136 commits](https://github.com/Autonomy-Logic/openplc-runtime/compare/
 
 - Upstream: [Autonomy-Logic/openplc-runtime](https://github.com/Autonomy-Logic/openplc-runtime) at tag
   `v4.3.2` (commit `9fb5e1a`), pinned in `UPSTREAM`. This repository holds patches and scripts only.
-- Contributions prepared and not yet opened: three `aports` recipes (`aports/`), a pyserial QNX patch,
+- Contributions prepared and not yet opened: two `aports` recipes (`aports/`), a pyserial QNX patch,
   a psutil QNX patch, and a lesson draft for `qnx/qnx-agent-skills` (`docs/upstream/`).
 
 ## Limitations

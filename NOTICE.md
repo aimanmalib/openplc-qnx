@@ -28,12 +28,13 @@ The licence text is in `docs/codelab/fonts/OFL.txt`.
 
 ## Package recipes (`aports/`)
 
-- `aports/extra/python3-pyserial` and `aports/extra/python3-dotenv` are adapted from the Alpine Linux
-  aports `community/py3-pyserial` and `main/py3-dotenv`, https://gitlab.alpinelinux.org/alpine/aports;
-  the Alpine contributor and maintainer lines are kept in each `APKBUILD`.
+- `aports/extra/python3-pyserial` is adapted from the Alpine Linux aport `community/py3-pyserial`,
+  https://gitlab.alpinelinux.org/alpine/aports; the Alpine contributor and maintainer lines are kept
+  in the `APKBUILD`. (My `python3-dotenv` recipe, adapted from Alpine `main/py3-dotenv`, was removed
+  once the package landed in `qnx-ports/aports`.)
   `0001-Replace-deprecated-unittest.findTestCases-function.patch` is the Alpine copy of pyserial
   upstream commit `0a611ea` (BSD-3-Clause, author named in the patch).
-- The packaged projects keep their own licences: pyserial, python-dotenv and pymodbus are
+- The packaged projects keep their own licences: pyserial and pymodbus are
   BSD-3-Clause. The recipes download their sources from the upstream URLs; no source is stored here.
 
 ## QNX
