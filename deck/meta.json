@@ -23,7 +23,7 @@
   "links": []
  },
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nEight patches, each from an error on the target\n\nEach patch is guarded for QNX, so Linux builds are unchanged.\n\nSockets live in libsocket; QNX clang ignores -rdynamic, so runtime symbols are exported another way.\nNo /proc/meminfo on QNX: the compile script reads total memory with pidin.\nQNX refuses SCHED_OTHER priority 0, so the transition worker gets a valid priority.\nCPU affinity for PLC task threads uses ThreadCtl next to upstream's Linux branch.\nHow the port fits together on the target",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nNine patches, each from an error on the target\n\nEach patch is guarded for QNX, so Linux builds are unchanged.\n\nSockets live in libsocket; QNX clang ignores -rdynamic, so runtime symbols are exported another way.\nNo /proc/meminfo on QNX: the compile script reads total memory with pidin.\nQNX refuses SCHED_OTHER priority 0, so the transition worker gets a valid priority.\nCPU affinity for PLC task threads uses ThreadCtl next to upstream's Linux branch.\nAfter kill -9 of the web server, a stalled log socket no longer blocks the PLC core.\nHow the port fits together on the target",
   "links": []
  },
  {
@@ -63,7 +63,7 @@
   "links": []
  },
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nHonest scope\nLimitations\nTested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.\nQEMU is an emulator. This project makes no timing claims about QNX.\nAfter a kill -9 of the REST server, a later program upload can stall until a restart (open issue).\nNo public CI: QNX software cannot run on public CI under its licence.\nEducational prototype, not for controlling real machinery.",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nHonest scope\nLimitations\nTested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.\nQEMU is an emulator. This project makes no timing claims about QNX.\nPublic CI runs host checks only: QNX software cannot run there under its licence.\nEducational prototype, not for controlling real machinery.",
   "links": []
  }
 ]

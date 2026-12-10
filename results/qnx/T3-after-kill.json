@@ -1,0 +1,131 @@
+{
+ "payload_md5": "0a181c286e28035cd8b416dcd1ada085",
+ "steps": [
+  {
+   "id": 1,
+   "step": "runtime answers /api/version",
+   "ok": true,
+   "detail": "{\"version\": \"v4.3.2\"}"
+  },
+  {
+   "id": 2,
+   "step": "log in as the lab admin, JWT issued",
+   "ok": true,
+   "detail": "log in as the stored admin: HTTP 200"
+  },
+  {
+   "id": 3,
+   "step": "upload program.zip",
+   "ok": true,
+   "detail": "HTTP 200 {\"CompilationStatus\": \"COMPILING\", \"ProjectSnapshotWarning\": \"\", \"UploadFileFail\": \"\"}"
+  },
+  {
+   "id": 4,
+   "step": "compile on the runtime",
+   "ok": true,
+   "detail": "status=SUCCESS exit_code=0"
+  },
+  {
+   "id": 5,
+   "step": "start, status RUNNING",
+   "ok": true,
+   "detail": "STATUS:RUNNING"
+  },
+  {
+   "id": 6,
+   "step": "debug WebSocket: program MD5 matches the payload",
+   "ok": true,
+   "detail": "GET_MD5 0a181c286e28035cd8b416dcd1ada085 (payload 0a181c286e28035cd8b416dcd1ada085), byte order little"
+  },
+  {
+   "id": 7,
+   "step": "level below LOW_LEVEL: pump on",
+   "ok": true,
+   "detail": "inputs level=150 stop_input=False; want {'pump': True, 'level': 150, 'stop_input': False}; got {'pump': True, 'alarm': False, 'level': 150, 'stop_input': False}"
+  },
+  {
+   "id": 8,
+   "step": "debug WebSocket reads the variables",
+   "ok": true,
+   "detail": "GET_LIST {'level': 150, 'stop_input': 0, 'pump': 1, 'alarm': 0, 'low_level': 300, 'high_level': 800, 'alarm_level': 950}, scan counter 608"
+  },
+  {
+   "id": 9,
+   "step": "level between thresholds: pump stays on",
+   "ok": true,
+   "detail": "inputs level=550 stop_input=None; want {'pump': True, 'level': 550}; got {'pump': True, 'alarm': False, 'level': 550, 'stop_input': False}"
+  },
+  {
+   "id": 10,
+   "step": "level above HIGH_LEVEL: pump off",
+   "ok": true,
+   "detail": "inputs level=875 stop_input=None; want {'pump': False, 'alarm': False, 'level': 875}; got {'pump': False, 'alarm': False, 'level': 875, 'stop_input': False}"
+  },
+  {
+   "id": 11,
+   "step": "level between thresholds: pump stays off",
+   "ok": true,
+   "detail": "inputs level=550 stop_input=None; want {'pump': False, 'level': 550}; got {'pump': False, 'alarm': False, 'level': 550, 'stop_input': False}"
+  },
+  {
+   "id": 12,
+   "step": "level above ALARM_LEVEL: alarm on",
+   "ok": true,
+   "detail": "inputs level=975 stop_input=None; want {'alarm': True, 'pump': False, 'level': 975}; got {'pump': False, 'alarm': True, 'level': 975, 'stop_input': False}"
+  },
+  {
+   "id": 13,
+   "step": "stop input set at low level: pump off",
+   "ok": true,
+   "detail": "inputs level=150 stop_input=True; want {'pump': False, 'level': 150, 'stop_input': True}; got {'pump': False, 'alarm': False, 'level': 150, 'stop_input': True}"
+  },
+  {
+   "id": 14,
+   "step": "stop input cleared: pump on",
+   "ok": true,
+   "detail": "inputs level=None stop_input=False; want {'pump': True, 'stop_input': False}; got {'pump': True, 'alarm': False, 'level': 150, 'stop_input': False}"
+  },
+  {
+   "id": 15,
+   "step": "Modbus write to a spare coil (FC5, read back FC1)",
+   "ok": true,
+   "detail": "coil 7 (%QX0.7): set -> True, cleared -> False"
+  },
+  {
+   "id": 16,
+   "step": "debug WebSocket writes LOW_LEVEL",
+   "ok": true,
+   "detail": "forced 301, released; reads 301 (initial 300)"
+  },
+  {
+   "id": 17,
+   "step": "stop, status STOPPED",
+   "ok": true,
+   "detail": "STATUS:STOPPED"
+  },
+  {
+   "id": 18,
+   "step": "start again, status RUNNING",
+   "ok": true,
+   "detail": "STATUS:RUNNING"
+  },
+  {
+   "id": 19,
+   "step": "debug WebSocket after restart: MD5 still matches",
+   "ok": true,
+   "detail": "GET_MD5 0a181c286e28035cd8b416dcd1ada085 (payload 0a181c286e28035cd8b416dcd1ada085), byte order little"
+  },
+  {
+   "id": 20,
+   "step": "stop then start begins from the initial state",
+   "ok": true,
+   "detail": "LOW_LEVEL before stop 301, after start 300 (initial 300); scan counter before 858, after 897"
+  },
+  {
+   "id": 21,
+   "step": "final stop",
+   "ok": true,
+   "detail": "STATUS:STOPPED"
+  }
+ ]
+}

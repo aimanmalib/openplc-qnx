@@ -60,7 +60,7 @@ A tank demo shows it working, and a codelab in English and Bahasa Melayu walks t
 ## How I built it
 
 I used the QNX Quick Start Target Image (QSTI) for QEMU from QNX SDP 8.0. Upstream is referenced by URL and pinned at
-v4.3.2, because v4.4.0 adds a licensing module with a hardware ID. The port is 8 small patches. Each one comes from an
+v4.3.2, because v4.4.0 adds a licensing module with a hardware ID. The port is 9 small patches. Each one comes from an
 error I saw on the target and is guarded, so Linux builds do not change. One script with one settings file builds
 everything on the guest.
 
@@ -115,8 +115,6 @@ inputs and outputs.
 
 - Tested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.
 - QEMU is an emulator, so I publish no timing figures.
-- After a `kill -9` of the REST server, a later program upload can stall until a restart. The issue is open and
-  documented.
 - OPC UA, S7comm and EtherCAT are off.
 - Educational prototype, not for controlling real machinery.
 

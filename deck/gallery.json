@@ -107,7 +107,7 @@
       "id": "06-architecture",
       "kind": "diagram",
       "title": "How the port fits together",
-      "caption": "Everything on the right runs on the QNX target, built there from the pinned upstream tag and eight patches.",
+      "caption": "Everything on the right runs on the QNX target, built there from the pinned upstream tag and nine patches.",
       "host": [
         "OpenPLC Editor",
         "builds the program bundle"

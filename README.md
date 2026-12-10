@@ -31,7 +31,7 @@ to a line in a target log.
 
 | Criterion | What I did | Where to look |
 |---|---|---|
-| Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Eight guarded patches, each one from an error seen on the target. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) · evidence [E2](#e2), [E3](#e3), [E4](#e4), [E5](#e5) |
+| Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Nine guarded patches, each one from an error seen on the target. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) · evidence [E2](#e2), [E3](#e3), [E4](#e4), [E5](#e5) |
 | Design | One installer with `--dry-run`, one settings file, a tank page served by the target, and "what you should see" after each codelab step. | [Verify in 3 steps](#verify-in-3-steps), [gallery](docs/gallery/README.md), [slides](docs/deck.pdf), [Reproduce](#reproduce-install-and-run) · evidence [E6](#e6), [E7](#e7) |
 | Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, and the same Editor workflow for OpenPLC users. | [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
 | Innovation | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c) · evidence [E8](#e8) |
@@ -93,7 +93,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e1"></a>E1 | The target is QNX 8.0.0 on x86_64; QNX clang, Python and apk-tools are on the target | [g0-inventori.log](results/qnx/g0-inventori.log) |
 | <a name="e2"></a>E2 | Upstream C++ host tests: 6 of 6 | [T1.md](results/qnx/T1.md) |
 | <a name="e3"></a>E3 | Upstream pytest suites: 466 of 489 applicable; each failure has a written reason | [T2.md](results/qnx/T2.md), [`test-exceptions.json`](port/qnx/test-exceptions.json) |
-| <a name="e4"></a>E4 | End-to-end: 21 of 21 steps | [T3.md](results/qnx/T3.md), [T3.log](results/qnx/T3.log) |
+| <a name="e4"></a>E4 | End-to-end: 21 of 21 steps; again 21 of 21 on the same PLC core after `kill -9` of the REST server | [T3.md](results/qnx/T3.md), [T3.log](results/qnx/T3.log), [T3-after-kill.md](results/qnx/T3-after-kill.md) |
 | <a name="e5"></a>E5 | 30 minute run: every status read `RUNNING`, no watchdog fault | [T4.log](results/qnx/T4.log) |
 | <a name="e6"></a>E6 | The English codelab's commands, run in order on a fresh image, end with the tank running | [T5.log](results/qnx/T5.log) |
 | <a name="e7"></a>E7 | The installer on a fresh image; `slm` restarts the server after `kill -9` and starts it after a reboot | [install-bersih.log](results/qnx/install-bersih.log) |
@@ -115,8 +115,9 @@ mechanisms here, not their timing; this project publishes no timing figures.
 
 ## What changed for QNX
 
-Eight patches, each one from an error seen on the target, each one guarded so Linux builds are
-unchanged. `scripts/apply-patches.sh` applies them to the pinned upstream tag.
+Nine patches, each one from an error seen on the target, each one guarded so Linux builds are
+unchanged. The first eight make the runtime build and run; the ninth keeps it answering after the web
+server is killed. `scripts/apply-patches.sh` applies them to the pinned upstream tag.
 
 | Patch | File | Why |
 |---|---|---|
@@ -128,6 +129,7 @@ unchanged. `scripts/apply-patches.sh` applies them to the pinned upstream tag.
 | 0006 fix(compile): pass `-fno-gnu-unique` to GCC only | `scripts/Makefile.strucpp` | clang rejects the flag |
 | 0007 fix(socket): give the transition worker a valid priority | `core/src/plc_app/unix_socket.c` | QNX refuses `SCHED_OTHER` priority 0 |
 | 0008 feat(core): pin PLC task threads with `ThreadCtl` | `core/src/plc_app/thread_affinity.h` | QNX branch next to the Linux one |
+| 0009 fix(log): never block the runtime on a stalled log connection | `core/src/plc_app/utils/log.c` | after `kill -9` of the server, a full log socket blocked every thread that logs (ADR 0032) |
 
 Outside the patches: `port/qnx/psutil-qnx.patch` fixes the QNX psutil package the REST server
 needs, and the installer writes the HTTPS certificate with a config file because the image's
@@ -267,8 +269,7 @@ reader ([136 commits](https://github.com/Autonomy-Logic/openplc-runtime/compare/
 ## Limitations
 
 - Tested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.
-- OPC UA, S7comm and EtherCAT are off. After a `kill -9` of the REST server, a later program
-  upload can stall until `openplc-ctl restart` (open issue, ADR 0015).
+- OPC UA, S7comm and EtherCAT are off.
 - QEMU is an emulator. This project makes no timing claims about QNX.
 - The public CI runs host checks only (unit tests, shellcheck, patches apply). QNX software cannot run on public CI under its licence, so the target tests run on my laptop.
 - The QNX licence used is non-commercial.

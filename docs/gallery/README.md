@@ -36,9 +36,9 @@ Generated from OpenPLC's own tests on the port. Three plugins are off by choice:
 
 ## How the port fits together
 
-![Everything on the right runs on the QNX target, built there from the pinned upstream tag and eight patches.](06-architecture.png)
+![Everything on the right runs on the QNX target, built there from the pinned upstream tag and nine patches.](06-architecture.png)
 
-Everything on the right runs on the QNX target, built there from the pinned upstream tag and eight patches. Source: `README.md · port/qnx/ · plugins/qnx_resmgr/`.
+Everything on the right runs on the QNX target, built there from the pinned upstream tag and nine patches. Source: `README.md · port/qnx/ · plugins/qnx_resmgr/`.
 
 ## Upstream's end-to-end test, run on QNX
 

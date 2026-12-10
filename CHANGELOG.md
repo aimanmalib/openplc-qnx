@@ -31,7 +31,8 @@ First complete version, built for the QNX Global Hackathon 2026. Upstream: OpenP
 - Three `aports` recipes built on the target with `abuild` (not yet sent upstream).
 - `README.md`, `EVIDENCE.md` and community files (one tools note, removed later; ADR 0026).
 
-### Known issues
+### Fixed
 
-- After a `kill -9` of the REST server, a later program upload can stall until `openplc-ctl restart`
-  (ADR 0015).
+- After a `kill -9` of the REST server, a later program upload no longer stalls until
+  `openplc-ctl restart`: patch 0009 keeps the logger from blocking the PLC core on a stalled socket
+  (ADR 0032, `results/qnx/T3-after-kill.md`, `tests/host/log-stall.sh`).

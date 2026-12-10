@@ -57,6 +57,8 @@ print only pass/fail lines, level ranges and pids. No cycle count, rate or time 
    them, never stalled in this slice or before it. `openplc-ctl restart` recovers: the `SIGTERM`
    stop takes the core down too, and the same upload then reaches `RUNNING`. The log records the
    stall as `INFO` with the thread list. It is not counted as a failure, and the recovery is checked.
+   Resolved by ADR 0032 (patch 0009): a blocking log write to the killed server's connection held the
+   logger's mutex.
 
 ## Consequences
 

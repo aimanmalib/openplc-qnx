@@ -37,14 +37,15 @@
     {
       "id": "patches",
       "jenis": "biasa",
-      "tajuk": "Eight patches, each from an error on the target",
+      "tajuk": "Nine patches, each from an error on the target",
       "kriteria": "Technological Implementation",
       "lead": "Each patch is guarded for QNX, so Linux builds are unchanged.",
       "poin": [
         "Sockets live in libsocket; QNX clang ignores -rdynamic, so runtime symbols are exported another way.",
         "No /proc/meminfo on QNX: the compile script reads total memory with pidin.",
         "QNX refuses SCHED_OTHER priority 0, so the transition worker gets a valid priority.",
-        "CPU affinity for PLC task threads uses ThreadCtl next to upstream's Linux branch."
+        "CPU affinity for PLC task threads uses ThreadCtl next to upstream's Linux branch.",
+        "After kill -9 of the web server, a stalled log socket no longer blocks the PLC core."
       ],
       "gambar": "../docs/gallery/06-architecture.png",
       "kapsyen": "How the port fits together on the target"
@@ -152,8 +153,7 @@
       "poin": [
         "Tested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.",
         "QEMU is an emulator. This project makes no timing claims about QNX.",
-        "After a kill -9 of the REST server, a later program upload can stall until a restart (open issue).",
-        "No public CI: QNX software cannot run on public CI under its licence.",
+        "Public CI runs host checks only: QNX software cannot run there under its licence.",
         "Educational prototype, not for controlling real machinery."
       ]
     }
