@@ -1,30 +1,35 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 484bd06d064ae903e7a0cde00eb26463b6fe04b9
-# utc: 2026-12-01T15:12:12Z
+# repo: e24f7df50de07ba22c20c95e2b74b5b804241996
+# utc: 2026-12-11T20:00:19Z
 # Educational prototype, not for controlling real machinery.
 # Tank page served by the QNX target, recorded as a GIF for the README.
 
-## restart the runtime and upload the tank program (demo/tank/payload/program.zip)
-running (pid 11423776, supervised by slm /dev/slm-openplc)
-[15:12:33Z] runtime version: {"version": "v4.3.2"}
-[15:12:33Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
-[15:12:34Z] log in as the stored admin: HTTP 200
-[15:12:34Z] login: JWT received
-[15:12:36Z] upload program.zip (99839 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
-[15:12:52Z] compilation: SUCCESS exit_code=0
-[15:12:52Z] start-plc: HTTP 200 {"status": "START:OK"}
-[15:12:53Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
-[15:12:58Z] status after   5.2 s: STATUS:RUNNING
-[15:12:58Z] hold: 1 status reads over 5.0 s, all RUNNING: yes
+## install the committed tree, reload the supervisor, upload the tank program with /dev/openplc on
+==> HTTPS certificate
+==> data directories, plugins.conf and control script
+==> start at boot: add the slm supervisor block in /usr/etc/startup/post_startup.sh
+==> done. Next: sudo openplc-ctl start, then open https://<guest>:8443
+running (pid 222564385, supervised by slm /dev/slm-openplc)
+[20:01:07Z] runtime version: {"version": "v4.3.2"}
+[20:01:07Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[20:01:08Z] log in as the stored admin: HTTP 200
+[20:01:08Z] login: JWT received
+[20:01:09Z] upload program.zip (99693 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[20:01:22Z] compilation: SUCCESS exit_code=0
+[20:01:22Z] start-plc: HTTP 200 {"status": "START:OK"}
+[20:01:22Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[20:01:27Z] status after   5.1 s: STATUS:RUNNING
+[20:01:27Z] hold: 1 status reads over 5.0 s, all RUNNING: yes
 
-## plant.py and web.py on the target for 90 s
+## plant.py and web.py --io devfs on the target for 150 s
 channel 2: open failed: connect failed: Connection refused
 curl: (56) Recv failure: Connection reset by peer
 channel 2: open failed: connect failed: Connection refused
 curl: (56) Recv failure: Connection reset by peer
 page answers through the tunnel
-tank-on-qnx.gif: 48 frames, 46 different level readings, 0.11 MB
+page state: runtime RUNNING | watchdog armed | safe False
+tank-on-qnx.gif: 48 frames, 47 different level readings, 0.16 MB
 wrote docs/img/tank-on-qnx.gif
 plant.py and web.py stopped
 exit=0
