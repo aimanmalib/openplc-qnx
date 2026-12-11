@@ -247,6 +247,17 @@ class CtlCommand(unittest.TestCase):
         self.assertIn("# Tank lab:", r.stdout)
         self.assertIn("no /nonexistent/openplc", r.stdout)
 
+    def test_no_bare_all_args_under_set_u(self):
+        """The QSTI ksh stops with "@: parameter not set" on a bare "$@" when there are no arguments
+        (seen on the target: `openplc-ctl check tank`); bash and dash on the host do not."""
+        import re
+        text = self.CTL.read_text()
+        self.assertIn("set -eu", text)
+        body = text[text.index("ctl_check() {"):]
+        lines = body[:body.index("\n}\n")].splitlines() + [ln for ln in text.splitlines() if ln.strip().startswith("check)")]
+        bare = [ln for ln in lines if re.search(r'(?<!\{1\+)"\$@"', ln) and not ln.lstrip().startswith("#")]
+        self.assertEqual(bare, [], 'write ${1+"$@"}')
+
     def test_bad_names_refused(self):
         for args, msg in ((("../x",), "letters, digits"), ((), "usage"), (("nolab",), "no lab file")):
             r = self.ctl(*args)

@@ -252,7 +252,8 @@ ctl_check() {
     *) file=$OPENPLC_PORT_DIR/demo/$lab/check.toml ;;
   esac
   [ -r "$file" ] || fail "no lab file: $file"
-  exec python3 "$OPENPLC_PORT_DIR/port/qnx/labcheck.py" "$file" "$@"
+  # ${1+"$@"}: the QSTI ksh stops on a bare "$@" with no arguments under set -u.
+  exec python3 "$OPENPLC_PORT_DIR/port/qnx/labcheck.py" "$file" ${1+"$@"}
 }
 
 # Function names carry a prefix: /bin/sh on the QSTI is ksh, where `stop` is a built-in alias.
@@ -265,6 +266,6 @@ case "${1:-}" in
   run) ctl_run ;;
   watchdog) ctl_watchdog ;;
   reload) ctl_reload ;;
-  check) shift; ctl_check "$@" ;;
+  check) shift; ctl_check ${1+"$@"} ;;
   *) echo "usage: $0 start|stop|restart|status|boot|run|watchdog|reload|check LAB" >&2; exit 2 ;;
 esac
