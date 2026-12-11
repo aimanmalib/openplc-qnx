@@ -76,6 +76,11 @@ int main(void)
     CHECK(strcmp(wd_state_name(WD_TRIPPED), "tripped") == 0 && strcmp(wd_state_name(WD_ARMED), "armed") == 0,
           "state names for the state file");
 
+    CHECK(wd_may_control(1100, 1100) && wd_may_control(0, 1100),
+          "the watchdog's own user and root may register or disarm");
+    CHECK(!wd_may_control(1102, 1100) && !wd_may_control(1101, 1100),
+          "any other user may not register or disarm");
+
     printf("%s: %d failure(s)\n", failures ? "FAILED" : "OK", failures);
     return failures ? 1 : 0;
 }

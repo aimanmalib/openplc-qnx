@@ -86,3 +86,8 @@ const char *wd_state_name(wd_state_t s)
     }
     return "unknown";
 }
+
+int wd_may_control(unsigned client_euid, unsigned own_euid)
+{
+    return client_euid == own_euid || client_euid == 0;
+}

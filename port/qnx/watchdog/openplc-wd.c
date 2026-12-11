@@ -79,6 +79,16 @@ static long number(const char *s, long lo, long hi)
     return v;
 }
 
+/* client_allowed: the sender's effective user ID, from the kernel, may control the watchdog
+ * (wd_may_control: the watchdog's own user or root). Unknown = refused. */
+static int client_allowed(int scoid)
+{
+    struct _client_info ci;
+    if (ConnectClientInfo(scoid, &ci, 0) == -1)
+        return 0;
+    return wd_may_control((unsigned)ci.cred.euid, (unsigned)geteuid());
+}
+
 int main(int argc, char **argv)
 {
     const char *name = NULL, *state_file = NULL;
@@ -187,6 +197,12 @@ int main(int argc, char **argv)
         else if (msg.type == _IO_CONNECT)
         {
             MsgReply(rcvid, EOK, NULL, 0); /* name_open() */
+        }
+        else if ((msg.type == QNX_WD_MSG_REGISTER || msg.type == QNX_WD_MSG_DISARM) &&
+                 !client_allowed(info.scoid))
+        {
+            fprintf(stderr, "openplc-wd: control message from another user refused\n");
+            MsgError(rcvid, EPERM);
         }
         else if (msg.type == QNX_WD_MSG_REGISTER)
         {

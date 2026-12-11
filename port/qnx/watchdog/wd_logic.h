@@ -43,5 +43,9 @@ void wd_disarm(wd_t *w);
 wd_action_t wd_lost(wd_t *w);
 wd_action_t wd_tick(wd_t *w);
 const char *wd_state_name(wd_state_t s);
+/* Who may send REGISTER or DISARM: a client whose effective user ID is the watchdog's own (the
+ * service user, ADR 0035) or root. Any other user that opens the name is refused (EPERM): it could
+ * otherwise take the PLC's place and leave the watchdog counting beats nobody sends, or disarm it. */
+int wd_may_control(unsigned client_euid, unsigned own_euid);
 
 #endif

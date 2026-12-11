@@ -76,6 +76,8 @@ ctl_run() {
   # /run is not on disk in QNX: link it in the process manager's path space for this boot.
   [ -e /run ] || ln -sP "$OPENPLC_RUN_LINK_TARGET" /run || fail "could not link /run to $OPENPLC_RUN_LINK_TARGET"
   mkdir -p "$OPENPLC_RUNTIME_DIR" "$OPENPLC_PERSISTENT_DATA_DIR" "$OPENPLC_STATE_DIR" "$(dirname "$LOG")"
+  # The database holds the users' password hashes; upstream creates it mode 0644 (ADR 0041).
+  chmod "${OPENPLC_DATA_DIR_MODE:-0700}" "$OPENPLC_PERSISTENT_DATA_DIR" || fail "could not chmod $OPENPLC_PERSISTENT_DATA_DIR"
   # Upstream's webserver/config.py reads both; without them it keeps its database in /run.
   export OPENPLC_RUNTIME_DIR OPENPLC_PERSISTENT_DATA_DIR
   echo $$ > "$PIDFILE"
