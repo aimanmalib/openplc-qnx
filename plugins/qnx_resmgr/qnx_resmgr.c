@@ -54,6 +54,11 @@ static void service_stop(void)
 {
     qnx_dev_stop();
 }
+
+static void outputs_changed(void)
+{
+    qnx_dev_outputs_changed();
+}
 #else
 /* Other systems (the Linux lifecycle harness): a thread that only waits for stop. */
 static pthread_t g_thread;
@@ -89,6 +94,10 @@ static void service_stop(void)
     pthread_cond_broadcast(&g_stop_cond);
     pthread_mutex_unlock(&g_stop_lock);
     pthread_join(g_thread, NULL);
+}
+
+static void outputs_changed(void)
+{
 }
 #endif
 
@@ -163,7 +172,8 @@ void cycle_end(void)
 {
     if (g_have_args)
     {
-        qnx_shadow_from_runtime(&g_shadow, &g_args);
+        if (qnx_shadow_from_runtime(&g_shadow, &g_args))
+            outputs_changed(); /* at most one pending pulse to the service thread (io_notify) */
         qnx_wd_beat(); /* one pulse per scan cycle; never blocks */
     }
 }

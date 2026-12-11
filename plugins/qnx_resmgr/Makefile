@@ -22,10 +22,14 @@ plugin_logger.o: $(DRV)/plugins/native/plugin_logger.c
 tests/lifecycle: tests/lifecycle.c qnx_resmgr_shadow.c qnx_resmgr_conf.c $(HDRS)
 	$(CC) $(CFLAGS) -Werror -o $@ tests/lifecycle.c qnx_resmgr_shadow.c qnx_resmgr_conf.c $(TEST_LIBS)
 
+# Example io_notify client (ADR 0043); select mode builds anywhere, pulse mode needs QNX.
+tests/notify: tests/notify.c
+	$(CC) $(CFLAGS) -Werror -o $@ tests/notify.c
+
 test: libqnx_resmgr.so tests/lifecycle
 	./tests/lifecycle ./libqnx_resmgr.so
 
 clean:
-	rm -f libqnx_resmgr.so plugin_logger.o tests/lifecycle
+	rm -f libqnx_resmgr.so plugin_logger.o tests/lifecycle tests/notify
 
 .PHONY: test clean

@@ -34,7 +34,9 @@ void qnx_shadow_destroy(qnx_shadow_t *s);
 
 /* Scan cycle side. The runtime holds its buffer mutex around both calls. */
 void qnx_shadow_to_runtime(qnx_shadow_t *s, const plugin_runtime_args_t *a);
-void qnx_shadow_from_runtime(qnx_shadow_t *s, const plugin_runtime_args_t *a);
+/* qnx_shadow_from_runtime returns 1 when an output value differs from the previous cycle, else 0
+ * (io_notify, ADR 0043). */
+int qnx_shadow_from_runtime(qnx_shadow_t *s, const plugin_runtime_args_t *a);
 
 /* Client side (service thread). Return 0, or -ENOENT for an address out of range,
  * -EINVAL for a bad value. */

@@ -10,7 +10,8 @@
 # and detaching a test mount point); upload the tank program with conf/qnx_resmgr.json added and
 # conf/modbus_master.json dropped (an upload enables exactly the plugins whose conf is in the
 # bundle; with the plant's Modbus poller off, /dev/openplc is the only input source); then run
-# plugins/qnx_resmgr/tests/devfs.sh as root and check that the login user, who is not root,
+# plugins/qnx_resmgr/tests/devfs.sh as root, then plugins/qnx_resmgr/tests/notify.sh (io_notify:
+# select() and ionotify() pulses, ADR 0043), and check that the login user, who is not root,
 # cannot read the 0660 root files. Env: HOLD_S (RUNNING hold after upload, default 10),
 # OPENPLC_QNX_ADMIN_FILE (see scripts/qnx-check.sh). Educational prototype, not for controlling
 # real machinery.
@@ -39,7 +40,7 @@ build_part() {
   cat <<'R'
 c() { echo "> $*"; sh -c "$*" 2>&1; r=$?; [ "$r" = 0 ] || echo "(exit $r)"; return $r; }
 c 'cc --version | head -n 1'
-c 'make -C "$DIR" OPENPLC_SRC="$SRC" CC="$CC" TEST_LIBS=-lpthread clean libqnx_resmgr.so tests/lifecycle >/dev/null' &&
+c 'make -C "$DIR" OPENPLC_SRC="$SRC" CC="$CC" TEST_LIBS=-lpthread clean libqnx_resmgr.so tests/lifecycle tests/notify >/dev/null' &&
 c 'cd "$DIR" && ./tests/lifecycle ./libqnx_resmgr.so'
 R
 }
@@ -74,6 +75,9 @@ rc=0
   echo
   echo "## plugins/qnx_resmgr/tests/devfs.sh as root"
   { echo 'set --'; cat "$REPO_ROOT/plugins/qnx_resmgr/tests/devfs.sh"; } | qnx_root || rc=$?
+  echo
+  echo "## plugins/qnx_resmgr/tests/notify.sh as root (io_notify)"
+  { echo "set -- '$PLUGIN_DIR/tests/notify'"; cat "$REPO_ROOT/plugins/qnx_resmgr/tests/notify.sh"; } | qnx_root || rc=$?
   echo
   echo "## the login user is not root: files are mode 0660 owner root"
   if out=$(qnx_ssh 'id -un; cat /dev/openplc/status' 2>&1); then

@@ -9,6 +9,12 @@
  * writing fails with EACCES in iofunc_open_default(). A written value that is not 0/1 (bits)
  * or 0..65535 (words) = EINVAL. Handlers only touch the shadow image, never runtime buffers.
  *
+ * io_notify (select(), poll(), ionotify(); ADR 0043): an ix/qx/iw/qw file is "readable" when its
+ * value changed since this open file last read it (or since it was opened). Client writes change
+ * inputs here; output changes come from cycle_end as one coalesced pulse, and the service thread
+ * compares the outputs with the values it last saw and wakes the armed clients. status and the
+ * directories are always readable, like regular files; every file is always writable-ready.
+ *
  * Educational prototype, not for controlling real machinery.
  */
 #if defined(__QNX__)
@@ -40,7 +46,16 @@ typedef struct
     enum area area;
     int index; /* byte (bits) or word number */
     int bit;   /* 0..7 for ix/qx, -1 for words */
+    unsigned gen; /* value changes seen so far (service thread only) */
+    int last;     /* output value the service thread last saw */
 } node_t;
+
+/* Extended OCB: the generation of its node when this open file last read it. */
+typedef struct
+{
+    iofunc_ocb_t base;
+    unsigned seen;
+} ocb_t;
 
 static struct
 {
@@ -54,13 +69,17 @@ static struct
     int nnodes;
     node_t *nodes;
     iofunc_attr_t *attrs;
+    iofunc_notify_t (*notify)[3]; /* per node: input, output, out-of-band */
+    iofunc_mount_t mount;
+    iofunc_funcs_t ocb_funcs;
     resmgr_connect_funcs_t connect;
     resmgr_io_funcs_t io;
     dispatch_t *dpp;
     dispatch_context_t *ctp;
-    int chid, coid, rid, pulse;
+    int chid, coid, rid, pulse, out_pulse;
     pthread_t thread;
     atomic_bool stop;
+    atomic_bool out_pending; /* a pulse from cycle_end is queued and not handled yet */
 } g;
 
 static int is_bits(enum area a) { return a == A_IX || a == A_QX; }
@@ -135,6 +154,31 @@ static int lookup(const char *path)
 static int node_of(const iofunc_ocb_t *ocb)
 {
     return (int)(ocb->attr - g.attrs);
+}
+
+/* Current value of a file node (-1 for anything else). */
+static int node_value(int i)
+{
+    const node_t *n = &g.nodes[i];
+    int v = -1;
+    uint16_t w = 0;
+    switch (n->kind == K_FILE ? n->area : A_NONE)
+    {
+    case A_IX: qnx_shadow_get_in_bit(g.shadow, n->index, n->bit, &v); break;
+    case A_QX: qnx_shadow_get_out_bit(g.shadow, n->index, n->bit, &v); break;
+    case A_IW: qnx_shadow_get_in_word(g.shadow, n->index, &w); v = w; break;
+    case A_QW: qnx_shadow_get_out_word(g.shadow, n->index, &w); v = w; break;
+    default: break;
+    }
+    return v;
+}
+
+/* A file's value changed: bump its generation and wake the clients armed for input. */
+static void changed(int i)
+{
+    g.nodes[i].gen++;
+    if (g.notify[i][IOFUNC_NOTIFY_INPUT].list)
+        iofunc_notify_trigger(g.notify[i], 1, IOFUNC_NOTIFY_INPUT);
 }
 
 static int io_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *handle, void *extra)
@@ -244,6 +288,7 @@ static int io_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
     int n = render(i, text, sizeof(text));
     if (n < 0)
         return -n;
+    ((ocb_t *)ocb)->seen = g.nodes[i].gen;
     size_t off = (size_t)ocb->offset < (size_t)n ? (size_t)ocb->offset : (size_t)n;
     size_t out = (size_t)n - off;
     if (out > msg->i.nbytes)
@@ -271,15 +316,66 @@ static int io_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
         return EIO;
     while (nbytes && (text[nbytes - 1] == '\n' || text[nbytes - 1] == '\r' || text[nbytes - 1] == ' '))
         nbytes--;
-    int v;
+    int v, before = node_value(node_of(ocb));
     if (parse_uint(text, nbytes, &v) != 0)
         return EINVAL;
     rc = n->area == A_IX ? qnx_shadow_set_in_bit(g.shadow, n->index, n->bit, v)
                          : qnx_shadow_set_in_word(g.shadow, n->index, v);
     if (rc < 0)
         return -rc;
+    if (v != before)
+        changed(node_of(ocb));
     _IO_SET_WRITE_NBYTES(ctp, _IO_WRITE_GET_NBYTES(msg));
     return EOK;
+}
+
+static int io_notify(resmgr_context_t *ctp, io_notify_t *msg, RESMGR_OCB_T *ocb)
+{
+    int i = node_of(ocb);
+    int trig = _NOTIFY_COND_OUTPUT;
+    if (g.nodes[i].kind != K_FILE || ((ocb_t *)ocb)->seen != g.nodes[i].gen)
+        trig |= _NOTIFY_COND_INPUT;
+    return iofunc_notify(ctp, msg, g.notify[i], trig, NULL, NULL);
+}
+
+static int io_close_ocb(resmgr_context_t *ctp, void *reserved, RESMGR_OCB_T *ocb)
+{
+    iofunc_notify_remove(ctp, g.notify[node_of(ocb)]);
+    return iofunc_close_ocb_default(ctp, reserved, ocb);
+}
+
+static IOFUNC_OCB_T *ocb_calloc(resmgr_context_t *ctp, IOFUNC_ATTR_T *attr)
+{
+    (void)ctp;
+    ocb_t *o = calloc(1, sizeof(*o));
+    if (!o)
+        return NULL;
+    o->seen = g.nodes[attr - g.attrs].gen; /* a fresh open waits for the next change */
+    return &o->base;
+}
+
+static void ocb_free(IOFUNC_OCB_T *ocb)
+{
+    free(ocb);
+}
+
+/* cycle_end saw an output change: compare every output file with the value last seen. */
+static int on_out_pulse(message_context_t *ctp, int code, unsigned flags, void *handle)
+{
+    (void)ctp; (void)code; (void)flags; (void)handle;
+    atomic_store(&g.out_pending, false); /* before reading: a later change queues a new pulse */
+    static const enum area outs[] = {A_QX, A_QW};
+    for (size_t k = 0; k < sizeof(outs) / sizeof(outs[0]); k++)
+        for (int i = g.first[outs[k]]; i < g.first[outs[k]] + g.count[outs[k]]; i++)
+        {
+            int v = node_value(i);
+            if (v != g.nodes[i].last)
+            {
+                g.nodes[i].last = v;
+                changed(i);
+            }
+        }
+    return 0;
 }
 
 static int on_stop_pulse(message_context_t *ctp, int code, unsigned flags, void *handle)
@@ -317,8 +413,13 @@ static int build_nodes(void)
     }
     g.nodes = calloc((size_t)g.nnodes, sizeof(*g.nodes));
     g.attrs = calloc((size_t)g.nnodes, sizeof(*g.attrs));
-    if (!g.nodes || !g.attrs)
+    g.notify = calloc((size_t)g.nnodes, sizeof(*g.notify));
+    if (!g.nodes || !g.attrs || !g.notify)
         return -1;
+    g.ocb_funcs.nfuncs = _IOFUNC_NFUNCS;
+    g.ocb_funcs.ocb_calloc = ocb_calloc;
+    g.ocb_funcs.ocb_free = ocb_free;
+    g.mount.funcs = &g.ocb_funcs;
     uid_t uid = 0;
     gid_t gid = 0;
     struct passwd *pw = getpwnam(g.conf.owner);
@@ -359,6 +460,7 @@ static int build_nodes(void)
         g.attrs[i].uid = uid;
         g.attrs[i].gid = gid;
         g.attrs[i].inode = (ino_t)(i + 1);
+        g.attrs[i].mount = &g.mount;
     }
     return 0;
 }
@@ -371,6 +473,8 @@ static void release(void)
         resmgr_detach(g.dpp, g.rid, _RESMGR_DETACH_ALL);
     if (g.pulse >= 0)
         pulse_detach(g.dpp, g.pulse, 0);
+    if (g.out_pulse >= 0)
+        pulse_detach(g.dpp, g.out_pulse, 0);
     if (g.coid >= 0)
         ConnectDetach(g.coid);
     if (g.dpp)
@@ -379,11 +483,13 @@ static void release(void)
         ChannelDestroy(g.chid);
     free(g.nodes);
     free(g.attrs);
+    free(g.notify);
+    g.notify = NULL;
     g.ctp = NULL;
     g.dpp = NULL;
     g.nodes = NULL;
     g.attrs = NULL;
-    g.rid = g.pulse = g.coid = g.chid = -1;
+    g.rid = g.pulse = g.out_pulse = g.coid = g.chid = -1;
 }
 
 #define FAIL(what)                                                                                \
@@ -398,13 +504,14 @@ int qnx_dev_start(qnx_shadow_t *shadow, const qnx_conf_t *conf, plugin_logger_t 
                   int (*plc_state)(void))
 {
     memset(&g, 0, sizeof(g));
-    g.rid = g.pulse = g.coid = g.chid = -1;
+    g.rid = g.pulse = g.out_pulse = g.coid = g.chid = -1;
     g.conf = *conf;
     g.shadow = shadow;
     g.log = log;
     g.version = version;
     g.plc_state = plc_state;
     atomic_store(&g.stop, false);
+    atomic_store(&g.out_pending, false);
     if (build_nodes() != 0)
         FAIL("node table");
     /* Fixed priority: a message from a high-priority client does not raise this thread. */
@@ -418,6 +525,8 @@ int qnx_dev_start(qnx_shadow_t *shadow, const qnx_conf_t *conf, plugin_logger_t 
     g.connect.open = io_open;
     g.io.read = io_read;
     g.io.write = io_write;
+    g.io.notify = io_notify;
+    g.io.close_ocb = io_close_ocb;
     resmgr_attr_t rattr;
     memset(&rattr, 0, sizeof(rattr));
     rattr.nparts_max = 1;
@@ -429,6 +538,9 @@ int qnx_dev_start(qnx_shadow_t *shadow, const qnx_conf_t *conf, plugin_logger_t 
     g.pulse = pulse_attach(g.dpp, MSG_FLAG_ALLOC_PULSE, 0, on_stop_pulse, NULL);
     if (g.pulse < 0)
         FAIL("pulse_attach");
+    g.out_pulse = pulse_attach(g.dpp, MSG_FLAG_ALLOC_PULSE, 0, on_out_pulse, NULL);
+    if (g.out_pulse < 0)
+        FAIL("pulse_attach (outputs)");
     g.coid = ConnectAttach(0, 0, g.chid, _NTO_SIDE_CHANNEL, 0);
     if (g.coid < 0)
         FAIL("ConnectAttach");
@@ -463,6 +575,14 @@ void qnx_dev_stop(void)
     pthread_join(g.thread, NULL);
     release();
     plugin_logger_info(g.log, "%s detached", g.conf.mount_point);
+}
+
+void qnx_dev_outputs_changed(void)
+{
+    if (g.coid < 0 || g.out_pulse < 0 || atomic_exchange(&g.out_pending, true))
+        return;
+    if (MsgSendPulse(g.coid, -1, g.out_pulse, 0) == -1)
+        atomic_store(&g.out_pending, false);
 }
 
 #else

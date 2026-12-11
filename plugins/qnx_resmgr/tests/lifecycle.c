@@ -327,7 +327,8 @@ int main(int argc, char **argv)
     CHECK(in_words[1] == 77, "inputs never written by a client are left alone");
     out_bits[0][0] = 1;
     out_words[2] = 900;
-    qnx_shadow_from_runtime(&s, &a);
+    CHECK(qnx_shadow_from_runtime(&s, &a) == 1, "cycle_end reports changed outputs");
+    CHECK(qnx_shadow_from_runtime(&s, &a) == 0, "cycle_end reports no change when outputs hold");
     int bit = -1;
     uint16_t word = 0;
     CHECK(qnx_shadow_get_out_bit(&s, 0, 0, &bit) == 0 && bit == 1, "cycle_end publishes qx/0.0");
@@ -337,7 +338,7 @@ int main(int argc, char **argv)
     CHECK(qnx_shadow_set_in_bit(&s, 0, 1, 2) == -EINVAL, "bit value 2 is EINVAL");
     CHECK(qnx_shadow_set_in_word(&s, 0, 65536) == -EINVAL, "word value 65536 is EINVAL");
     CHECK(qnx_shadow_get_in_bit(&s, 0, 3, &bit) == 0 && bit == 1, "ix/0.3 reads back 1");
-    CHECK(qnx_shadow_cycles(&s) == 1, "one cycle counted");
+    CHECK(qnx_shadow_cycles(&s) == 2, "two cycles counted");
     qnx_shadow_destroy(&s);
 
     qnx_conf_t c;

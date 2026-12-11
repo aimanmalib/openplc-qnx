@@ -44,20 +44,28 @@ void qnx_shadow_to_runtime(qnx_shadow_t *s, const plugin_runtime_args_t *a)
     pthread_mutex_unlock(&s->lock);
 }
 
-void qnx_shadow_from_runtime(qnx_shadow_t *s, const plugin_runtime_args_t *a)
+int qnx_shadow_from_runtime(qnx_shadow_t *s, const plugin_runtime_args_t *a)
 {
-    int n = active(s, a);
+    int n = active(s, a), changed = 0;
     pthread_mutex_lock(&s->lock);
     for (int i = 0; i < n; i++)
     {
         for (int b = 0; b < 8; b++)
             if (a->bool_output && a->bool_output[i][b])
-                s->out_bits[i][b] = *a->bool_output[i][b] ? 1 : 0;
+            {
+                uint8_t v = *a->bool_output[i][b] ? 1 : 0;
+                changed |= v != s->out_bits[i][b];
+                s->out_bits[i][b] = v;
+            }
         if (a->int_output && a->int_output[i])
+        {
+            changed |= *a->int_output[i] != s->out_words[i];
             s->out_words[i] = *a->int_output[i];
+        }
     }
     s->cycles++;
     pthread_mutex_unlock(&s->lock);
+    return changed;
 }
 
 int qnx_shadow_set_in_bit(qnx_shadow_t *s, int byte, int bit, int value)
