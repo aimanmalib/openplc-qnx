@@ -39,7 +39,7 @@
   "links": []
  },
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nDesign\nMade to be learned from\n\nA student with no hardware can follow it from a fresh QSTI image to a running tank.\n\nA codelab in English and in Bahasa Melayu, with \"what you should see\" after each step.\nThe English codelab's commands were run in order on a fresh image and ended with the tank running (T5).\nOne settings file; an idempotent installer with a dry run; a service that starts at boot.\nA tank page with no outside assets, in English and Malay.\nThe tank page on a phone-sized screen",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nDesign\nMade to be learned from\n\nA student with no hardware can follow it from a fresh QSTI image to a running tank.\n\nA codelab in English and in Bahasa Melayu, with \"what you should see\" after each step.\nThe English codelab's commands were run in order on a fresh image and ended with the tank running (T5).\nOne settings file; an idempotent installer with a dry run; a service that starts at boot.\nA tank page in the ISA-101 manner: alarm list with acknowledgement, level trend, watchdog state. English and Malay, no outside assets.\nThe tank page served by the QNX target, watchdog armed",
   "links": []
  },
  {
