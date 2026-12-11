@@ -95,6 +95,20 @@ class InstallScriptTest(unittest.TestCase):
             self.assertIn(word, step)
         self.assertFalse((self.tmp / "prefix").exists())
 
+    def test_dry_run_takes_the_install_root_back_before_git(self):
+        """ADR 0035 regression: after the non-root service ran, git refused the root-owned install."""
+        prefix = self.tmp / "prefix"
+        (prefix / "core").mkdir(parents=True)
+        self.conf.write_text(self.conf.read_text() + f"OPENPLC_PREFIX={prefix}\n")
+        r = self.run_install("--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = r.stdout.splitlines()
+        own = [line for line in out if line.startswith("    [dry-run] chown 0:0 ")]
+        self.assertEqual(own, [f"    [dry-run] chown 0:0 {prefix}/.", f"    [dry-run] chown 0:0 {prefix}/core"])
+        upstream = next(i for i, line in enumerate(out) if line.startswith("==> upstream"))
+        self.assertGreater(out.index(own[0]), upstream)
+        self.assertLess(out.index(own[-1]), next(i for i, line in enumerate(out) if "git clone" in line or "already cloned" in line))
+
     def test_dry_run_copies_a_clone_into_the_port_dir(self):
         """T5 regression: a reader's clone in ~ must reach OPENPLC_PORT_DIR, or no patch is applied."""
         port = self.tmp / "port"

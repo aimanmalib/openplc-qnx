@@ -129,6 +129,12 @@ step_packages() {
 
 step_upstream() {
   say "upstream $UP_TAG into $OPENPLC_PREFIX"
+  # While the service runs, its user owns the install root and core (OPENPLC_SERVICE_OWN_DIRS,
+  # ADR 0035), and git refuses a repository another user owns. Take them back for root here;
+  # openplc-ctl hands them over again at the next start.
+  for d in ${OPENPLC_SERVICE_OWN_DIRS:-}; do
+    if [ -e "$OPENPLC_PREFIX/$d" ]; then run chown 0:0 "$OPENPLC_PREFIX/$d"; fi
+  done
   if [ -d "$OPENPLC_PREFIX/.git" ]; then
     echo "    already cloned"
   else
