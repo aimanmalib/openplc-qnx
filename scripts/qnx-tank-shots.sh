@@ -6,7 +6,7 @@
 #                                      (README, deck; ADR 0042) and results/qnx/tank-shots.log
 #   scripts/qnx-tank-shots.sh --gif    writes docs/img/tank-on-qnx.gif and results/qnx/tank-gif.log (README, slice P20)
 #
-# Copies the committed tree to the target, restarts the runtime and uploads the tank program as
+# Copies the committed tree to the target, restarts the runtime and its watchdog and uploads the tank program as
 # the Editor built it (modbus_master on), then runs demo/tank/plant.py and demo/tank/web.py
 # (--io modbus) on the target as the login user for HOLD_S seconds. The page is reached through
 # an SSH tunnel and captured by scripts/tank-shots.py or scripts/tank-gif.py (host Playwright; run this script through the
@@ -46,7 +46,8 @@ rc=0
   echo
   echo "## restart the runtime and upload the tank program (demo/tank/payload/program.zip)"
   qnx_push_repo
-  printf '%s\n' "openplc-ctl restart >/dev/null && sleep 5 && openplc-ctl status" | qnx_root 2>&1 || rc=$?
+  # reload: the supervisor starts the server and openplc-wd, so the page shows the watchdog armed (ADR 0042)
+  printf '%s\n' "openplc-ctl reload >/dev/null && sleep 5 && openplc-ctl status" | qnx_root 2>&1 || rc=$?
   qnx_tunnel "$OPENPLC_HTTPS_PORT" "$WEB_PORT"
   python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
     --payload "$REPO_ROOT/demo/tank/payload/program.zip" --hold 5 --every 5 || rc=$?

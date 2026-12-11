@@ -131,7 +131,9 @@ svc() { pidin -F "%a %e %N %U" | awk '$3 == "on" || $3 == "python3" || $3 == "pl
 LOGF=$(. /etc/openplc-qnx.conf; echo "$OPENPLC_LOG_FILE")
 echo "## the service: OPENPLC_SERVICE_USER=$(. /etc/openplc-qnx.conf; echo "$OPENPLC_SERVICE_USER"), started by openplc-ctl under slm"
 from=$(($(wc -c < "$LOGF") + 1))
-echo "> openplc-ctl start"; openplc-ctl start
+# reload, not start: the cases above ended every process of the service user, openplc-wd too, and
+# start brings back the server only (the supervisor starts both components when it boots).
+echo "> openplc-ctl reload"; openplc-ctl reload
 i=0; while [ "$i" -lt 30 ] && [ "$(devfs plc)" != RUNNING ]; do sleep 1; i=$((i + 1)); done
 echo "> openplc-ctl status"; openplc-ctl status
 echo "processes (pid, parent pid, name, real user ID):"; svc

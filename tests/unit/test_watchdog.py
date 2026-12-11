@@ -81,6 +81,14 @@ class SupervisorTest(unittest.TestCase):
         self.assertEqual(r.stdout.count("<SLM:component "), 1)
         self.assertTrue(r.stdout.rstrip().endswith("</SLM:system>"))
 
+    def test_target_scripts_leave_the_watchdog_running(self):
+        # qnx-nonroot.sh ends every process of the service user (openplc-wd too); "start" brought back
+        # the server only and left the watchdog off for the next run (found by the tank shots, ADR 0042)
+        for name in ("qnx-nonroot.sh", "qnx-tank-shots.sh"):
+            text = (REPO / "scripts" / name).read_text()
+            self.assertIn("openplc-ctl reload", text, name)
+            self.assertNotRegex(text, r"openplc-ctl (start|restart)\b", name)
+
     def test_ctl_knows_watchdog_and_reload(self):
         text = (PORT / "openplc-ctl.sh").read_text()
         self.assertIn("watchdog) ctl_watchdog ;;", text)
