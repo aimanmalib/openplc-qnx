@@ -18,8 +18,8 @@ import urllib.request
 
 # Each hog writes "pid priority" to its file, then spins until its time is up. It ends by itself,
 # so a lost session cannot leave the target loaded.
-HOG = """import ctypes, os, sys, time
-prio = ctypes.CDLL(None).getprio(0)
+HOG = """import os, sys, time
+prio = os.sched_getparam(0).sched_priority
 with open(sys.argv[2], "w") as f:
     f.write("%d %d" % (os.getpid(), prio))
 end = time.monotonic() + float(sys.argv[1])
