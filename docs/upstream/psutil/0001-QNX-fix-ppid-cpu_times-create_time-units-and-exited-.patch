@@ -1,0 +1,125 @@
+From 3c0fbbc1f9639d4d16acf40b5df5ad2ea3421541 Mon Sep 17 00:00:00 2001
+From: Aiman Malib <84276911+aimanmalib@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 05:53:19 +0000
+Subject: [PATCH] QNX: fix ppid, cpu_times, create_time units and
+ exited-process errors
+
+- ppid() read the key 'parent'; procbasicinfo_map names it 'parent_pid'.
+- cpu_times() divided the map index by CLOCK_TICKS instead of the value.
+  utime and stime are nanoseconds in debug_process_t; psutil returns seconds.
+- create_time() returned nanoseconds; psutil returns seconds since the epoch.
+- wrap_exceptions() called cext.proc_is_zombie(), which the QNX C module
+  does not have, so a process that exited raised AttributeError.
+- A /proc/<pid> read for a process that exited raised FileNotFoundError
+  instead of NoSuchProcess, which ends process_iter() early.
+- proc_basic_info() and proc_threads() reported a process that exited
+  (open of /proc/<pid>/as fails with ENOENT) as AccessDenied; they now
+  report NoSuchProcess. proc_basic_info() also closes the fd when devctl fails.
+---
+ psutil/_psqnx.py       | 20 +++++++++++++++-----
+ psutil/arch/qnx/proc.c | 14 ++++++++++++--
+ 2 files changed, 27 insertions(+), 7 deletions(-)
+
+diff --git a/psutil/_psqnx.py b/psutil/_psqnx.py
+index 83cff61..02dae1e 100644
+--- a/psutil/_psqnx.py
++++ b/psutil/_psqnx.py
+@@ -277,13 +277,21 @@ def wrap_exceptions(fun):
+         try:
+             return fun(self, *args, **kwargs)
+         except ProcessLookupError as err:
+-            if cext.proc_is_zombie(pid):
++            # The QNX C module has no proc_is_zombie().
++            is_zombie = getattr(cext, "proc_is_zombie", None)
++            if is_zombie is not None and is_zombie(pid):
+                 raise ZombieProcess(pid, name, ppid) from err
+             raise NoSuchProcess(pid, name) from err
+         except PermissionError as err:
+             raise AccessDenied(pid, name) from err
+         except cext.ZombieProcessError as err:
+             raise ZombieProcess(pid, name, ppid) from err
++        except FileNotFoundError as err:
++            # /proc/<pid> goes away when the process exits between
++            # pids() and the read (process_iter() hits this).
++            if not os.path.exists(f"{self._procfs_path}/{pid}"):
++                raise NoSuchProcess(pid, name) from err
++            raise
+ 
+     return wrapper
+ 
+@@ -361,7 +369,7 @@ class Process:
+ 
+     @wrap_exceptions
+     def ppid(self):
+-        self._ppid = self._proc_basic_info()[procbasicinfo_map['parent']]
++        self._ppid = self._proc_basic_info()[procbasicinfo_map['parent_pid']]
+         return self._ppid
+ 
+     @wrap_exceptions
+@@ -417,8 +425,9 @@ class Process:
+     def cpu_times(self):
+         rawtuple = self._proc_basic_info()
+         return ntp.pcputimes(
+-            rawtuple[procbasicinfo_map['utime'] / CLOCK_TICKS],
+-            rawtuple[procbasicinfo_map['stime'] / CLOCK_TICKS],
++            # utime and stime are nanoseconds (debug_process_t).
++            rawtuple[procbasicinfo_map['utime']] / 1e9,
++            rawtuple[procbasicinfo_map['stime']] / 1e9,
+             # children user / system times are not retrievable (set to 0)
+             0.0,
+             0.0,
+@@ -426,7 +435,8 @@ class Process:
+ 
+     @wrap_exceptions
+     def create_time(self, monotonic=False):
+-        return self._proc_basic_info()[procbasicinfo_map['start_time']]
++        # start_time is nanoseconds since the epoch; psutil returns seconds.
++        return self._proc_basic_info()[procbasicinfo_map['start_time']] / 1e9
+ 
+     @wrap_exceptions
+     def num_ctx_switches(self):
+diff --git a/psutil/arch/qnx/proc.c b/psutil/arch/qnx/proc.c
+index a6fd06b..0674937 100644
+--- a/psutil/arch/qnx/proc.c
++++ b/psutil/arch/qnx/proc.c
+@@ -31,13 +31,18 @@ psutil_proc_basic_info(PyObject *self, PyObject *args) {
+ 
+     fd = open(fn, O_RDONLY);
+     if (fd == NOFD) {
+-        psutil_oserror_ad("open");
++        // ENOENT: the process has exited, so /proc/<pid> is gone.
++        if (errno == ENOENT)
++            psutil_oserror_nsp("open");
++        else
++            psutil_oserror_ad("open");
+         return NULL;
+     }
+ 
+     errno = devctl(fd, DCMD_PROC_INFO, &p_info, sizeof p_info, 0);
+     if (errno != EOK) {
+         psutil_oserror_ad("devctl -> DMCD_PROC_INFO");
++        close(fd);
+         return NULL;
+     }
+ 
+@@ -45,6 +50,7 @@ psutil_proc_basic_info(PyObject *self, PyObject *args) {
+     errno = devctl(fd, DCMD_PROC_TIDSTATUS, &t_info, sizeof t_info, 0);
+     if (errno != EOK) {
+         psutil_oserror_ad("devctl -> DMCD_PROC_STATUS");
++        close(fd);
+         return NULL;
+     }
+ 
+@@ -83,7 +89,11 @@ psutil_proc_threads(PyObject *self, PyObject *args) {
+ 
+     fd = open(fn, O_RDONLY);
+     if (fd == NOFD) {
+-        psutil_oserror_ad("open");
++        // ENOENT: the process has exited, so /proc/<pid> is gone.
++        if (errno == ENOENT)
++            psutil_oserror_nsp("open");
++        else
++            psutil_oserror_ad("open");
+         return NULL;
+     }
+ 
