@@ -297,6 +297,35 @@ class ServiceAndHeaderTest(unittest.TestCase):
         self.assertNotIn("OPENPLC_QNX_NEEDS_SIGPIPE_IGNORE", r.stdout)
 
 
+class LogHeaderTest(unittest.TestCase):
+    """qnx_log_header marks the repo line only for changes outside results/ (the log itself)."""
+
+    def header(self, tmp):
+        script = ('. scripts/lib-qnx.sh; qnx_ssh() { echo "QNX test 8.0.0"; }; '
+                  'qnx_log_header | sed -n "s/^# repo: //p"')
+        return subprocess.run(["bash", "-c", script], cwd=tmp, env=env(), capture_output=True,
+                              text=True, timeout=30, check=True).stdout.strip()
+
+    def test_own_log_does_not_mark_the_tree_modified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            for rel in ("scripts/lib-qnx.sh", "scripts/lib-upstream.sh", "port/qnx/openplc-qnx.conf",
+                        "UPSTREAM"):
+                (t / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(REPO / rel, t / rel)
+            (t / "results/qnx").mkdir(parents=True)
+            (t / "results/qnx/x.log").write_text("old\n")
+            git = ["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+            subprocess.run([*git, "init", "-q"], env=env(), check=True)
+            subprocess.run([*git, "add", "."], env=env(), check=True)
+            subprocess.run([*git, "commit", "-q", "-m", "t"], env=env(), check=True)
+            (t / "results/qnx/x.log").write_text("")  # what tee does before the header runs
+            self.assertNotIn("modified", self.header(tmp))
+            (t / "port/qnx/openplc-qnx.conf").write_text(
+                (REPO / "port/qnx/openplc-qnx.conf").read_text() + "# changed\n")
+            self.assertIn("(working tree modified)", self.header(tmp))
+
+
 class HostScriptsTest(unittest.TestCase):
     SCRIPTS = ("build-qnx.sh", "run-tests-qnx.sh", "soak.sh", "g0-inventory.sh", "target-keyonly-ssh.sh")
 

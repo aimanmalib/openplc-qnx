@@ -41,7 +41,10 @@ qnx_require_target() {
 qnx_log_header() {
   local repo_sha
   repo_sha=$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)
-  git -C "$REPO_ROOT" diff --quiet HEAD 2>/dev/null || repo_sha="$repo_sha (working tree modified)"
+  # results/ is left out: the calling script's tee has already emptied its own tracked log by now,
+  # and a log never changes the code it reports on.
+  git -C "$REPO_ROOT" diff --quiet HEAD -- . ':(exclude)results' 2>/dev/null \
+    || repo_sha="$repo_sha (working tree modified)"
   echo "# uname -a: $(qnx_ssh 'uname -a' | tr -d '\r')"
   echo "# upstream: $(upstream_get tag) $(upstream_get commit)"
   echo "# repo: $repo_sha"
