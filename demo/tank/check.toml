@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Lab check for the tank program: `openplc-ctl check tank` (port/qnx/labcheck.py, ADR 0044).
+# The checker becomes the sensor: it writes each step's inputs to /dev/openplc, waits for the PLC's
+# outputs to match, and prints PASS or FAIL for the step. A lecturer edits this file, not the code.
+# The steps follow demo/tank/program.json (LOW_LEVEL 300, HIGH_LEVEL 800, ALARM_LEVEL 950); a unit
+# test runs them against a model of that program, so a threshold change shows up there first.
+# Educational prototype, not for controlling real machinery.
+
+[check]
+devfs = "/dev/openplc"   # the qnx_resmgr plugin's files
+settle_s = 3             # how long the outputs may take to follow a step's inputs
+poll_s = 0.05            # how often the outputs are read while waiting
+title = { en = "Tank lab: pump hysteresis, stop input and high level alarm", ms = "Makmal tangki: histeresis pam, input henti dan penggera paras tinggi" }
+
+# Signal names used by the steps, and their files under [check].devfs.
+# kind = "input" (the checker writes it) or "output" (the checker only reads it).
+[signals]
+level = { file = "iw/0", kind = "input" }
+stop = { file = "ix/0.3", kind = "input" }
+pump = { file = "qx/0.0", kind = "output" }
+alarm = { file = "qx/0.1", kind = "output" }
+
+# Words the checker prints. Keys: pass, fail, step, summary, before, restore, and the hints.
+[words.en]
+pass = "PASS"
+fail = "FAIL"
+step = "step"
+summary = "{passed} of {total} steps passed"
+want = "want"
+got = "got"
+before = "PLC state before the check"
+restore = "inputs put back as they were"
+no_devfs = "no {devfs}: upload the tank program with the /dev/openplc plugin on"
+not_running = "the PLC is not RUNNING (status says {state}): start it first"
+no_file = "missing file {file}"
+no_write = "cannot write {file} ({error}): run the check as root"
+moved = "input {name} reads {got}, not the {want} the checker wrote: is the plant simulator (plant.py) running? stop it first"
+no_scan = "the PLC cycle counter did not move: the PLC is not scanning"
+
+[words.ms]
+pass = "LULUS"
+fail = "GAGAL"
+step = "langkah"
+summary = "{passed} daripada {total} langkah lulus"
+want = "mahu"
+got = "dapat"
+before = "Keadaan PLC sebelum semakan"
+restore = "input dikembalikan seperti asal"
+no_devfs = "tiada {devfs}: muat naik program tangki dengan pemalam /dev/openplc dihidupkan"
+not_running = "PLC tidak RUNNING (status: {state}): hidupkan dahulu"
+no_file = "fail {file} tiada"
+no_write = "tidak dapat menulis {file} ({error}): jalankan semakan sebagai root"
+moved = "input {name} membaca {got}, bukan {want} yang ditulis penyemak: adakah simulator loji (plant.py) berjalan? hentikan dahulu"
+no_scan = "pembilang kitaran PLC tidak bergerak: PLC tidak mengimbas"
+
+# The steps, in order. set = inputs to write, in the order given; expect = outputs the PLC must show
+# once it has scanned at least twice with all of them.
+[[step]]
+title = { en = "Level above HIGH_LEVEL: the pump is off", ms = "Paras melebihi HIGH_LEVEL: pam mati" }
+set = { stop = 0, level = 900 }
+expect = { pump = 0, alarm = 0 }
+
+[[step]]
+title = { en = "Level between the marks: the pump stays off", ms = "Paras di antara tanda: pam kekal mati" }
+set = { level = 500 }
+expect = { pump = 0, alarm = 0 }
+
+[[step]]
+title = { en = "Level below LOW_LEVEL: the pump starts", ms = "Paras di bawah LOW_LEVEL: pam hidup" }
+set = { level = 200 }
+expect = { pump = 1, alarm = 0 }
+
+[[step]]
+title = { en = "Level between the marks: the pump keeps running", ms = "Paras di antara tanda: pam terus berjalan" }
+set = { level = 500 }
+expect = { pump = 1, alarm = 0 }
+
+[[step]]
+title = { en = "Stop input pressed: the pump stops", ms = "Input henti ditekan: pam berhenti" }
+set = { stop = 1 }
+expect = { pump = 0, alarm = 0 }
+
+[[step]]
+title = { en = "Stop input released between the marks: the pump stays off", ms = "Input henti dilepaskan di antara tanda: pam kekal mati" }
+set = { stop = 0 }
+expect = { pump = 0, alarm = 0 }
+
+[[step]]
+title = { en = "Stop input held at a low level: the pump stays off", ms = "Input henti ditahan pada paras rendah: pam kekal mati" }
+set = { stop = 1, level = 100 }
+expect = { pump = 0, alarm = 0 }
+
+[[step]]
+title = { en = "Level above ALARM_LEVEL: the alarm is on", ms = "Paras melebihi ALARM_LEVEL: penggera hidup" }
+set = { level = 960, stop = 0 }
+expect = { pump = 0, alarm = 1 }
+
+[[step]]
+title = { en = "Level back between the marks: the alarm clears", ms = "Paras kembali di antara tanda: penggera padam" }
+set = { level = 500 }
+expect = { pump = 0, alarm = 0 }

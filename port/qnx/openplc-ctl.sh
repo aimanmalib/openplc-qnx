@@ -11,6 +11,9 @@
 #   openplc-ctl.sh run       run the server in the foreground (what the supervisor starts)
 #   openplc-ctl.sh watchdog  run the heartbeat watchdog openplc-wd in the foreground (slm, ADR 0040)
 #   openplc-ctl.sh reload    stop the server and our slm, then start slm again with its current file
+#   openplc-ctl.sh check LAB [--lang ms]   lab checker (ADR 0044): drive the inputs of a lab's steps
+#                            through /dev/openplc and print PASS or FAIL per step. LAB is a demo name
+#                            (tank = demo/tank/check.toml) or a path to a .toml lab file
 #
 # The QSTI has no OpenRC or systemd; QNX's own launcher (slm) starts the image's services
 # from a boot file that cannot be changed at run time. When install-qnx.sh has written the
@@ -238,6 +241,20 @@ ctl_status() {
   fi
 }
 
+# The lab checker. Writing PLC inputs needs root while /dev/openplc is mode 0660 (the checker says so).
+ctl_check() {
+  lab=${1:-}
+  [ -n "$lab" ] || fail "usage: openplc-ctl check <lab|file.toml> [--lang ms]   (for example: check tank)"
+  shift
+  case "$lab" in
+    *.toml) file=$lab ;;
+    *[!A-Za-z0-9_-]*) fail "a lab name may only use letters, digits, '_' and '-'" ;;
+    *) file=$OPENPLC_PORT_DIR/demo/$lab/check.toml ;;
+  esac
+  [ -r "$file" ] || fail "no lab file: $file"
+  exec python3 "$OPENPLC_PORT_DIR/port/qnx/labcheck.py" "$file" "$@"
+}
+
 # Function names carry a prefix: /bin/sh on the QSTI is ksh, where `stop` is a built-in alias.
 case "${1:-}" in
   start) ctl_start ;;
@@ -248,5 +265,6 @@ case "${1:-}" in
   run) ctl_run ;;
   watchdog) ctl_watchdog ;;
   reload) ctl_reload ;;
-  *) echo "usage: $0 start|stop|restart|status|boot|run|watchdog|reload" >&2; exit 2 ;;
+  check) shift; ctl_check "$@" ;;
+  *) echo "usage: $0 start|stop|restart|status|boot|run|watchdog|reload|check LAB" >&2; exit 2 ;;
 esac
