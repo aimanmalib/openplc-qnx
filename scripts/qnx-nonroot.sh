@@ -8,7 +8,8 @@
 # state, whether the REST server answers, /dev/openplc/status and the runtime's own lines about priority, mlockall, /dev/openplc and
 # the Modbus port, then stops it. Afterwards the service is started again the installed way and checked
 # (ADR 0035: it runs as OPENPLC_NONROOT_ID with the same abilities; a SIGKILL brings it back under slm).
-# Writes results/qnx/tanpa-root.log with the standard header.
+# Writes results/qnx/tanpa-root-kes.log (the six cases) and results/qnx/tanpa-root.log (the service),
+# each with the standard header.
 #
 #   scripts/qnx-nonroot.sh             run on the target
 #   scripts/qnx-nonroot.sh --cases     print each case's `on` options and exit (no target needed)
@@ -42,7 +43,8 @@ if [ "${1:-}" = --cases ]; then cases; exit 0; fi
 
 qnx_require_target
 mkdir -p "$RESULTS_QNX"
-log="$RESULTS_QNX/tanpa-root.log"
+log="$RESULTS_QNX/tanpa-root.log"      # the installed service (ADR 0035)
+kes="$RESULTS_QNX/tanpa-root-kes.log"  # the six cases (ADR 0025)
 
 # target_part: the sh script run as root on the target. Settings come from the host's port conf,
 # so the case does not depend on what the installed /etc/openplc-qnx.conf already carries.
@@ -115,7 +117,6 @@ done
 rm -rf "$W"
 restore; trap - EXIT
 R
-  service_part
 }
 
 # service_part (ADR 0035): the installed service as it runs every day, started by openplc-ctl under
@@ -123,10 +124,12 @@ R
 # /dev/openplc, the Modbus port, any refused privilege in the runtime log since the start, and a
 # SIGKILL of the server: slm starts it again as the same user.
 service_part() {
+  echo "RUN='$OPENPLC_RUNTIME_DIR'; KEY='$OPENPLC_PREFIX/webserver/keyOPENPLC.pem'"
   cat <<'R'
+devfs() { sed -n "s/^$1=//p" /dev/openplc/status 2>/dev/null; }
 svc() { pidin -F "%a %e %N %U" | awk '$3 == "on" || $3 == "python3" || $3 == "plc_main"' | sort -u | sed 's/^/  /'; }
 LOGF=$(. /etc/openplc-qnx.conf; echo "$OPENPLC_LOG_FILE")
-echo; echo "## the service: OPENPLC_SERVICE_USER=$(. /etc/openplc-qnx.conf; echo "$OPENPLC_SERVICE_USER"), started by openplc-ctl under slm"
+echo "## the service: OPENPLC_SERVICE_USER=$(. /etc/openplc-qnx.conf; echo "$OPENPLC_SERVICE_USER"), started by openplc-ctl under slm"
 from=$(($(wc -c < "$LOGF") + 1))
 echo "> openplc-ctl start"; openplc-ctl start
 i=0; while [ "$i" -lt 30 ] && [ "$(devfs plc)" != RUNNING ]; do sleep 1; i=$((i + 1)); done
@@ -153,15 +156,25 @@ echo "> stat -c '%u:%g %a' keyOPENPLC.pem $RUN"; stat -c '%u:%g %a' "$KEY" "$RUN
 R
 }
 
-rc=0
-{
-  qnx_log_header
-  echo "# Educational prototype, not for controlling real machinery."
-  echo "# Abilities under test: $OPENPLC_NONROOT_ABILITIES (user $OPENPLC_NONROOT_ID)"
-  echo "# Service user on the target: $(qnx_ssh '. /etc/openplc-qnx.conf; echo "$OPENPLC_SERVICE_USER"' | tr -d '\r')"
-  target_part | qnx_root || rc=$?
-  echo
-  echo "exit=$rc"
-} 2>&1 | tr -d '\r' | tee "$log"
-echo "log: $log"
-grep -q '^exit=0$' "$log"
+# run_log LOG LINE PART: one log with the standard header, LINE as a comment, and PART run as root.
+run_log() {
+  local rc=0
+  {
+    qnx_log_header
+    echo "# Educational prototype, not for controlling real machinery."
+    echo "# $2"
+    "$3" | qnx_root || rc=$?
+    echo
+    echo "exit=$rc"
+  } 2>&1 | tr -d '\r' | tee "$1"
+  echo "log: $1"
+  grep -q '^exit=0$' "$1"
+}
+
+ok=0
+run_log "$kes" "Abilities under test: $OPENPLC_NONROOT_ABILITIES (user $OPENPLC_NONROOT_ID); two cases are refused on purpose" \
+  target_part || ok=1
+# Always, so a failed case run still leaves the service started.
+run_log "$log" "The service with OPENPLC_SERVICE_USER=$(qnx_ssh '. /etc/openplc-qnx.conf; echo "$OPENPLC_SERVICE_USER"' | tr -d '\r'), abilities: $OPENPLC_NONROOT_ABILITIES (user $OPENPLC_NONROOT_ID); the six cases: results/qnx/tanpa-root-kes.log" \
+  service_part || ok=1
+exit "$ok"
