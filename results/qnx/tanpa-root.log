@@ -1,17 +1,18 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 660a0d61ec0669249575e99dc83ed0c206ddba75
-# utc: 2026-12-01T18:55:29Z
+# repo: d359d5a5162e23ef58a3222d135bacf3e86e993b (working tree modified)
+# utc: 2026-12-11T03:53:55Z
 # Educational prototype, not for controlling real machinery.
 # Abilities under test: priority mem_lock pathspace able=network/privport (user 1100:1100)
+# Service user on the target: nonroot
 > openplc-ctl stop
 stopped
 
 ## case 1: none
 > on -u 1100:1100 python3 -m webserver.app
 processes (pid, name, real user ID):
-  40378397 python3                  1100
-  40517667 plc_main                 1100
+  72175646 python3                  1100
+  72376352 plc_main                 1100
 processes of the runtime running as root: 0
 core state (runtime log): RUNNING
 REST server answers /api/version: yes
@@ -30,8 +31,8 @@ stopped
 ## case 2: all
 > on -A nonroot,allow,inherit,priority -A nonroot,allow,inherit,mem_lock -A nonroot,allow,inherit,pathspace -A nonroot,allow,inherit,able=network/privport -u 1100:1100 python3 -m webserver.app
 processes (pid, name, real user ID):
-  41046046 python3                  1100
-  41177120 plc_main                 1100
+  73064479 python3                  1100
+  73195552 plc_main                 1100
 processes of the runtime running as root: 0
 core state (runtime log): RUNNING
 REST server answers /api/version: yes
@@ -46,8 +47,8 @@ stopped
 ## case 3: without priority
 > on -A nonroot,allow,inherit,mem_lock -A nonroot,allow,inherit,pathspace -A nonroot,allow,inherit,able=network/privport -u 1100:1100 python3 -m webserver.app
 processes (pid, name, real user ID):
-  41721886 python3                  1100
-  41852960 plc_main                 1100
+  73740319 python3                  1100
+  73871392 plc_main                 1100
 processes of the runtime running as root: 0
 core state (runtime log): RUNNING
 REST server answers /api/version: yes
@@ -63,8 +64,8 @@ stopped
 ## case 4: without mem_lock
 > on -A nonroot,allow,inherit,priority -A nonroot,allow,inherit,pathspace -A nonroot,allow,inherit,able=network/privport -u 1100:1100 python3 -m webserver.app
 processes (pid, name, real user ID):
-  42397726 python3                  1100
-  42528800 plc_main                 1100
+  74416159 python3                  1100
+  74547232 plc_main                 1100
 processes of the runtime running as root: 0
 core state (runtime log): RUNNING
 REST server answers /api/version: yes
@@ -80,8 +81,8 @@ stopped
 ## case 5: without pathspace
 > on -A nonroot,allow,inherit,priority -A nonroot,allow,inherit,mem_lock -A nonroot,allow,inherit,able=network/privport -u 1100:1100 python3 -m webserver.app
 processes (pid, name, real user ID):
-  43073566 python3                  1100
-  43204640 plc_main                 1100
+  75165727 python3                  1100
+  75296800 plc_main                 1100
 processes of the runtime running as root: 0
 core state (runtime log): RUNNING
 REST server answers /api/version: yes
@@ -96,8 +97,8 @@ stopped
 ## case 6: without able=network/privport
 > on -A nonroot,allow,inherit,priority -A nonroot,allow,inherit,mem_lock -A nonroot,allow,inherit,pathspace -u 1100:1100 python3 -m webserver.app
 processes (pid, name, real user ID):
-  43737118 python3                  1100
-  43868192 plc_main                 1100
+  75903007 python3                  1100
+  76034080 plc_main                 1100
 processes of the runtime running as root: 0
 core state (runtime log): RUNNING
 REST server answers /api/version: yes
@@ -111,10 +112,31 @@ runtime log:
 Failed to start server [Errno 13] error while attempting to bind on address ('0.0.0.0', 502): [errno 13] permission denied
 stopped
 
+## the service: OPENPLC_SERVICE_USER=nonroot, started by openplc-ctl under slm
 > openplc-ctl start
-started (pid 44408864); https://<guest>:8443
+started (pid 76943393); https://<guest>:8443
+> openplc-ctl status
+running (pid 76943393, supervised by slm /dev/slm-openplc)
+processes (pid, parent pid, name, real user ID):
+  76763168  716827 on                          0
+  76943393 76763168 python3                  1100
+  76996642 76943393 plc_main                 1100
+processes of the runtime running as root: 0
+/dev/openplc/status: plc=RUNNING, cycle count advancing: yes
+Modbus TCP port 502 listening: 1
+runtime log lines since the start that report a refused privilege: 0
+  [INFO] Watchdog: SCHED_FIFO priority 99
+  [INFO] [MODBUS_SLAVE] Server listening on 0.0.0.0:502
+  [INFO] [QNX_RESMGR] /dev/openplc attached (SCHED_RR 10, fixed-priority channel)
+> kill -9 76943393 (the REST server)
+> openplc-ctl status
+running (pid 77565983, supervised by slm /dev/slm-openplc)
+processes (pid, parent pid, name, real user ID):
+  76996642       1 plc_main                 1100
+  77369376  716827 on                          0
+  77565983 77369376 python3                  1100
 > stat -c '%u:%g %a' keyOPENPLC.pem /run/runtime
-0:0 600
-0:0 755
+1100:1100 600
+1100:1100 755
 
 exit=0

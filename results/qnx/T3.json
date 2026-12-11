@@ -47,7 +47,7 @@
    "id": 8,
    "step": "debug WebSocket reads the variables",
    "ok": true,
-   "detail": "GET_LIST {'level': 150, 'stop_input': 0, 'pump': 1, 'alarm': 0, 'low_level': 300, 'high_level': 800, 'alarm_level': 950}, scan counter 25318"
+   "detail": "GET_LIST {'level': 150, 'stop_input': 0, 'pump': 1, 'alarm': 0, 'low_level': 300, 'high_level': 800, 'alarm_level': 950}, scan counter 1259"
   },
   {
    "id": 9,
@@ -119,7 +119,7 @@
    "id": 20,
    "step": "stop then start begins from the initial state",
    "ok": true,
-   "detail": "LOW_LEVEL before stop 301, after start 300 (initial 300); scan counter before 25548, after 25592"
+   "detail": "LOW_LEVEL before stop 301, after start 300 (initial 300); scan counter before 1512, after 1560"
   },
   {
    "id": 21,

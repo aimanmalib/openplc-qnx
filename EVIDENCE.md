@@ -65,6 +65,7 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | Claim | Where |
 |---|---|
 | CPU affinity with `ThreadCtl` | `results/qnx/affinity.log:25` |
-| Runtime without root: no root process, `RUNNING`, `/dev/openplc` and Modbus with four abilities | `results/qnx/tanpa-root.log:35`, `:38`, `:42` |
+| Runtime without root: no root process, `RUNNING`, `/dev/openplc` and Modbus with four abilities | `results/qnx/tanpa-root.log:36`, `:39`, `:43` |
+| The service itself without root: started by `slm` as user 1100, no root process, `/dev/openplc` and Modbus up, no refused privilege, back as user 1100 after `kill -9` (ADR 0035) | `results/qnx/tanpa-root.log:124`, `:125`, `:126`, `:127`, `:133`, `:137` |
 | Tank advisor outside the PLC loop: runs as a user that is not root, both write opens refused (`EACCES`), the model mode answered in English and Malay, the PLC keeps scanning while the advisor is stopped and killed (ADR 0031) | `results/qnx/advisor.log:37`, `:46`, `:59`, `:75`, `:77` |
 | `APKBUILD` recipes built with `abuild` on the target (two kept; `python3-dotenv` is now upstream, qnx-ports/aports#947) | `results/qnx/apk-python3-pymodbus.log:45`, `apk-python3-pyserial.log`, `apk-python3-dotenv.log` |

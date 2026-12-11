@@ -67,7 +67,7 @@ From [`results/status-port.md`](results/status-port.md), which a script generate
 | Service: start, stop, start at boot, restart after a crash | enabled |
 | `/dev/openplc` resource manager | enabled |
 | CPU affinity for PLC task threads | ported, unused upstream |
-| Runtime without root, four QNX abilities | tested; the service still runs as root |
+| Runtime without root, four QNX abilities | enabled: the service runs as user 1100 under `slm` |
 | Retain variables kept in a file | enabled |
 | OPC UA, S7comm, EtherCAT | disabled: outside this port's scope |
 
@@ -101,7 +101,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e6"></a>E6 | The English codelab's commands, run in order on a fresh image, end with the tank running | [T5.log](results/qnx/T5.log) |
 | <a name="e7"></a>E7 | The installer on a fresh image; `slm` restarts the server after `kill -9` and starts it after a reboot | [install-bersih.log](results/qnx/install-bersih.log) |
 | <a name="e8"></a>E8 | `/dev/openplc`: files, values and errors; two clients at once; the tank runs through it | [resmgr-fungsi.log](results/qnx/resmgr-fungsi.log), [resmgr-tekanan.log](results/qnx/resmgr-tekanan.log), [tangki-devfs.log](results/qnx/tangki-devfs.log) |
-| <a name="e9"></a>E9 | The runtime as a non-root user with four abilities; without any one of them, one feature fails (the service itself still runs as root) | [tanpa-root.log](results/qnx/tanpa-root.log) |
+| <a name="e9"></a>E9 | The service runs as a non-root user with four abilities, and `slm` restarts it after `kill -9`; without any one ability, one feature fails | [tanpa-root.log](results/qnx/tanpa-root.log) |
 | <a name="e10"></a>E10 | Third-party OpenPLC programs: 8 of 11 build, compile on the target and run; each failure has its cause | [compat.md](results/qnx/compat.md), [compat.log](results/qnx/compat.log) |
 
 ## Why QNX for a PLC
@@ -174,8 +174,9 @@ the PLC threads. Bad paths, values and writes to outputs are refused with `ENOEN
   `_NTO_CHF_FIXED_PRIORITY`, a `SCHED_RR` service thread.
 - `patches/0008-*.patch`: `ThreadCtl_r(_NTO_TCTL_RUNMASK, ...)` for CPU affinity.
 - `scripts/qnx-nonroot.sh`: the runtime as a non-root user with `on -u` and four abilities (`priority`,
-  `mem_lock`, `pathspace`, `network/privport`); each one left out loses one feature (ADR 0025).
-- `port/qnx/openplc-ctl.sh`: service control with `on -d`, `ln -sP` and `slmctl`.
+  `mem_lock`, `pathspace`, `network/privport`); each one left out loses one feature (ADR 0025). The
+  service runs this way (ADR 0035).
+- `port/qnx/openplc-ctl.sh`: service control with `on -d`, `on -A ... -u`, `ln -sP` and `slmctl`.
 - `port/qnx/install-qnx.sh`: start at boot with a second System Launch and Monitor (`slm`) instance.
 - `aports/extra/`: two `APKBUILD` recipes (`python3-pyserial`, `python3-pymodbus`) built natively on the target
   with `abuild`. A third, `python3-dotenv`, is now in `qnx-ports/aports` (#947), so I dropped my copy.
@@ -287,6 +288,8 @@ same patches plus one run on v4.4.0 as well: T3 21 of 21 (`results/qnx/T3-v4.4.0
 - QEMU is an emulator. This project makes no timing claims about QNX.
 - The public CI runs host checks only (unit tests, shellcheck, patches apply). QNX software cannot run on public CI under its licence, so the target tests run on my laptop.
 - The QNX licence used is non-commercial.
+- Without root, `on` stays as a root parent that only waits for the server. The service user owns the install
+  directory and `core/` (not their files), because an upload recreates `core/generated` (ADR 0035).
 - Educational prototype, not for controlling real machinery.
 
 ## Licence and credits

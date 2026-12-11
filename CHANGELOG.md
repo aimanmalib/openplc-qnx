@@ -15,6 +15,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The service runs without root: `openplc-ctl` sets up as root, then starts the server as user 1100 with the
+  four measured QNX abilities (`on -A ... -u`); `slm` still restarts it after `kill -9`. T3 21 of 21 and
+  the `/dev/openplc` test pass this way (`results/qnx/tanpa-root.log`, ADR 0035). Modbus stays on port 502.
 - Submission text, README and slides follow the event rules: no section on tools; a "QNX-specific"
   slide and paragraph instead (ADR 0026).
 
