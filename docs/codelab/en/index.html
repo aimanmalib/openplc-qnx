@@ -324,9 +324,30 @@ for level in 100 250 400 600 850 900; do
   echo "level $level pump $(cat /dev/openplc/qx/0.0)"
 done</code></pre></div>
 <p>Then go one step further: write a small C program that registers its own path, such as <code>/dev/mysensor/level</code>, with <code>resmgr_attach()</code>, and serves a value from its read handler. Read it with <code>cat</code>, and copy it into <code>/dev/openplc/iw/0</code> from a shell loop. Use <code>plugins/qnx_resmgr/qnx_resmgr.c</code> as the pattern.</p>
+<p><strong>4. Ask the advisor.</strong> <code>demo/advisor/advisor.py</code> is a separate process that reads the tank files and says in English and Malay what the tank is doing. It runs as a user that is not root, with no QNX abilities, and only reads <code>/dev/openplc</code>: the PLC program decides, the advisor explains, and the scan never waits for it. First upload the tank again with the tank files readable by every user (only root may write inputs, and nobody may write outputs). Then start the simulator, try a write as the advisor user, and leave the advisor running:</p>
+<div class="code has-copy"><pre data-lang="sh"><code>cd ~/openplc-qnx
+sed 's/"0660"/"0664"/' plugins/qnx_resmgr/qnx_resmgr.json &gt; /tmp/qnx_resmgr-read.json
+python3 scripts/payload.py variant demo/tank/payload/program.zip /tmp/tank-advisor.zip \
+  --add conf/qnx_resmgr.json=/tmp/qnx_resmgr-read.json --drop conf/modbus_master.json
+curl -sk -H "Authorization: Bearer $TOKEN" -F file=@/tmp/tank-advisor.zip "$API/upload-file"
+echo
+until curl -sk -H "Authorization: Bearer $TOKEN" "$API/compilation-status" \
+  | grep -E '"status" *: *"(SUCCESS|FAILED)"'; do sleep 3; done
+curl -sk -H "Authorization: Bearer $TOKEN" "$API/start-plc"
+echo
+python3 demo/tank/plant.py --io devfs &gt; /tmp/plant.log 2&gt;&amp;1 &amp;
+PLANT_PID=$!
+cd /opt/openplc-qnx/demo/advisor
+on -u 1101:1101 python3 advisor.py --probe-write
+on -u 1101:1101 python3 advisor.py --count 0 &gt; /tmp/advisor.log 2&gt;&amp;1 &amp;
+ADVISOR_PID=$!
+sleep 12
+tail -n 3 /tmp/advisor.log</code></pre></div>
+<p>Stop the advisor with <code>kill "$ADVISOR_PID"</code> when you have read its panel on the tank page. Its settings are in <code>demo/advisor/advisor.toml</code> and its sentences in <code>demo/advisor/teks.json</code>; <code>demo/advisor/README.md</code> shows the optional mode that words the sentence with a language model.</p>
 <section class="see">
 <h3>What you should see</h3>
 <p>In exercise 3 the pump reads <code>1</code> at the low levels and turns <code>0</code> once you pass 800.</p>
+<p>In exercise 4, <code>--probe-write</code> prints <code>refused (EACCES)</code> for the pump output and the stop input. The tank page shows the advisor's sentence in its Advisor panel. After <code>kill "$ADVISOR_PID"</code> the panel says the advisor is not running, and the level keeps moving between the marks: the PLC did not need it.</p>
 </section>
 </div>
 </section>

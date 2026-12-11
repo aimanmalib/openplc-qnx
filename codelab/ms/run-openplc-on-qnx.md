@@ -370,10 +370,47 @@ Kemudian cuba selangkah lebih jauh: tulis program C kecil yang mendaftarkan lalu
 bacanya. Baca nilai itu dengan `cat`, dan salin ke `/dev/openplc/iw/0` dari gelung *shell*. Guna
 `plugins/qnx_resmgr/qnx_resmgr.c` sebagai contoh.
 
+**4. Tanya penasihat.** `demo/advisor/advisor.py` ialah proses berasingan yang membaca fail tangki
+dan menerangkan dalam bahasa Inggeris dan Bahasa Melayu apa yang sedang berlaku pada tangki. Ia
+berjalan sebagai pengguna bukan root, tanpa *ability* QNX (keupayaan), dan hanya membaca
+`/dev/openplc`: program PLC yang memutuskan, penasihat hanya menerangkan, dan imbasan PLC tidak pernah
+menunggunya. Mula-mula muat naik tangki sekali lagi supaya fail tangki boleh dibaca oleh semua
+pengguna (hanya root boleh menulis input, dan tiada siapa boleh menulis output). Kemudian mulakan
+simulator, cuba satu tulisan sebagai pengguna penasihat, dan biarkan penasihat berjalan:
+
+```sh
+cd ~/openplc-qnx
+sed 's/"0660"/"0664"/' plugins/qnx_resmgr/qnx_resmgr.json > /tmp/qnx_resmgr-read.json
+python3 scripts/payload.py variant demo/tank/payload/program.zip /tmp/tank-advisor.zip \
+  --add conf/qnx_resmgr.json=/tmp/qnx_resmgr-read.json --drop conf/modbus_master.json
+curl -sk -H "Authorization: Bearer $TOKEN" -F file=@/tmp/tank-advisor.zip "$API/upload-file"
+echo
+until curl -sk -H "Authorization: Bearer $TOKEN" "$API/compilation-status" \
+  | grep -E '"status" *: *"(SUCCESS|FAILED)"'; do sleep 3; done
+curl -sk -H "Authorization: Bearer $TOKEN" "$API/start-plc"
+echo
+python3 demo/tank/plant.py --io devfs > /tmp/plant.log 2>&1 &
+PLANT_PID=$!
+cd /opt/openplc-qnx/demo/advisor
+on -u 1101:1101 python3 advisor.py --probe-write
+on -u 1101:1101 python3 advisor.py --count 0 > /tmp/advisor.log 2>&1 &
+ADVISOR_PID=$!
+sleep 12
+tail -n 3 /tmp/advisor.log
+```
+
+Hentikan penasihat dengan `kill "$ADVISOR_PID"` selepas anda membaca panelnya pada halaman tangki.
+Tetapannya ada dalam `demo/advisor/advisor.toml` dan ayatnya dalam `demo/advisor/teks.json`;
+`demo/advisor/README.md` menunjukkan mod pilihan yang menyusun ayat dengan model bahasa.
+
 ### Apa yang patut anda lihat
 
 Dalam latihan 3, output pam bernilai `1` pada paras rendah dan bertukar kepada `0` sebaik sahaja
 paras melepasi 800.
+
+Dalam latihan 4, `--probe-write` mencetak `refused (EACCES)` untuk output pam dan input henti.
+Halaman tangki menunjukkan ayat penasihat dalam panel Penasihat. Selepas `kill "$ADVISOR_PID"` panel itu
+menyatakan penasihat tidak berjalan, dan paras terus bergerak antara tanda: PLC tidak memerlukannya.
 
 ## Penyelesaian masalah
 Duration: 3:00

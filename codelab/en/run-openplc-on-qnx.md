@@ -369,9 +369,46 @@ Then go one step further: write a small C program that registers its own path, s
 with `cat`, and copy it into `/dev/openplc/iw/0` from a shell loop. Use
 `plugins/qnx_resmgr/qnx_resmgr.c` as the pattern.
 
+**4. Ask the advisor.** `demo/advisor/advisor.py` is a separate process that reads the tank files
+and says in English and Malay what the tank is doing. It runs as a user that is not root, with no
+QNX abilities, and only reads `/dev/openplc`: the PLC program decides, the advisor explains, and the
+scan never waits for it. First upload the tank again with the tank files readable by every user
+(only root may write inputs, and nobody may write outputs). Then start the simulator, try a write
+as the advisor user, and leave the advisor running:
+
+<!-- t5: skip advisor exercise, not in the T5 run; scripts/qnx-advisor.sh runs the advisor on the target -->
+```sh
+cd ~/openplc-qnx
+sed 's/"0660"/"0664"/' plugins/qnx_resmgr/qnx_resmgr.json > /tmp/qnx_resmgr-read.json
+python3 scripts/payload.py variant demo/tank/payload/program.zip /tmp/tank-advisor.zip \
+  --add conf/qnx_resmgr.json=/tmp/qnx_resmgr-read.json --drop conf/modbus_master.json
+curl -sk -H "Authorization: Bearer $TOKEN" -F file=@/tmp/tank-advisor.zip "$API/upload-file"
+echo
+until curl -sk -H "Authorization: Bearer $TOKEN" "$API/compilation-status" \
+  | grep -E '"status" *: *"(SUCCESS|FAILED)"'; do sleep 3; done
+curl -sk -H "Authorization: Bearer $TOKEN" "$API/start-plc"
+echo
+python3 demo/tank/plant.py --io devfs > /tmp/plant.log 2>&1 &
+PLANT_PID=$!
+cd /opt/openplc-qnx/demo/advisor
+on -u 1101:1101 python3 advisor.py --probe-write
+on -u 1101:1101 python3 advisor.py --count 0 > /tmp/advisor.log 2>&1 &
+ADVISOR_PID=$!
+sleep 12
+tail -n 3 /tmp/advisor.log
+```
+
+Stop the advisor with `kill "$ADVISOR_PID"` when you have read its panel on the tank page. Its
+settings are in `demo/advisor/advisor.toml` and its sentences in `demo/advisor/teks.json`;
+`demo/advisor/README.md` shows the optional mode that words the sentence with a language model.
+
 ### What you should see
 
 In exercise 3 the pump reads `1` at the low levels and turns `0` once you pass 800.
+
+In exercise 4, `--probe-write` prints `refused (EACCES)` for the pump output and the stop input.
+The tank page shows the advisor's sentence in its Advisor panel. After `kill "$ADVISOR_PID"` the panel
+says the advisor is not running, and the level keeps moving between the marks: the PLC did not need it.
 
 ## Troubleshooting
 Duration: 3:00
