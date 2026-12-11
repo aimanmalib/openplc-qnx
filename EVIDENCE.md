@@ -64,7 +64,7 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | 30 minute run: every status read `RUNNING` | `results/qnx/T4.log:94` |
 | 30 minute run: no watchdog fault in the runtime log | `results/qnx/T4.log:105` |
 | The English codelab's commands pass on a fresh image | `results/qnx/T5.log:460`, `:470` |
-| Lab checker (ADR 0044): `openplc-ctl check tank` drives the inputs through `/dev/openplc`, 9 of 9 steps PASS in English and LULUS in Malay | `results/qnx/check-tank.log:183`, `:184`, `:201` |
+| Lab checker (ADR 0044): `openplc-ctl check tank` drives the inputs through `/dev/openplc`, 9 of 9 steps pass in English and in Malay | `results/qnx/check-tank.log:183`, `:184`, `:201` |
 | The checker does not pass what it is given: a step with a wrong expectation is not passed and shows want and got; the plant simulator writing the level is named, then the check passes once it stops; 14 of 14 checks | `results/qnx/check-tank.log:206`, `:216`, `:231`, `:233` |
 | Third-party OpenPLC programs: 8 of 11 compiled and ran on the target | `results/qnx/compat.log:82`, `results/qnx/compat.md:15` |
 | The README animation was recorded from the target | `results/qnx/tank-gif.log:30` |
