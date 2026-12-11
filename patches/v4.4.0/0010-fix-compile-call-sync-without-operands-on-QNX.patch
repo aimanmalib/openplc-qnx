@@ -8,8 +8,6 @@ QNX sync utility takes no operands: given any, it prints its usage and
 exits 1, so under `set -e` every program upload on QNX ends with the
 compilation FAILED after the library was built. On QNX it now runs plain
 `sync`, as it already does on Windows. Linux is unchanged.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  scripts/compile-clean.sh | 3 ++-
  1 file changed, 2 insertions(+), 1 deletion(-)
