@@ -59,9 +59,9 @@ An advisor process, not root, reads `/dev/openplc` and explains the tank in Engl
 
 ## How I built it
 
-I used the QNX Quick Start Target Image (QSTI) for QEMU from QNX SDP 8.0. Upstream is referenced by URL and pinned at
+I used the QNX Quick Start Target Image (QSTI) for QEMU from QNX SDP 8.0. Upstream is pinned at
 v4.3.2, because v4.4.0 adds a licensing module with a hardware ID. The port is 9 small patches. Each one comes from an
-error I saw on the target and is guarded, so Linux builds do not change. One script with one settings file builds
+error I saw on the target and is guarded, so Linux builds do not change. One script builds
 everything on the guest.
 
 ## Other OpenPLC work on QNX
@@ -101,7 +101,7 @@ which stopped the PLC's start and stop worker until I gave it a valid priority.
 
 ## Accomplishments that I'm proud of
 
-I can kill the REST server with `kill -9`. The PLC core keeps scanning, and `slm` starts the server again.
+When I kill the REST server, the PLC keeps scanning. When I freeze the PLC core, a watchdog process holds the pump off and restarts it.
 
 ## What I learned
 

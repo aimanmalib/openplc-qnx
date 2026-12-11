@@ -65,6 +65,7 @@ From [`results/status-port.md`](results/status-port.md), which a script generate
 | Debug WebSocket (read, force and release variables) | enabled |
 | HTTPS with a self-signed certificate | enabled |
 | Service: start, stop, start at boot, restart after a crash | enabled |
+| Heartbeat watchdog in its own process: safe outputs and a restart when the core stops scanning | enabled (ADR 0040) |
 | `/dev/openplc` resource manager | enabled |
 | CPU affinity for PLC task threads | ported, unused upstream |
 | Runtime without root, four QNX abilities | enabled: the service runs as user 1100 under `slm` |
@@ -103,6 +104,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e8"></a>E8 | `/dev/openplc`: files, values and errors; two clients at once; the tank runs through it | [resmgr-fungsi.log](results/qnx/resmgr-fungsi.log), [resmgr-tekanan.log](results/qnx/resmgr-tekanan.log), [tangki-devfs.log](results/qnx/tangki-devfs.log) |
 | <a name="e9"></a>E9 | The service runs as a non-root user with four abilities, and `slm` restarts it after `kill -9`; without any one ability, one feature fails | [tanpa-root.log](results/qnx/tanpa-root.log), [tanpa-root-kes.log](results/qnx/tanpa-root-kes.log) |
 | <a name="e10"></a>E10 | Third-party OpenPLC programs: 8 of 11 build, compile on the target and run; each failure has its cause | [compat.md](results/qnx/compat.md), [compat.log](results/qnx/compat.log) |
+| <a name="e11"></a>E11 | Heartbeat watchdog: a frozen PLC core gets safe outputs, a restart and `RUNNING` again; an operator's stop is not a fault; `slm` restarts the watchdog: 17 of 17 checks | [watchdog.log](results/qnx/watchdog.log) |
 
 ## Why QNX for a PLC
 
@@ -114,8 +116,10 @@ server can run at its own priority instead of its client's.
 
 A PLC also has to keep running when the parts around it fail. On QNX each driver and service is an
 ordinary process, and that is how the port is built: when I kill the REST server with `kill -9`,
-the PLC core keeps scanning and the service supervisor starts the server again. I show the
-mechanisms here, not their timing; this project publishes no timing figures.
+the PLC core keeps scanning and the service supervisor starts the server again. When the core
+itself freezes, a separate watchdog process that it pulses once per scan holds the outputs safe,
+kills the core, and the runtime starts it again. I show the mechanisms here, not their timing; this
+project publishes no timing figures.
 
 ## What changed for QNX
 

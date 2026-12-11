@@ -1,0 +1,49 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 6104debbc8b0f99f7c20e3647f8b4478ca8cc292
+# utc: 2026-12-11T18:24:45Z
+# Heartbeat watchdog openplc-wd on the QNX target (ADR 0040). States only, no times.
+# Educational prototype, not for controlling real machinery.
+
+## install the committed tree, reload the slm supervisor
+==> native build (CC=cc CXX=c++)
+cc -O2 -std=c11 -Wall -Wextra -Werror -D_QNX_SOURCE -D_POSIX_C_SOURCE=200809L -I. -I../../../plugins/qnx_resmgr -o openplc-wd openplc-wd.c wd_logic.c
+==> Python venv /opt/openplc-runtime/venvs/runtime
+==> psutil for the runtime manager
+==> HTTPS certificate
+==> data directories, plugins.conf and control script
+==> start at boot: add the slm supervisor block in /usr/etc/startup/post_startup.sh
+==> done. Next: sudo openplc-ctl start, then open https://<guest>:8443
+stopped
+started (pid 194633760); https://<guest>:8443
+
+## upload the tank program with /dev/openplc on (watchdog key: openplc-wd)
+status reads all RUNNING: yes
+
+## a core that stops beating: kill -STOP plc_main
+PASS slm runs openplc-wd
+PASS watchdog armed on the running plc_main
+PASS pump on before the fault (level below LOW_LEVEL)
+PASS trip: state file says tripped, outputs safe
+PASS trip reason is a missing heartbeat
+PASS plant sees the pump off (tank.toml safe_outputs, device not read)
+PASS the stopped plc_main is gone (SIGKILL from the watchdog)
+PASS the runtime manager started a new plc_main
+PASS RUNNING again
+PASS watchdog armed on the new core, outputs released
+PASS pump follows the PLC again
+
+## a PLC stopped on purpose is not a fault
+REST stop-plc: status STATUS:STOPPED
+PASS watchdog idle after the operator's stop (DISARM)
+PASS no trip while the PLC is stopped
+REST start-plc: status STATUS:RUNNING
+PASS armed again after the operator's start
+
+## slm restarts the watchdog itself; the plugin registers again
+PASS slm started a new openplc-wd
+PASS the running core registered with it and is armed
+PASS the PLC stayed RUNNING
+
+exit=0
+result: 17 of 17 checks passed

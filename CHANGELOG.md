@@ -7,6 +7,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Heartbeat watchdog `openplc-wd` (`port/qnx/watchdog/`, ADR 0040): the `qnx_resmgr` plugin pulses it once per
+  scan cycle; a core that stops scanning gets safe outputs (`tank.toml [watchdog]`), a `SIGKILL` and a restart.
+  `slm` watches it; `openplc-ctl reload` applies a changed supervisor file. 17 of 17 checks on the target
+  (`results/qnx/watchdog.log`, `scripts/qnx-watchdog.sh`).
 - Upstream v4.4.0 tested next to the pinned v4.3.2: the same patches plus `patches/v4.4.0/` (QNX `sync`
   takes no operands), T3 21 of 21 (`results/qnx/T3-v4.4.0.md`, `scripts/qnx-upstream-next.sh`, ADR 0034).
   CI checks that the series applies to both tags.
