@@ -1,0 +1,28 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 21a4928271682744dba27a1ae5fd72a192fd7212
+# utc: 2026-12-11T05:19:53Z
+# Educational prototype, not for controlling real machinery.
+# OpenPLC Editor 4.3.5 (UPSTREAM editor_version) on this machine, runtime on the QNX target above.
+# mode a: the Editor builds the tank program and uploads it to the runtime (Build and upload).
+# plant: demo/tank/plant.py --io modbus on the target during the take.
+# Steps: demo/tank/video/editor-steps.json. Steps marked 'not recorded' ran with the screen recorder stopped.
+
+PASS dismiss-update-note (click_button; not recorded; not shown)
+PASS open-project (click_text; recorded, seg-01)
+PASS device-screen (click_text; recorded, seg-01)
+PASS runtime-address (fill; recorded, seg-01)
+PASS connect (click_button; recorded, seg-01)
+PASS login (login; not recorded; recorder stopped while the user logged in)
+PASS connected (wait_button; recorded, seg-02)
+PASS build-and-upload (menu; recorded, seg-02)
+PASS uploaded (wait_text; not recorded; recorder stopped during the wait)
+PASS running (wait_text; not recorded; recorder stopped during the wait)
+PASS dismiss-update-note-2 (click_button; not recorded)
+PASS show-running (wait_text; recorded, seg-03)
+PASS debugger (debugger; recorded, seg-03)
+PASS program-tab (click_tab; recorded, seg-03)
+PASS live-values (watch; recorded, seg-03; watched level, pump)
+
+raw: editor.webm length_s=53 sha256=2b9053cd918f0181905bf902b658b128d41c8a54ae3d6b1787611ea03a730907
+final: editor.mp4 length_s=53 sha256=9f229745bbb22abf7c8dc5cee8789913929a2a544a769e630b5d25609db7a8be

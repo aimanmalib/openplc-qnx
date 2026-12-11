@@ -59,6 +59,7 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | The English codelab's commands pass on a fresh image | `results/qnx/T5.log:460`, `:470` |
 | Third-party OpenPLC programs: 8 of 11 compiled and ran on the target | `results/qnx/compat.log:82`, `results/qnx/compat.md:15` |
 | The README animation was recorded from the target | `results/qnx/tank-gif.log:30` |
+| OpenPLC Editor 4.3.5 builds the tank program, uploads it to the runtime on the QNX target and shows live values: every step passed, 53 s clip (ADR 0036) | `results/qnx/editor-clip.log:1`, `:25`, `:28` |
 
 ## Other QNX work
 
