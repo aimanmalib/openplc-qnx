@@ -45,7 +45,6 @@ rc=0
     --payload "$work/bundle.zip" --hold 5 --every 5 > "$work/upload.log" 2>&1 || rc=$?
   # Only the verdict: the helper's own lines carry elapsed seconds, and this log has no times.
   grep -E "all RUNNING: (yes|no)|FAIL|[Ee]rror" "$work/upload.log" | sed "s/^.*all RUNNING/status reads all RUNNING/" | tail -n 3 || true
-  kill "$QNX_TUNNEL_PID" 2>/dev/null || true
 
   echo
   printf "TANK_DIR='%s/demo/tank' sh '%s/demo/tank/tests/cpu-hog.sh'\n" "$OPENPLC_PORT_DIR" "$OPENPLC_PORT_DIR" \
