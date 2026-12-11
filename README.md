@@ -35,7 +35,7 @@ to a line in a target log.
 | Design | One installer with `--dry-run`, one settings file, a tank page served by the target in the ISA-101 manner (alarm list with acknowledgement, level trend, watchdog state), and "what you should see" after each codelab step. | [Verify in 3 steps](#verify-in-3-steps), [gallery](docs/gallery/README.md), [slides](docs/deck.pdf), [Reproduce](#reproduce-install-and-run) · evidence [E6](#e6), [E7](#e7) |
 | Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, and the same Editor workflow for OpenPLC users. | [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
 | Innovation & AI Creativity | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. An advisor outside the PLC loop, run as a user that is not root, reads those files and explains the tank in English and Malay, by rules or through an optional language model; its write opens are refused and the PLC keeps running when it is killed. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c), [advisor](demo/advisor/README.md), [`results/qnx/advisor.log`](results/qnx/advisor.log) · evidence [E8](#e8) |
-| Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log), [`results/qnx/serangan.md`](results/qnx/serangan.md) · evidence [E8](#e8), [E9](#e9), [E12](#e12) |
+| Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log), [`results/qnx/serangan.md`](results/qnx/serangan.md) · evidence [E8](#e8), [E9](#e9), [E12](#e12), [E14](#e14) |
 | Best Codelab | 12 steps in English and Bahasa Melayu. The English commands ran in order on a fresh image (T5). | [English](codelab/en/run-openplc-on-qnx.md), [Bahasa Melayu](codelab/ms/run-openplc-on-qnx.md), [`results/qnx/T5.log`](results/qnx/T5.log) · evidence [E6](#e6) |
 
 ## Verify in 3 steps
@@ -108,6 +108,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e11"></a>E11 | Heartbeat watchdog: a frozen PLC core gets safe outputs, a restart and `RUNNING` again; an operator's stop is not a fault; `slm` restarts the watchdog: 17 of 17 checks | [watchdog.log](results/qnx/watchdog.log) |
 | <a name="e12"></a>E12 | 34 attacks as another user, as the advisor and as the service user with its abilities: all refused, and the PLC kept running on the same core with the watchdog armed; the run on the old build found two holes, now fixed | [serangan.md](results/qnx/serangan.md), [serangan.log](results/qnx/serangan.log), [serangan-sebelum.log](results/qnx/serangan-sebelum.log) |
 | <a name="e13"></a>E13 | Lab checker: `openplc-ctl check tank` drives the inputs through `/dev/openplc` and passes 9 of 9 steps in English and Malay; a wrong expectation and a second writer both fail as they should: 14 of 14 checks | [check-tank.log](results/qnx/check-tank.log) |
+| <a name="e14"></a>E14 | CPU hog: one busy process per CPU at a priority above the web server; the web server stops answering, the tank stays in its band, the scan count grows and the watchdog never trips; the first run found the `/dev/openplc` service below the hog, now at 20: 25 of 25 checks | [beban-cpu.log](results/qnx/beban-cpu.log) |
 
 ## Why QNX for a PLC
 
@@ -121,7 +122,9 @@ A PLC also has to keep running when the parts around it fail. On QNX each driver
 ordinary process, and that is how the port is built: when I kill the REST server with `kill -9`,
 the PLC core keeps scanning and the service supervisor starts the server again. When the core
 itself freezes, a separate watchdog process that it pulses once per scan holds the outputs safe,
-kills the core, and the runtime starts it again. I show the mechanisms here, not their timing; this
+kills the core, and the runtime starts it again. When I run one busy process per CPU at a priority
+above the web server, the web server stops answering, yet the PLC keeps the tank in its band and the
+watchdog never trips ([E14](#e14)). I show the mechanisms here, not their timing; this
 project publishes no timing figures.
 
 ## What changed for QNX

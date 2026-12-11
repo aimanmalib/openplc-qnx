@@ -55,6 +55,7 @@ rc=0
 
 pass=$(grep -c '^PASS ' "$work/run.log" || true)
 fail=$(grep -c '^FAIL ' "$work/run.log" || true)
-{ cat "$work/run.log"; echo "result: $pass of $((pass + fail)) checks passed"; } > "$log"
+# tar on the target warns about file times a moment ahead of its clock; those lines carry no result.
+{ grep -v -E '^tar: .*time stamp .* in the future$' "$work/run.log"; echo "result: $pass of $((pass + fail)) checks passed"; } > "$log"
 echo "log: $log ($pass of $((pass + fail)) passed)"
 [ "$fail" = 0 ] && [ "$pass" -gt 0 ] && grep -q '^exit=0$' "$log"

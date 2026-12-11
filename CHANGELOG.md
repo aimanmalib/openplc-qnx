@@ -7,6 +7,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- CPU hog above the web server (`scripts/qnx-cpuhog.sh`, `demo/tank/tests/cpu-hog.sh`, ADR 0045): one busy
+  process per CPU at priority 12; the web server stops answering, the tank stays in its band and the watchdog
+  does not trip. 25 of 25 checks on the target (`results/qnx/beban-cpu.log`).
 - Heartbeat watchdog `openplc-wd` (`port/qnx/watchdog/`, ADR 0040): the `qnx_resmgr` plugin pulses it once per
   scan cycle; a core that stops scanning gets safe outputs (`tank.toml [watchdog]`), a `SIGKILL` and a restart.
   `slm` watches it; `openplc-ctl reload` applies a changed supervisor file. 17 of 17 checks on the target
@@ -18,6 +21,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   (`results/qnx/tanpa-root.log`, ADR 0025). The service still runs as root.
 
 ### Changed
+
+- The `/dev/openplc` service thread runs at a fixed priority 20 (was 10), above ordinary processes such as the
+  web server and below io-sock and the PLC task (ADR 0045). At 10 a busy process at 12 cut the tank's I/O.
 
 - The service runs without root: `openplc-ctl` sets up as root, then starts the server as user 1100 with the
   four measured QNX abilities (`on -A ... -u`); `slm` still restarts it after `kill -9`. T3 21 of 21 and
