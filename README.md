@@ -107,7 +107,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e10"></a>E10 | Third-party OpenPLC programs: 8 of 11 build, compile on the target and run; each failure has its cause | [compat.md](results/qnx/compat.md), [compat.log](results/qnx/compat.log) |
 | <a name="e11"></a>E11 | Heartbeat watchdog: a frozen PLC core gets safe outputs, a restart and `RUNNING` again; an operator's stop is not a fault; `slm` restarts the watchdog: 17 of 17 checks | [watchdog.log](results/qnx/watchdog.log) |
 | <a name="e12"></a>E12 | 34 attacks as another user, as the advisor and as the service user with its abilities: all refused, and the PLC kept running on the same core with the watchdog armed; the run on the old build found two holes, now fixed | [serangan.md](results/qnx/serangan.md), [serangan.log](results/qnx/serangan.log), [serangan-sebelum.log](results/qnx/serangan-sebelum.log) |
-| <a name="e13"></a>E13 | Lab checker: `openplc-ctl check tank` drives the inputs through `/dev/openplc` and passes 9 of 9 steps in English and Malay; a wrong expectation and a second writer both fail as they should: 16 of 16 checks | [check-tank.log](results/qnx/check-tank.log) |
+| <a name="e13"></a>E13 | Lab checker: `openplc-ctl check tank` drives the inputs through `/dev/openplc` and passes 9 of 9 steps in English and Malay; a wrong expectation and a second writer both fail as they should: 14 of 14 checks | [check-tank.log](results/qnx/check-tank.log) |
 
 ## Why QNX for a PLC
 
