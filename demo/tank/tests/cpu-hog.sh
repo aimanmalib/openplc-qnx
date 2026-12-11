@@ -9,7 +9,8 @@
 #
 # This script and plant.py (the simulated tank, standing in for the physical process) run at
 # OBS_PRIO, above the hog: the plant and the observer are not what is under test.
-# Each hog ends by itself after HOG_S, so a lost SSH session cannot leave the target loaded.
+# Each hog ends by itself after HOG_S, so a lost SSH session cannot leave the target loaded. Each hog
+# writes its own pid: on the QSTI, $! after `on -p ... &` is not always the pid of the program.
 #
 # Settings by env (scenario-lib.sh has the rest): HOG_PRIO, HOG_N (default: one per CPU), HOG_S,
 # OBS_PRIO, NORMAL_S, SAMPLE_S, WEB_WAIT_S. Prints PASS/FAIL/INFO lines, states only, no times
@@ -70,13 +71,15 @@ sample "$NORMAL_S"; regulates "before the hog"
 echo "## $HOG_N busy process(es) at priority $HOG_PRIO, one per CPU"
 n=0
 while [ "$n" -lt "$HOG_N" ]; do
-  on -p "$HOG_PRIO" "$PYTHON" -c 'import sys, time
+  on -p "$HOG_PRIO" "$PYTHON" -c 'import os, sys, time
+open(sys.argv[2], "w").write(str(os.getpid()))
 end = time.monotonic() + float(sys.argv[1])
 while time.monotonic() < end:
-    pass' "$HOG_S" &
-  hogs="$hogs $!"; n=$((n + 1))
+    pass' "$HOG_S" "$tmp/hog.$n" &
+  n=$((n + 1))
 done
 sleep 1
+for f in "$tmp"/hog.*; do [ -f "$f" ] && hogs="$hogs $(cat "$f")"; done
 if [ "$(hogs_at "$HOG_PRIO")" = "$HOG_N" ]; then ok "$HOG_N hog(s) running at priority $HOG_PRIO"
 else bad "only $(hogs_at "$HOG_PRIO") of $HOG_N hog(s) running at priority $HOG_PRIO"; fi
 if [ "$(web)" = none ]; then ok "the REST server gets no CPU: no HTTPS answer while the hog runs"
@@ -90,7 +93,7 @@ if [ "$(field state)" = armed ] && [ "$(field trips)" = "$t1" ]; then ok "watchd
 else bad "watchdog state '$(field state)', trips $t1 -> $(field trips)"; fi
 
 echo "## after the hog"
-for h in $hogs; do wait "$h" 2>/dev/null; done; hogs=
+i=0; while [ "$i" -lt "$HOG_S" ] && [ "$(hogs_at "$HOG_PRIO")" != 0 ]; do sleep 1; i=$((i + 1)); done; hogs=
 i=0; got=none
 while [ "$i" -lt 10 ] && [ "$got" = none ]; do got=$(web); i=$((i + 1)); done
 if [ "$got" = answer ]; then ok "the REST server answers again"; else bad "the REST server did not come back"; fi
