@@ -131,7 +131,7 @@ inputs and outputs.
 **Innovation.** PLC I/O is a set of files under
 `/dev/openplc`, served by a resource manager on a fixed-priority channel (`_NTO_CHF_FIXED_PRIORITY`). `slm` starts
 the runtime at boot and restarts it after a crash. Started with `on -u` and four abilities, the service runs without root
-(six cases tested). A QNX branch pins PLC threads with `ThreadCtl` run masks.
+(34 of 34 attacks refused). A QNX branch pins PLC threads with `ThreadCtl` run masks.
 <!-- huraian akhir -->
 
 ## Built with

@@ -35,7 +35,7 @@ to a line in a target log.
 | Design | One installer with `--dry-run`, one settings file, a tank page served by the target, and "what you should see" after each codelab step. | [Verify in 3 steps](#verify-in-3-steps), [gallery](docs/gallery/README.md), [slides](docs/deck.pdf), [Reproduce](#reproduce-install-and-run) · evidence [E6](#e6), [E7](#e7) |
 | Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, and the same Editor workflow for OpenPLC users. | [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
 | Innovation & AI Creativity | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. An advisor outside the PLC loop, run as a user that is not root, reads those files and explains the tank in English and Malay, by rules or through an optional language model; its write opens are refused and the PLC keeps running when it is killed. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c), [advisor](demo/advisor/README.md), [`results/qnx/advisor.log`](results/qnx/advisor.log) · evidence [E8](#e8) |
-| Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log) · evidence [E8](#e8), [E9](#e9) |
+| Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log), [`results/qnx/serangan.md`](results/qnx/serangan.md) · evidence [E8](#e8), [E9](#e9), [E12](#e12) |
 | Best Codelab | 12 steps in English and Bahasa Melayu. The English commands ran in order on a fresh image (T5). | [English](codelab/en/run-openplc-on-qnx.md), [Bahasa Melayu](codelab/ms/run-openplc-on-qnx.md), [`results/qnx/T5.log`](results/qnx/T5.log) · evidence [E6](#e6) |
 
 ## Verify in 3 steps
@@ -69,6 +69,7 @@ From [`results/status-port.md`](results/status-port.md), which a script generate
 | `/dev/openplc` resource manager | enabled |
 | CPU affinity for PLC task threads | ported, unused upstream |
 | Runtime without root, four QNX abilities | enabled: the service runs as user 1100 under `slm` |
+| Attacks by other local users: outputs, signals, the watchdog, memory, files, REST without login | refused: 34 of 34 (ADR 0041) |
 | Retain variables kept in a file | enabled |
 | OPC UA, S7comm, EtherCAT | disabled: outside this port's scope |
 
@@ -105,6 +106,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e9"></a>E9 | The service runs as a non-root user with four abilities, and `slm` restarts it after `kill -9`; without any one ability, one feature fails | [tanpa-root.log](results/qnx/tanpa-root.log), [tanpa-root-kes.log](results/qnx/tanpa-root-kes.log) |
 | <a name="e10"></a>E10 | Third-party OpenPLC programs: 8 of 11 build, compile on the target and run; each failure has its cause | [compat.md](results/qnx/compat.md), [compat.log](results/qnx/compat.log) |
 | <a name="e11"></a>E11 | Heartbeat watchdog: a frozen PLC core gets safe outputs, a restart and `RUNNING` again; an operator's stop is not a fault; `slm` restarts the watchdog: 17 of 17 checks | [watchdog.log](results/qnx/watchdog.log) |
+| <a name="e12"></a>E12 | 34 attacks as another user, as the advisor and as the service user with its abilities: all refused, and the PLC kept running on the same core with the watchdog armed; the run on the old build found two holes, now fixed | [serangan.md](results/qnx/serangan.md), [serangan.log](results/qnx/serangan.log), [serangan-sebelum.log](results/qnx/serangan-sebelum.log) |
 
 ## Why QNX for a PLC
 

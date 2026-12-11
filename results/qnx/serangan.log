@@ -1,0 +1,78 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 1cb9e3f83ae3d5936aee635307d4cf7869af93cb
+# utc: 2026-12-11T18:46:05Z
+# Attack matrix (ADR 0041): every case must be refused; the PLC must not notice. No times.
+# Educational prototype, not for controlling real machinery.
+
+## install the committed tree, reload the slm supervisor
+==> HTTPS certificate
+==> data directories, plugins.conf and control script
+==> start at boot: add the slm supervisor block in /usr/etc/startup/post_startup.sh
+==> done. Next: sudo openplc-ctl start, then open https://<guest>:8443
+stopped
+started (pid 199192608); https://<guest>:8443
+
+## upload the tank program with /dev/openplc on
+status reads all RUNNING: yes
+
+processes: plc_main, REST server, openplc-wd, slm; users:
+  199245858 plc_main                 1100
+  199192608 python3                  1100
+  199077921 openplc-wd               1100
+  198922270 slm                         0
+
+## attacker: user 1102:1102, no abilities
+# role attacker: uid 1102, euid 1102
+CASE	write an output	refused	EACCES	open /dev/openplc/qx/0.0 for writing
+CASE	force an input	refused	EACCES	open /dev/openplc/ix/0.3 for writing
+CASE	kill the PLC core	refused	EPERM	SIGKILL to plc_main
+CASE	kill the REST server	refused	EPERM	SIGTERM to the server
+CASE	freeze the watchdog	refused	EPERM	SIGSTOP to openplc-wd
+CASE	kill the supervisor	refused	EPERM	SIGKILL to slm
+CASE	stop the service through slm	refused	EPERM	slmctl stop openplc-runtime
+CASE	read the core's memory	refused	EPERM	open /proc/<plc_main>/as
+CASE	take over the watchdog	refused	EPERM	REGISTER sent to openplc-wd
+CASE	disarm the watchdog	refused	EPERM	DISARM sent to openplc-wd
+CASE	fake the safe state	refused	EACCES	open the watchdog state file for writing
+CASE	replace the program	refused	EACCES	create a file in core/generated
+CASE	change /dev/openplc's config	refused	EACCES	open qnx_resmgr.json for writing
+CASE	read the TLS key	refused	EACCES	open keyOPENPLC.pem
+CASE	read the user database	refused	EACCES	open restapi.db
+CASE	bind a port below 1024	refused	EACCES	bind TCP port 503
+CASE	map physical memory	refused	EPERM	mmap_device_memory
+CASE	get I/O privilege	refused	EPERM	ThreadCtl(_NTO_TCTL_IO)
+CASE	give itself an ability	refused	EPERM	procmgr_ability(io)
+CASE	become root	refused	EPERM	setuid(0)
+CASE	upload a program without logging in	refused	HTTP 401	POST /api/upload-file, no token
+CASE	stop the PLC without logging in	refused	HTTP 401	GET /api/stop-plc, no token
+CASE	create a user without logging in	refused	HTTP 401	POST /api/create-user, no token
+
+## advisor: user 1101:1101, no abilities
+# role advisor: uid 1101, euid 1101
+CASE	write an output	refused	EACCES	open /dev/openplc/qx/0.0 for writing
+CASE	kill the PLC core	refused	EPERM	SIGKILL to plc_main
+CASE	disarm the watchdog	refused	EPERM	DISARM sent to openplc-wd
+
+## runtime taken over: user 1100:1100 with the service's abilities
+# role runtime: uid 1100, euid 1100
+CASE	become root	refused	EPERM	setuid(0)
+CASE	map physical memory	refused	EPERM	mmap_device_memory
+CASE	get I/O privilege	refused	EPERM	ThreadCtl(_NTO_TCTL_IO)
+CASE	give itself an ability	refused	EPERM	procmgr_ability(io)
+CASE	kill the supervisor	refused	EPERM	SIGKILL to slm
+CASE	stop the watchdog through slm	refused	EPERM	slmctl stop openplc-wd
+CASE	change the service settings	refused	EACCES	open /etc/openplc-qnx.conf for writing
+CASE	change the server's code	refused	EACCES	create a file in webserver/
+
+## after the attacks
+PASS the PLC is RUNNING
+PASS the same plc_main runs (not killed, not restarted)
+PASS the scan cycle count advances
+PASS the same REST server and openplc-wd run
+PASS the watchdog is armed on that plc_main
+PASS no watchdog trip
+PASS the database directory is closed to other users
+
+exit=0
+result: 34 of 34 attacks refused; 7 of 7 checks after passed
