@@ -66,6 +66,9 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | The English codelab's commands pass on a fresh image | `results/qnx/T5.log:460`, `:470` |
 | Lab checker (ADR 0044): `openplc-ctl check tank` drives the inputs through `/dev/openplc`, 9 of 9 steps pass in English and in Malay | `results/qnx/check-tank.log:183`, `:184`, `:201` |
 | The checker does not pass what it is given: a step with a wrong expectation is not passed and shows want and got; the plant simulator writing the level is named, then the check passes once it stops; 14 of 14 checks | `results/qnx/check-tank.log:206`, `:216`, `:231`, `:233` |
+| CPU hog (ADR 0045): one busy process per CPU running at priority 12, above the web server; the web server gives no answer, the tank level stayed in its band, the scan count grows | `results/qnx/beban-cpu.log:31`, `:32`, `:34`, `:37` |
+| Under the hog the watchdog stays armed with no trip; the web server answers again after it; 25 of 25 checks | `results/qnx/beban-cpu.log:39`, `:41`, `:51` |
+| The `/dev/openplc` service thread runs at its fixed priority 20, above the hog (it starved at 10) | `results/qnx/beban-cpu.log:21` |
 | Third-party OpenPLC programs: 8 of 11 compiled and ran on the target | `results/qnx/compat.log:82`, `results/qnx/compat.md:15` |
 | The README animation was recorded from the target | `results/qnx/tank-gif.log:30` |
 | OpenPLC Editor 4.3.5 builds the tank program, uploads it to the runtime on the QNX target and shows live values: every step passed, 50 s clip; the work folder is outside HOME and every recorded frame's screen text is checked for host paths (ADR 0036) | `results/qnx/editor-clip.log:1`, `:25`, `:28` |
