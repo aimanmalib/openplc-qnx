@@ -1,0 +1,248 @@
+{
+  "_about": "Steps of the OpenPLC Editor clip (scripts/editor-clip.sh). Edit this file, not the driver, to change the take. {project} and {runtime_ip} are filled in by the driver. record=false = the step runs with the screen recorder stopped (login, waits); the log says so.",
+  "mode": "a",
+  "_mode": "a = the Editor builds and uploads to the runtime on QNX (Build and upload); b = the Editor builds (Build only) and the program goes up over the runtime's REST API, the same API the Editor uses (ADR 0036, fallback).",
+  "screen": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 25
+  },
+  "clip": {
+    "min_s": 30,
+    "max_s": 60
+  },
+  "timeouts_s": {
+    "step": 60,
+    "upload": 600,
+    "run": 120
+  },
+  "modes": {
+    "a": [
+      {
+        "id": "dismiss-update-note",
+        "do": "click_button",
+        "name": "Dismiss",
+        "optional": true,
+        "record": false,
+        "wait_s": 15
+      },
+      {
+        "id": "open-project",
+        "do": "click_text",
+        "text": "{project}",
+        "record": true,
+        "hold_s": 2
+      },
+      {
+        "id": "device-screen",
+        "do": "click_text",
+        "text": "Configuration",
+        "record": true,
+        "hold_s": 2
+      },
+      {
+        "id": "runtime-address",
+        "do": "fill",
+        "placeholder": "127.0.0.1 or localhost",
+        "value": "{runtime_ip}",
+        "record": true,
+        "hold_s": 1
+      },
+      {
+        "id": "connect",
+        "do": "click_button",
+        "name": "Connect",
+        "record": true,
+        "hold_s": 1
+      },
+      {
+        "id": "login",
+        "do": "login",
+        "record": false
+      },
+      {
+        "id": "connected",
+        "do": "wait_button",
+        "name": "Disconnect",
+        "record": true,
+        "hold_s": 2
+      },
+      {
+        "id": "build-and-upload",
+        "do": "menu",
+        "button": "Build options",
+        "item": "Build and upload",
+        "confirm": "Stop PLC and Continue",
+        "record": true,
+        "hold_s": 2
+      },
+      {
+        "id": "uploaded",
+        "do": "wait_text",
+        "text": "Program uploaded successfully to runtime.",
+        "timeout": "upload",
+        "record": false
+      },
+      {
+        "id": "running",
+        "do": "wait_text",
+        "text": "PLC: RUNNING",
+        "timeout": "run",
+        "record": false
+      },
+      {
+        "id": "dismiss-update-note-2",
+        "do": "click_button",
+        "name": "Dismiss",
+        "optional": true,
+        "wait_s": 0,
+        "record": false
+      },
+      {
+        "id": "show-running",
+        "do": "wait_text",
+        "text": "PLC: RUNNING",
+        "record": true,
+        "hold_s": 3
+      },
+      {
+        "id": "debugger",
+        "do": "debugger",
+        "record": true,
+        "hold_s": 2
+      },
+      {
+        "id": "program-tab",
+        "do": "click_tab",
+        "name": "{project}",
+        "record": true,
+        "hold_s": 1
+      },
+      {
+        "id": "live-values",
+        "do": "watch",
+        "names": [
+          "level",
+          "pump"
+        ],
+        "record": true,
+        "hold_s": 15
+      }
+    ],
+    "b": [
+      {
+        "id": "dismiss-update-note",
+        "do": "click_button",
+        "name": "Dismiss",
+        "optional": true,
+        "record": false,
+        "wait_s": 15
+      },
+      {
+        "id": "open-project",
+        "do": "click_text",
+        "text": "{project}",
+        "record": true,
+        "hold_s": 2
+      },
+      {
+        "id": "build-only",
+        "do": "menu",
+        "button": "Build options",
+        "item": "Build only",
+        "record": true,
+        "hold_s": 2
+      },
+      {
+        "id": "built",
+        "do": "wait_text",
+        "text": "Compile only mode — skipping upload to runtime.",
+        "timeout": "upload",
+        "record": true,
+        "hold_s": 3
+      },
+      {
+        "id": "rest-upload",
+        "do": "rest_upload",
+        "record": false
+      },
+      {
+        "id": "device-screen",
+        "do": "click_text",
+        "text": "Configuration",
+        "record": true,
+        "hold_s": 2
+      },
+      {
+        "id": "runtime-address",
+        "do": "fill",
+        "placeholder": "127.0.0.1 or localhost",
+        "value": "{runtime_ip}",
+        "record": true,
+        "hold_s": 1
+      },
+      {
+        "id": "connect",
+        "do": "click_button",
+        "name": "Connect",
+        "record": true,
+        "hold_s": 1
+      },
+      {
+        "id": "login",
+        "do": "login",
+        "record": false
+      },
+      {
+        "id": "running",
+        "do": "wait_text",
+        "text": "PLC: RUNNING",
+        "timeout": "run",
+        "record": false
+      },
+      {
+        "id": "dismiss-update-note-2",
+        "do": "click_button",
+        "name": "Dismiss",
+        "optional": true,
+        "wait_s": 0,
+        "record": false
+      },
+      {
+        "id": "show-running",
+        "do": "wait_text",
+        "text": "PLC: RUNNING",
+        "record": true,
+        "hold_s": 3
+      },
+      {
+        "id": "debugger",
+        "do": "debugger",
+        "record": true,
+        "hold_s": 2
+      },
+      {
+        "id": "program-tab",
+        "do": "click_tab",
+        "name": "{project}",
+        "record": true,
+        "hold_s": 1
+      },
+      {
+        "id": "live-values",
+        "do": "watch",
+        "names": [
+          "level",
+          "pump"
+        ],
+        "record": true,
+        "hold_s": 15
+      }
+    ]
+  },
+  "plant": {
+    "io": "modbus",
+    "run_s": 900,
+    "_about": "plant.py runs on the target for the take (demo/tank/plant.py --io modbus: the Editor project's Modbus device 'plant', ADR 0004), so level and pump move."
+  }
+}
