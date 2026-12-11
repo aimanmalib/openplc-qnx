@@ -102,7 +102,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e5"></a>E5 | 30 minute run: every status read `RUNNING`, no watchdog fault | [T4.log](results/qnx/T4.log) |
 | <a name="e6"></a>E6 | The English codelab's commands, run in order on a fresh image, end with the tank running | [T5.log](results/qnx/T5.log) |
 | <a name="e7"></a>E7 | The installer on a fresh image; `slm` restarts the server after `kill -9` and starts it after a reboot | [install-bersih.log](results/qnx/install-bersih.log) |
-| <a name="e8"></a>E8 | `/dev/openplc`: files, values and errors; two clients at once; the tank runs through it | [resmgr-fungsi.log](results/qnx/resmgr-fungsi.log), [resmgr-tekanan.log](results/qnx/resmgr-tekanan.log), [tangki-devfs.log](results/qnx/tangki-devfs.log) |
+| <a name="e8"></a>E8 | `/dev/openplc`: files, values and errors; waiting for a change with `select()` and `ionotify()`; two clients at once; the tank runs through it | [resmgr-fungsi.log](results/qnx/resmgr-fungsi.log), [advisor-notify.log](results/qnx/advisor-notify.log), [resmgr-tekanan.log](results/qnx/resmgr-tekanan.log), [tangki-devfs.log](results/qnx/tangki-devfs.log) |
 | <a name="e9"></a>E9 | The service runs as a non-root user with four abilities, and `slm` restarts it after `kill -9`; without any one ability, one feature fails | [tanpa-root.log](results/qnx/tanpa-root.log), [tanpa-root-kes.log](results/qnx/tanpa-root-kes.log) |
 | <a name="e10"></a>E10 | Third-party OpenPLC programs: 8 of 11 build, compile on the target and run; each failure has its cause | [compat.md](results/qnx/compat.md), [compat.log](results/qnx/compat.log) |
 | <a name="e11"></a>E11 | Heartbeat watchdog: a frozen PLC core gets safe outputs, a restart and `RUNNING` again; an operator's stop is not a fault; `slm` restarts the watchdog: 17 of 17 checks | [watchdog.log](results/qnx/watchdog.log) |
@@ -162,6 +162,7 @@ cat /dev/openplc/status          # RUNNING
 echo 1 > /dev/openplc/ix/0.3     # set the stop input (simulated)
 cat /dev/openplc/qx/0.0          # pump output: 0
 echo 450 > /dev/openplc/iw/0     # tank level
+/opt/openplc-qnx/plugins/qnx_resmgr/tests/notify select /dev/openplc/qx/0.0 30  # waits for the pump to switch
 ```
 
 ```
@@ -172,12 +173,15 @@ echo 450 > /dev/openplc/iw/0     # tank level
 
 The plugin's channel uses a fixed priority, so a busy client cannot raise the service thread above
 the PLC threads. Bad paths, values and writes to outputs are refused with `ENOENT`, `EINVAL` and
-`EACCES`. The codelab's longest step walks through its `io_read` and `io_write` handlers.
+`EACCES`. A client can also wait for a value to change with `select()` or an `ionotify()` pulse,
+instead of reading in a loop; the tank advisor waits this way for the pump and the alarm
+(ADR 0043). The codelab's longest step walks through its `io_read` and `io_write` handlers.
 
 ## Where QNX is used
 
-- `plugins/qnx_resmgr/qnx_resmgr_dev.c`: `resmgr_attach`, `io_read`, `io_write`, a channel with
-  `_NTO_CHF_FIXED_PRIORITY`, a `SCHED_RR` service thread.
+- `plugins/qnx_resmgr/qnx_resmgr_dev.c`: `resmgr_attach`, `io_read`, `io_write`, `io_notify` with
+  `iofunc_notify_trigger` and an extended OCB, a channel with `_NTO_CHF_FIXED_PRIORITY`, a `SCHED_RR`
+  service thread.
 - `patches/0008-*.patch`: `ThreadCtl_r(_NTO_TCTL_RUNMASK, ...)` for CPU affinity.
 - `scripts/qnx-nonroot.sh`: the runtime as a non-root user with `on -u` and four abilities (`priority`,
   `mem_lock`, `pathspace`, `network/privport`); each one left out loses one feature (ADR 0025). The

@@ -50,7 +50,9 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 
 | Claim | Where |
 |---|---|
-| Files, values and errors (`ENOENT`, `EINVAL`, `EACCES`) | `results/qnx/resmgr-fungsi.log:98` |
+| Files, values and errors (`ENOENT`, `EINVAL`, `EACCES`) | `results/qnx/resmgr-fungsi.log:97` |
+| Waiting for a change (`io_notify`): `select()` wakes on a client write, `ionotify()` pulse wakes when the scan switches the pump, 11 of 11 cases | `results/qnx/resmgr-fungsi.log:104`, `:111`, `:115` |
+| The advisor waits with `select()` on pump and alarm; a look started by a real pump switch | `results/qnx/advisor-notify.log:44`, `:31` |
 | Stops cleanly while clients hold files open; two processes at once | `results/qnx/resmgr-tekanan.log:36` |
 | The tank runs on the target through `/dev/openplc` | `results/qnx/tangki-devfs.log:72` |
 | The same tank through Modbus master | `results/qnx/tank-modbus.log:44` |

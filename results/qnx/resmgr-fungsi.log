@@ -1,13 +1,13 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 3c4f4fa570e9fff1ace45483f5fa540c959e9237 (working tree modified)
-# utc: 2026-12-11T04:10:20Z
+# repo: 0ca3cd5bba6968e50e7f79177a0657b5a1fb974f
+# utc: 2026-12-11T21:07:13Z
 # Educational prototype, not for controlling real machinery.
 
 ## build on the target and lifecycle harness as root
 > cc --version | head -n 1
 QNX clang version 22.1.8
-> make -C "$DIR" OPENPLC_SRC="$SRC" CC="$CC" TEST_LIBS=-lpthread clean libqnx_resmgr.so tests/lifecycle >/dev/null
+> make -C "$DIR" OPENPLC_SRC="$SRC" CC="$CC" TEST_LIBS=-lpthread clean libqnx_resmgr.so tests/lifecycle tests/notify >/dev/null
 > cd "$DIR" && ./tests/lifecycle ./libqnx_resmgr.so
 PASS 25 dlopen/init/start/stop/cleanup/dlclose pairs
 PASS start_loop returns 0 (the runtime marks the plugin running only then)
@@ -19,6 +19,8 @@ PASS set iw/0 = 512
 PASS set ix/0.3 = 1
 PASS cycle_start copies client inputs
 PASS inputs never written by a client are left alone
+PASS cycle_end reports changed outputs
+PASS cycle_end reports no change when outputs hold
 PASS cycle_end publishes qx/0.0
 PASS cycle_end publishes qw/2
 PASS bit 8 is ENOENT
@@ -26,41 +28,44 @@ PASS word past range is ENOENT
 PASS bit value 2 is EINVAL
 PASS word value 65536 is EINVAL
 PASS ix/0.3 reads back 1
-PASS one cycle counted
+PASS two cycles counted
 PASS shipped qnx_resmgr.json loads
 PASS keys override defaults, unknown keys are ignored
 PASS range above QNX_SHADOW_MAX refused
 PASS mode that is not octal refused
 PASS relative mount point refused
 PASS not an object refused
+PASS watchdog link on by default (openplc-wd)
+PASS empty watchdog name turns the heartbeat off
+PASS watchdog name with '/' refused
 OK: 0 failure(s)
 
 ## upload the tank program with conf/qnx_resmgr.json (REST API through an SSH tunnel)
-[04:10:40Z] runtime version: {"version": "v4.3.2"}
-[04:10:41Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
-[04:10:41Z] log in as the stored admin: HTTP 200
-[04:10:41Z] login: JWT received
-[04:10:42Z] upload program.zip (99674 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
-[04:10:55Z] compilation: SUCCESS exit_code=0
-[04:10:55Z] start-plc: HTTP 200 {"status": "START:OK"}
-[04:10:55Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
-[04:11:05Z] status after  10.1 s: STATUS:RUNNING
-[04:11:05Z] hold: 1 status reads over 10.0 s, all RUNNING: yes
+[21:07:37Z] runtime version: {"version": "v4.3.2"}
+[21:07:37Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[21:07:38Z] log in as the stored admin: HTTP 200
+[21:07:38Z] login: JWT received
+[21:07:39Z] upload program.zip (99693 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[21:07:53Z] compilation: SUCCESS exit_code=0
+[21:07:53Z] start-plc: HTTP 200 {"status": "START:OK"}
+[21:07:53Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[21:08:03Z] status after  10.2 s: STATUS:RUNNING
+[21:08:03Z] hold: 1 status reads over 10.0 s, all RUNNING: yes
 
 ## plugin state after the upload
 > grep "^qnx_resmgr\|^modbus_master" "$PREFIX/plugins.conf"
 modbus_master,./core/src/drivers/plugins/python/modbus_master/modbus_master_plugin.py,0,0,core/generated/conf/modbus_master.json,./venvs/modbus_master
 qnx_resmgr,/opt/openplc-qnx/plugins/qnx_resmgr/libqnx_resmgr.so,1,1,core/generated/conf/qnx_resmgr.json
 > grep "QNX_RESMGR" /var/log/openplc-runtime.log | tail -n 3
-[2026-12-11 04:10:53] [INFO] [QNX_RESMGR] initialised (config core/generated/conf/qnx_resmgr.json)
-[2026-12-11 04:10:53] [INFO] [QNX_RESMGR] /dev/openplc attached (SCHED_RR 10, fixed-priority channel)
-[2026-12-11 04:10:53] [INFO] [QNX_RESMGR] service thread started
+[2026-12-11 21:07:47] [INFO] [QNX_RESMGR] /dev/openplc attached (SCHED_RR 10, fixed-priority channel)
+[2026-12-11 21:07:47] [INFO] [QNX_RESMGR] service thread started
+[2026-12-11 21:07:47] [INFO] [QNX_RESMGR] registered with watchdog openplc-wd
 > ls -ld /dev/openplc
-dr-xr-x---  1 root root 0 2026-12-11 04:11 /dev/openplc
+dr-xr-x---  1 root root 0 2026-12-11 21:07 /dev/openplc
 > ls -l /dev/openplc/ix | head -n 3
 total 0
--rw-rw----  1 root root 0 2026-12-11 04:11 0.0
--rw-rw----  1 root root 0 2026-12-11 04:11 0.1
+-rw-rw----  1 root root 0 2026-12-11 21:07 0.0
+-rw-rw----  1 root root 0 2026-12-11 21:07 0.1
 
 ## plugins/qnx_resmgr/tests/devfs.sh as root
 ## namespace
@@ -90,6 +95,24 @@ PASS write qx/0.0 (output) -> Permission denied
 PASS write status -> Permission denied
 PASS plc after the error cases (RUNNING)
 devfs: 0 failure(s)
+
+## plugins/qnx_resmgr/tests/notify.sh as root (io_notify)
+## setup: level 100, stop input 0 -> pump on
+PASS pump qx/0.0 on before the notify cases
+## select()
+PASS select on ix/0.3, nobody writes: waits until its timeout (timeout)
+PASS select on ix/0.3 wakes when a client writes 1 (ready 1)
+PASS writing the same value again does not wake select (timeout)
+PASS select on qx/0.0 (output) wakes when the scan cycle starts the pump again (ready 1)
+PASS select on qx/0.0 wakes when the program stops the pump (level 900) (ready 0)
+PASS select on status is ready at once (regular-file rule) (ready plugin=running)
+## ionotify() pulse
+PASS pulse on iw/0 when a client writes 500 (pump stays off) (ready 500)
+PASS pulse on qx/0.0 when the program starts the pump (level 100) (ready 1)
+PASS pulse on qw/0, no change: waits until its timeout (timeout)
+## armed clients that close are removed
+PASS after 25 armed opens closed unfired, a new pulse still wakes (ready 1)
+notify: 11 PASS, 0 FAIL
 
 ## the login user is not root: files are mode 0660 owner root
 qnxuser

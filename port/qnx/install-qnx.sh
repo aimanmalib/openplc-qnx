@@ -201,7 +201,7 @@ step_build() {
     || fail "cmake configure failed; see the output above"
   run cmake --build "$OPENPLC_PREFIX/build" -j "$(nproc)" || fail "the core build failed; see the output above"
   run make -C "$OPENPLC_PORT_DIR/plugins/qnx_resmgr" OPENPLC_SRC="$OPENPLC_PREFIX" CC="$OPENPLC_CC" \
-    || fail "the qnx_resmgr plugin build failed"
+    libqnx_resmgr.so tests/notify || fail "the qnx_resmgr plugin build failed"
   run make -C "$OPENPLC_PORT_DIR/port/qnx/watchdog" CC="$OPENPLC_CC" || fail "the openplc-wd watchdog build failed"
 }
 

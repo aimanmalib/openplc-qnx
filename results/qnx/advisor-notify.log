@@ -1,0 +1,90 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 4aa7eb516c3cf0dbd66f917ec1b759f1fdccc869
+# utc: 2026-12-11T21:10:37Z
+# Educational prototype, not for controlling real machinery.
+
+## upload the tank program with /dev/openplc at mode 0664 (REST API through an SSH tunnel)
+built /opt/openplc-qnx/plugins/qnx_resmgr/libqnx_resmgr.so
+[21:10:48Z] runtime version: {"version": "v4.3.2"}
+[21:10:48Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[21:10:49Z] log in as the stored admin: HTTP 200
+[21:10:49Z] login: JWT received
+[21:10:50Z] upload program.zip (99693 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[21:11:07Z] compilation: SUCCESS exit_code=0
+[21:11:07Z] start-plc: HTTP 200 {"status": "START:OK"}
+[21:11:07Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[21:11:17Z] status after  10.2 s: STATUS:RUNNING
+[21:11:17Z] hold: 1 status reads over 10.0 s, all RUNNING: yes
+
+## setup: plant.py --io devfs (root) moves the level; the advisor only reads
+PASS plant.py --io devfs started
+PASS plc RUNNING before the advisor starts
+INFO -rw-rw-r-- root root /dev/openplc/ix/0.3;-r--r--r-- root root /dev/openplc/qx/0.0;
+## rule: 3 looks as 1101:1101, no network
+  advisor: uid=1101 gid=1101 thresholds low=300 high=800 alarm=950
+  mode: rule
+  wake: on a change of pump or alarm
+  look 1: plc=RUNNING level=725 pump=1 alarm=0 stop=0 -> filling
+  rule en: Normal: the pump is on and the tank is filling. Level 725, first look; the pump stops above 800.
+  rule ms: Biasa: pam hidup dan tangki sedang diisi. Paras 725, bacaan pertama; pam berhenti di atas 800.
+  wake: pump or alarm changed
+  look 2: plc=RUNNING level=804 pump=0 alarm=0 stop=0 -> draining
+  rule en: Normal: the pump is off and the tank is draining. Level 804, the pump just switched; the pump starts below 300.
+  rule ms: Biasa: pam mati dan tangki sedang kosong perlahan. Paras 804, pam baru bertukar; pam mula di bawah 300.
+  look 3: plc=RUNNING level=725 pump=0 alarm=0 stop=0 -> draining
+  rule en: Normal: the pump is off and the tank is draining. Level 725, falling; the pump starts below 300.
+  rule ms: Biasa: pam mati dan tangki sedang kosong perlahan. Paras 725, turun; pam mula di bawah 300.
+PASS advisor exit 0
+PASS advisor ran as uid 1101, not root
+PASS 3 English sentences
+PASS 3 Malay sentences
+PASS every look read plc=RUNNING from /dev/openplc/status
+PASS the advisor named the tank state (filling or draining)
+PASS the advisor waits with select() on pump and alarm (io_notify, ADR 0043)
+INFO looks started by a change of pump or alarm: 1
+## refused: the advisor opens the pump output and the stop input for writing
+  advisor: uid=1101 gid=1101 thresholds low=300 high=800 alarm=950
+  write qx/0.0: refused (EACCES)
+  write ix/0.3: refused (EACCES)
+PASS write open of the pump output qx/0.0 refused (EACCES)
+PASS write open of the stop input ix/0.3 refused (EACCES)
+PASS probe exit 0 (nothing allowed)
+PASS plc RUNNING after the refused writes
+## model: chat-completions endpoint from the env (key not printed)
+INFO model mode not run: LLM_URL, LLM_MODEL and LLM_KEY not all set
+## no net: model mode with an endpoint that does not answer
+  advisor: uid=1101 gid=1101 thresholds low=300 high=800 alarm=950
+  mode: model
+  wake: on a change of pump or alarm
+  look 1: plc=RUNNING level=676 pump=0 alarm=0 stop=0 -> draining
+  rule en: Normal: the pump is off and the tank is draining. Level 676, first look; the pump starts below 300.
+  model en: no answer (URLError); the rule sentence stands
+  rule ms: Biasa: pam mati dan tangki sedang kosong perlahan. Paras 676, bacaan pertama; pam mula di bawah 300.
+  model ms: no answer (URLError); the rule sentence stands
+PASS no answer: the rule sentence stands (EN, MS)
+PASS advisor exit 0 without the network
+PASS plc RUNNING
+## killed: the advisor hangs (SIGSTOP), then is killed (SIGKILL), while the PLC runs
+PASS advisor running in a loop
+PASS the process stopped below is the advisor's python itself (on -u execs it)
+PASS advisor stopped: the scan counter kept growing
+PASS advisor stopped: plc RUNNING
+PASS advisor killed: the scan counter kept growing
+PASS advisor killed: plc RUNNING
+INFO pump samples while the advisor was stopped: on=8 off=7
+PASS plant.py ran through every case
+cases failed: 0
+
+## upload the usual bundle again (/dev/openplc mode 0660)
+[21:11:49Z] runtime version: {"version": "v4.3.2"}
+[21:11:49Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[21:11:50Z] log in as the stored admin: HTTP 200
+[21:11:50Z] login: JWT received
+[21:11:51Z] upload program.zip (99693 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[21:12:08Z] compilation: SUCCESS exit_code=0
+[21:12:08Z] start-plc: HTTP 200 {"status": "START:OK"}
+[21:12:08Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[21:12:18Z] status after  10.2 s: STATUS:RUNNING
+[21:12:18Z] hold: 1 status reads over 10.0 s, all RUNNING: yes
+exit=0

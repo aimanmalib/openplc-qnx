@@ -59,6 +59,11 @@ python3 scripts/payload.py variant demo/tank/payload/program.zip /tmp/program.zi
   sends to it; here it does not, so a high-priority client cannot raise it above the scan threads.
   With the shadow lock (priority inheritance, fixed-size copies only), the delay a client can add
   to a scan stays bounded.
+- **Waiting for a change (`io_notify`, ADR 0043).** `select()`, `poll()` and `ionotify()` work
+  on the files. A data file is readable when its value changed since this open file last read it;
+  `status` and directories are always readable. Client writes wake the input files; when an output
+  changes, `cycle_end` sends the service thread one pulse (never more than one pending) and the
+  service thread wakes the armed clients. `tests/notify.c` is an example client in both modes.
 - **Errors.** Unknown path `ENOENT`; bad value `EINVAL`; writing an output, `status` or a directory
   `EACCES`, checked in `io_open` too, because root ignores mode bits.
 
@@ -76,5 +81,6 @@ checks the shadow image rules (`ENOENT` for addresses out of range, `EINVAL` for
 the settings parser. On QNX as root each pair really attaches and detaches
 `/dev/openplc-lifecycle` (`tests/lifecycle.json`); `tests/lifecycle ./libqnx_resmgr.so --hold-open`
 repeats the 25 pairs with a child process holding files open through each stop. `tests/devfs.sh` is
-the functional test on the target and `tests/rw2.sh` the two-process test. On the Linux host the resource manager is not built and the thread only waits for stop
+the functional test on the target, `tests/notify.sh` the `io_notify` test (with `tests/notify`) and
+`tests/rw2.sh` the two-process test. On the Linux host the resource manager is not built and the thread only waits for stop
 (`scripts/resmgr-lifecycle.sh` → `results/linux/resmgr-lifecycle.log`).
