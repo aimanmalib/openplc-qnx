@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
-# Start, stop and check OpenPLC Runtime on QNX 8.0 (QSTI). Run as root. Educational prototype,
-# not for controlling real machinery.
+# Start, stop and check OpenPLC Runtime on QNX 8.0 (QSTI). Run as root; the server itself runs as
+# OPENPLC_SERVICE_USER (ADR 0035). Educational prototype, not for controlling real machinery.
 #
 #   openplc-ctl.sh start     start the REST server (it starts and watches the PLC core)
 #   openplc-ctl.sh stop      SIGTERM, so the server stops plc_main cleanly; SIGKILL after 30 s
@@ -45,7 +45,7 @@ answers() {
 }
 
 need_root() {
-  [ "$(id -u)" = 0 ] || fail "run as root (sudo): the PLC core needs SCHED_FIFO and mlockall"
+  [ "$(id -u)" = 0 ] || fail "run as root (sudo): it sets up /run and the service user's files"
   [ -f "$OPENPLC_PREFIX/.installed" ] || fail "not installed; run install-qnx.sh first"
 }
 
@@ -66,8 +66,8 @@ ctl_boot() {
   echo "supervisor started ($OPENPLC_SLM_DEV)"
 }
 
-# The server in the foreground. It writes its pid and becomes the server (exec), so the pid
-# file names the server process. Output goes to the log.
+# The server in the foreground. The pid file always names the server process (as root this shell
+# becomes the server; as nonroot the child of `on` writes it). Output goes to the log.
 ctl_run() {
   need_root
   # /run is not on disk in QNX: link it in the process manager's path space for this boot.
@@ -77,7 +77,40 @@ ctl_run() {
   export OPENPLC_RUNTIME_DIR OPENPLC_PERSISTENT_DATA_DIR
   echo $$ > "$PIDFILE"
   cd "$OPENPLC_PREFIX"
-  exec "$OPENPLC_VENV/bin/python3" -m webserver.app >> "$LOG" 2>&1 < /dev/null
+  case "${OPENPLC_SERVICE_USER:-root}" in
+    root) exec "$OPENPLC_VENV/bin/python3" -m webserver.app >> "$LOG" 2>&1 < /dev/null ;;
+    nonroot) ;;
+    *) fail "OPENPLC_SERVICE_USER must be root or nonroot, not $OPENPLC_SERVICE_USER" ;;
+  esac
+  hand_over
+  # With -A, `on` spawns the command and waits for it (it stays as root, the process slm watches,
+  # and ends when the server ends); it does not pass a signal on. So the child, already the
+  # service user with only OPENPLC_NONROOT_ABILITIES (plc_main inherits them), writes its own pid
+  # and becomes the server: stop and status then talk to the server itself.
+  # shellcheck disable=SC2046,SC2016  # one -A option per ability; $$ and $1 belong to the child
+  exec on $(ability_opts) -u "$OPENPLC_NONROOT_ID" /bin/sh -c 'echo $$ > "$1"; shift; exec "$@"' sh \
+    "$PIDFILE" "$OPENPLC_VENV/bin/python3" -m webserver.app >> "$LOG" 2>&1 < /dev/null
+}
+
+# ability_opts: one `-A nonroot,allow,inherit,<ability>` per ability (the QSTI's `on` refuses two
+# ability names in one list, ADR 0025).
+ability_opts() {
+  for a in $OPENPLC_NONROOT_ABILITIES; do printf -- '-A nonroot,allow,inherit,%s ' "$a"; done
+}
+
+# hand_over: give the service user what the server writes: its pid file, the data directories, the log, and
+# the paths under OPENPLC_PREFIX in OPENPLC_SERVICE_WRITABLE (a program upload compiles into
+# them; the TLS key stays mode 0600, now the user's). Done at every start, so a reinstall or
+# rebuild as root cannot leave a root-owned file behind. The rest of the install stays root's.
+hand_over() {
+  owner=$OPENPLC_NONROOT_ID
+  chown "$owner" "$PIDFILE" || fail "could not chown $PIDFILE"
+  chown -R "$owner" "$OPENPLC_RUNTIME_DIR" "$OPENPLC_PERSISTENT_DATA_DIR" || fail "could not chown the data directories"
+  touch "$LOG" && chown "$owner" "$LOG" || fail "could not chown $LOG"
+  for p in $OPENPLC_SERVICE_WRITABLE; do
+    [ -e "$OPENPLC_PREFIX/$p" ] || continue
+    chown -R "$owner" "$OPENPLC_PREFIX/$p" || fail "could not chown $OPENPLC_PREFIX/$p"
+  done
 }
 
 ctl_start() {

@@ -6,7 +6,8 @@
 # Each case stops the root service, starts the REST server (which starts plc_main) with
 # `on -u OPENPLC_NONROOT_ID`, waits until the core reports RUNNING, records the process user IDs, the core
 # state, whether the REST server answers, /dev/openplc/status and the runtime's own lines about priority, mlockall, /dev/openplc and
-# the Modbus port, then stops it. Afterwards the root service is started again.
+# the Modbus port, then stops it. Afterwards the service is started again the installed way and checked
+# (ADR 0035: it runs as OPENPLC_NONROOT_ID with the same abilities; a SIGKILL brings it back under slm).
 # Writes results/qnx/tanpa-root.log with the standard header.
 #
 #   scripts/qnx-nonroot.sh             run on the target
@@ -72,6 +73,7 @@ core_state() { grep -o 'PLC State: [A-Z_]*' "$W/run.log" | tail -n 1 | sed 's/PL
 devfs() { sed -n "s/^$1=//p" /dev/openplc/status 2>/dev/null; }
 
 echo "> openplc-ctl stop"; openplc-ctl stop
+stop_mine
 n=0
 while [ $# -ge 2 ]; do
   name=$1; opts=$2; shift 2; n=$((n + 1))
@@ -112,7 +114,41 @@ while [ $# -ge 2 ]; do
 done
 rm -rf "$W"
 restore; trap - EXIT
-echo; echo "> openplc-ctl start"; openplc-ctl start
+R
+  service_part
+}
+
+# service_part (ADR 0035): the installed service as it runs every day, started by openplc-ctl under
+# slm with OPENPLC_SERVICE_USER from the target's /etc/openplc-qnx.conf. Records who runs what,
+# /dev/openplc, the Modbus port, any refused privilege in the runtime log since the start, and a
+# SIGKILL of the server: slm starts it again as the same user.
+service_part() {
+  cat <<'R'
+svc() { pidin -F "%a %e %N %U" | awk '$3 == "on" || $3 == "python3" || $3 == "plc_main"' | sort -u | sed 's/^/  /'; }
+LOGF=$(. /etc/openplc-qnx.conf; echo "$OPENPLC_LOG_FILE")
+echo; echo "## the service: OPENPLC_SERVICE_USER=$(. /etc/openplc-qnx.conf; echo "$OPENPLC_SERVICE_USER"), started by openplc-ctl under slm"
+from=$(($(wc -c < "$LOGF") + 1))
+echo "> openplc-ctl start"; openplc-ctl start
+i=0; while [ "$i" -lt 30 ] && [ "$(devfs plc)" != RUNNING ]; do sleep 1; i=$((i + 1)); done
+echo "> openplc-ctl status"; openplc-ctl status
+echo "processes (pid, parent pid, name, real user ID):"; svc
+echo "processes of the runtime running as root: $(pidin -F "%N %U" | awk '($1 == "plc_main" || $1 == "python3") && $2 == 0' | wc -l | tr -d ' ')"
+c1=$(devfs cycles); sleep 2; c2=$(devfs cycles)
+adv=no; [ -n "$c1" ] && [ -n "$c2" ] && [ "$c2" -gt "$c1" ] && adv=yes
+echo "/dev/openplc/status: plc=$(devfs plc), cycle count advancing: $adv"
+echo "Modbus TCP port $(. /etc/openplc-qnx.conf; echo "$OPENPLC_MODBUS_PORT") listening: $(netstat -an | grep -c "\.$(. /etc/openplc-qnx.conf; echo "$OPENPLC_MODBUS_PORT") .*LISTEN")"
+refused=$(tail -c "+$from" "$LOGF" | grep -c -E "Operation not permitted|Permission denied|rrno 13" || true)
+echo "runtime log lines since the start that report a refused privilege: $refused"
+tail -c "+$from" "$LOGF" | grep -E "Watchdog: SCHED|mlockall|/dev/openplc attached|MODBUS_SLAVE\] Server listening" \
+  | sed -e 's/^\[[0-9: -]*\] /  /' | sort -u
+pid=$(openplc-ctl status | sed -n 's/^running (pid \([0-9]*\).*/\1/p')
+echo "> kill -9 $pid (the REST server)"; kill -9 "$pid"
+i=0; while [ "$i" -lt 60 ]; do
+  new=$(openplc-ctl status 2>/dev/null | sed -n 's/^running (pid \([0-9]*\).*/\1/p')
+  [ -n "$new" ] && [ "$new" != "$pid" ] && break; sleep 1; i=$((i + 1))
+done
+echo "> openplc-ctl status"; openplc-ctl status
+echo "processes (pid, parent pid, name, real user ID):"; svc
 echo "> stat -c '%u:%g %a' keyOPENPLC.pem $RUN"; stat -c '%u:%g %a' "$KEY" "$RUN" 2>/dev/null || ls -ldn "$KEY" "$RUN"
 R
 }
@@ -122,6 +158,7 @@ rc=0
   qnx_log_header
   echo "# Educational prototype, not for controlling real machinery."
   echo "# Abilities under test: $OPENPLC_NONROOT_ABILITIES (user $OPENPLC_NONROOT_ID)"
+  echo "# Service user on the target: $(qnx_ssh '. /etc/openplc-qnx.conf; echo "$OPENPLC_SERVICE_USER"' | tr -d '\r')"
   target_part | qnx_root || rc=$?
   echo
   echo "exit=$rc"

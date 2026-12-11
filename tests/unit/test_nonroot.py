@@ -33,8 +33,21 @@ class NonrootCasesTest(unittest.TestCase):
     def test_conf_keys(self):
         self.assertRegex(self.conf["OPENPLC_NONROOT_ID"], r"^[1-9][0-9]*:[1-9][0-9]*$")
         self.assertTrue(self.abilities)
-        # The service itself is unchanged by R4.
-        self.assertEqual(self.conf["OPENPLC_SERVICE_USER"], "root")
+        # ADR 0035: the service runs as OPENPLC_NONROOT_ID with the measured abilities.
+        self.assertEqual(self.conf["OPENPLC_SERVICE_USER"], "nonroot")
+
+    def test_service_writable_paths_stay_in_the_prefix(self):
+        paths = self.conf["OPENPLC_SERVICE_WRITABLE"].split()
+        self.assertIn("webserver/keyOPENPLC.pem", paths)
+        for p in paths:
+            self.assertFalse(p.startswith("/") or ".." in p.split("/"), p)
+
+    def test_ctl_knows_both_service_users(self):
+        ctl = (REPO / "port" / "qnx" / "openplc-ctl.sh").read_text()
+        self.assertIn("root) exec", ctl)
+        self.assertIn("nonroot) ;;", ctl)
+        # One -A option per ability, the same shape the measured cases use.
+        self.assertIn("-A nonroot,allow,inherit,%s ", ctl)
 
     def test_case_shape(self):
         got = cases()
