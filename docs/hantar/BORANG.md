@@ -13,7 +13,7 @@ limit and against `HANTAR.md`.
 |---|---|---|---|
 | 1.1 | Project name (required) | 60 characters | OpenPLC Runtime on QNX 8.0 |
 | 1.2 | Elevator pitch (required) | 200 characters | An open-source PLC that builds and runs on QNX 8.0, with its inputs and outputs served as files by a QNX resource manager. |
-| 1.3 | Thumbnail | image file | `docs/gallery/02-tank.png` |
+| 1.3 | Thumbnail | image file | `docs/gallery/devpost/1-tank.png` |
 
 ## Step 2: Project details
 
@@ -22,22 +22,22 @@ limit and against `HANTAR.md`.
 | 2.1 | About the project (required) | Markdown, no limit shown | `HANTAR.md`, the text between the two comment markers in "About the project" |
 | 2.2 | Built with (required) | 25 tags | qnx, qnx-sdp-8.0, qemu, c, c++, python, openplc, modbus |
 | 2.3 | "Try it out" links | URLs | https://github.com/aimanmalib/openplc-qnx · https://aimanmalib.github.io/openplc-qnx/codelab/en/ · https://aimanmalib.github.io/openplc-qnx/codelab/ms/ |
-| 2.4 | Image gallery | JPG, PNG or GIF, 5 MB, 3:2, 15 images | The 8 PNG files in `docs/gallery/`, captions below |
+| 2.4 | Image gallery | JPG, PNG or GIF, 5 MB, 3:2, 15 images | The 8 PNG files in `docs/gallery/devpost/` (1500 x 1000), in the order below, captions below |
 | 2.5 | Demo video URL (required) | YouTube only, public | The video link in `HANTAR.md` "Links". The form refuses an unlisted video, so this field is filled when the video is public. |
 
-Gallery captions. Captions over 119 characters did not fit on the draft. Five are the captions from `deck/gallery.json`;
-04, 07 and 08 are shortened here.
+Gallery captions. Captions over 119 characters did not fit on the draft. The images and captions come from the
+"devpost" block of `deck/gallery.json` (`scripts/gallery.py`), at 3:2 as the form asks.
 
 | Image | Caption |
 |---|---|
-| 01-editor.png | The tank program in OpenPLC Editor. Its build is the upload that the QNX target compiles with its own clang. |
-| 02-tank.png | The demo page from the QNX guest: a simulated tank, and the PLC program switching the pump between 300 and 800. |
-| 03-dev-openplc.png | The qnx_resmgr plugin is a resource manager inside the runtime. A shell can read the PLC's outputs and set its inputs. |
-| 04-kill-rest.png | After kill -9 of the REST server, the supervisor starts it again and the same PLC core keeps running. |
-| 05-status.png | Generated from OpenPLC's own tests on the port. Three plugins are off by choice: they are outside this port's scope. |
-| 06-architecture.png | Everything on the right runs on the QNX target, built there from the pinned upstream tag and nine patches. |
-| 07-upstream-e2e.png | OpenPLC's own end-to-end steps on the QNX target: upload, compile, run, Modbus, stop. 21 of 21 steps passed. |
-| 08-codelab.png | Twelve steps, in English and in Bahasa Melayu. Step 7 follows one write through the resource manager's handlers. |
+| 1-tank.png | A level trend, an alarm list with acknowledgement and the scan watchdog state, on a page served by the QNX target. |
+| 2-architecture.png | Everything on the right runs on the QNX target, built there from the pinned upstream tag and nine patches. |
+| 3-dev-openplc.png | The qnx_resmgr plugin is a resource manager inside the runtime. A shell can read the PLC's outputs and set its inputs. |
+| 4-watchdog.png | A missing PLC heartbeat trips openplc-wd: outputs go safe, the core starts again and is armed. 17 of 17 checks passed. |
+| 5-advisor.png | The advisor reads /dev/openplc as its own user and wakes on a pump change. Writes are refused; rule mode is offline. |
+| 6-attacks.png | The 23 attacks of an unprivileged user. With the advisor's and the runtime's own user too, 34 of 34 were refused. |
+| 7-upstream-e2e.png | OpenPLC's own end-to-end steps on the QNX target: upload, compile, run, Modbus, stop. 21 of 21 steps passed. |
+| 8-codelab.png | Twelve steps, in English and in Bahasa Melayu. Step 7 follows one write through the resource manager's handlers. |
 
 ## Step 3: Additional info
 

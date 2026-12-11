@@ -7,6 +7,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A 3:2 image gallery for the submission form (`docs/gallery/devpost/`, ADR 0047): 8 cards at 1500 x 1000 from
+  the `devpost` block of `deck/gallery.json`, with new cards for the scan watchdog, the advisor and the
+  refused attacks; captions fit the form's limit.
 - CPU hog above the web server (`scripts/qnx-cpuhog.sh`, `demo/tank/tests/cpu-hog.sh`, ADR 0045): one busy
   process per CPU at priority 12; the web server stops answering, the tank stays in its band and the watchdog
   does not trip. 25 of 25 checks on the target (`results/qnx/beban-cpu.log`).

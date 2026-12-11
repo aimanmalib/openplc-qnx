@@ -76,6 +76,71 @@ class CommittedGallery(unittest.TestCase):
                 self.assertNotIn("cycles=", page)
 
 
+def png_size(path):
+    head = path.read_bytes()[:24]
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+class CaseRows(unittest.TestCase):
+    LOG = "x\nCASE\tkill it\trefused\tEPERM\tSIGKILL to a\nCASE\tread it\trefused\tEACCES\topen b\n\nCASE\tlater\trefused\tEPERM\tc\n"
+
+    def test_first_block_up_to_the_blank_line(self):
+        self.assertEqual(gallery.case_rows(self.LOG, "^CASE\t"),
+                         [("kill it", "EPERM", "SIGKILL to a"), ("read it", "EACCES", "open b")])
+
+    def test_an_attack_that_was_not_refused_fails_the_build(self):
+        with self.assertRaises(gallery.GalleryError):
+            gallery.case_rows("CASE\tkill it\tallowed\t-\tSIGKILL to a\n", "^CASE\t")
+
+
+class DevpostSet(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg = gallery.load()
+        cls.dp = cls.cfg["devpost"]
+        cls.cards = gallery.devpost_cards(cls.cfg)
+        cls.out = ROOT / cls.dp["out"]
+
+    def test_eight_images_at_three_by_two_are_committed(self):
+        w, h = self.dp["size"]
+        self.assertEqual(w * 2, h * 3)
+        self.assertEqual(len(self.cards), 8)
+        for card in self.cards:
+            self.assertEqual(png_size(self.out / ("%s.png" % card["id"])), (w, h), card["id"])
+
+    def test_captions_fit_the_form(self):
+        for card in self.cards:
+            self.assertLessEqual(len(card["caption"]), self.dp["caption_max"], card["id"])
+
+    def test_a_caption_over_the_limit_fails(self):
+        cfg = json.loads(json.dumps(self.cfg))
+        cfg["devpost"]["cards"][0]["caption"] = "x" * (self.dp["caption_max"] + 1)
+        with self.assertRaises(gallery.GalleryError):
+            gallery.devpost_cards(cfg)
+
+    def test_use_takes_the_named_card_and_keeps_its_own_id(self):
+        entry = next(e for e in self.dp["cards"] if "use" in e)
+        card = next(c for c in self.cards if c["id"] == entry["id"])
+        base = next(c for c in self.cfg["cards"] if c["id"] == entry["use"])
+        self.assertEqual(card["kind"], base["kind"])
+
+    def test_readme_is_current(self):
+        self.assertEqual((self.out / "README.md").read_text(encoding="utf-8"), gallery.devpost_readme(self.cfg),
+                         "run scripts/gallery.py after editing deck/gallery.json")
+
+    def test_cards_build_without_timing_figures(self):
+        for card in self.cards:
+            page = gallery.card_html(card, self.cfg, self.dp["size"])
+            self.assertNotRegex(page, r"https?://", card["id"])
+            if card["kind"] == "terminal":
+                self.assertNotRegex(gallery.body_terminal(card), r"\b\d+(\.\d+)?\s?(ms|us|µs|s)\b", card["id"])
+
+    def test_attack_card_count_is_the_log_count(self):
+        for card in (c for c in self.cards if c["kind"] == "cases"):
+            rows = gallery.case_rows((ROOT / card["log"]).read_text(encoding="utf-8"), card["after"])
+            self.assertIn("The %d attacks" % len(rows), card["caption"])
+
+
 class CommittedDeck(unittest.TestCase):
     def test_pdf_is_the_one_jana_describes(self):
         jana = json.loads((ROOT / "deck" / "JANA.json").read_text(encoding="utf-8"))

@@ -5,6 +5,7 @@ import re
 import unittest
 from pathlib import Path
 
+from tests.unit.test_gallery import gallery
 from tests.unit.test_hantar import HANTAR, hh
 
 REPO = Path(__file__).resolve().parents[2]
@@ -75,13 +76,14 @@ class FormSheet(unittest.TestCase):
 
     def test_gallery_captions_fit_and_cover_every_picture(self):
         caps = captions(self.text)
-        pictures = sorted(p.name for p in (REPO / "docs" / "gallery").glob("*.png"))
+        out = REPO / json.loads(GALLERY.read_text())["devpost"]["out"]
+        pictures = sorted(p.name for p in out.glob("*.png"))
         self.assertEqual(sorted(caps), pictures)
-        source = {c["id"] + ".png": c["caption"] for c in json.loads(GALLERY.read_text())["cards"]}
+        source = {c["id"] + ".png": c["caption"] for c in gallery.devpost_cards(gallery.load())}
+        self.assertEqual(list(caps), list(source), "the form takes the images in the gallery's order")
         for name, cap in caps.items():
             self.assertLessEqual(len(cap), CAPTION_MAX, name)
-            if len(source[name]) <= CAPTION_MAX:
-                self.assertEqual(cap, source[name], name)
+            self.assertEqual(cap, source[name], name)
 
     def test_thumbnail_exists(self):
         self.assertTrue((REPO / self.rows["1.3"][2].strip("`")).is_file())

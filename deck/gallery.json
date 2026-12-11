@@ -200,5 +200,114 @@
       "crop_top": 0,
       "source": "codelab/en/run-openplc-on-qnx.md · codelab/ms/run-openplc-on-qnx.md"
     }
-  ]
+  ],
+  "devpost": {
+    "_note": "The Devpost image gallery: 3:2 at 1500 x 1000, in this order (the first is also the thumbnail). \"use\" takes a card above and may give a shorter caption; the form cut captions over caption_max characters.",
+    "size": [
+      1500,
+      1000
+    ],
+    "out": "docs/gallery/devpost",
+    "caption_max": 119,
+    "term_px": 24,
+    "cards": [
+      {
+        "id": "1-tank",
+        "use": "02-tank",
+        "title": "The tank page, served by the QNX target",
+        "caption": "A level trend, an alarm list with acknowledgement and the scan watchdog state, on a page served by the QNX target."
+      },
+      {
+        "id": "2-architecture",
+        "use": "06-architecture"
+      },
+      {
+        "id": "3-dev-openplc",
+        "use": "03-dev-openplc"
+      },
+      {
+        "id": "4-watchdog",
+        "kind": "terminal",
+        "title": "A stalled scan trips the watchdog",
+        "caption": "A missing PLC heartbeat trips openplc-wd: outputs go safe, the core starts again and is armed. 17 of 17 checks passed.",
+        "log": "results/qnx/watchdog.log",
+        "source": "results/qnx/watchdog.log · port/qnx/watchdog/",
+        "after": "^status reads all RUNNING",
+        "columns": 1,
+        "steps": [
+          {
+            "cmd": "",
+            "pick": [
+              "^PASS watchdog armed on the running",
+              "^PASS pump on before the fault",
+              "^PASS trip: state file",
+              "^PASS trip reason",
+              "^PASS plant sees the pump off",
+              "^PASS the stopped plc_main is gone",
+              "^PASS the runtime manager started a new plc_main",
+              "^PASS RUNNING again",
+              "^PASS watchdog armed on the new core",
+              "^PASS watchdog idle after the operator",
+              "^PASS no trip while the PLC is stopped",
+              "^result: 17 of 17"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "5-advisor",
+        "kind": "terminal",
+        "title": "An advisor outside the PLC loop",
+        "caption": "The advisor reads /dev/openplc as its own user and wakes on a pump change. Writes are refused; rule mode is offline.",
+        "log": "results/qnx/advisor-notify.log",
+        "source": "results/qnx/advisor-notify.log · demo/advisor/",
+        "after": "^## rule: 3 looks",
+        "columns": 1,
+        "steps": [
+          {
+            "cmd": "",
+            "pick": [
+              "advisor: uid=1101",
+              "mode: rule",
+              "wake: on a change",
+              "look 1:",
+              "rule en:",
+              "wake: pump or alarm changed",
+              "look 2:",
+              "rule en:",
+              "rule ms:"
+            ]
+          },
+          {
+            "cmd": "",
+            "pick": [
+              "write qx/0\\.0: refused",
+              "write ix/0\\.3: refused",
+              "^PASS plc RUNNING after the refused writes"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "6-attacks",
+        "kind": "cases",
+        "title": "Attacks from another user, refused",
+        "caption": "The 23 attacks of an unprivileged user. With the advisor's and the runtime's own user too, 34 of 34 were refused.",
+        "log": "results/qnx/serangan.log",
+        "source": "results/qnx/serangan.log · scripts/qnx-attack.sh",
+        "after": "^CASE\\t",
+        "result": "^result: "
+      },
+      {
+        "id": "7-upstream-e2e",
+        "use": "07-upstream-e2e",
+        "caption": "OpenPLC's own end-to-end steps on the QNX target: upload, compile, run, Modbus, stop. 21 of 21 steps passed."
+      },
+      {
+        "id": "8-codelab",
+        "use": "08-codelab",
+        "caption": "Twelve steps, in English and in Bahasa Melayu. Step 7 follows one write through the resource manager's handlers."
+      }
+    ]
+  }
 }

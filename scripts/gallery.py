@@ -3,7 +3,9 @@
 """Gallery images for the submission: python3 scripts/gallery.py [--html-only DIR]
 
 Reads deck/gallery.json (titles, captions, which log lines to show) and renders each card as one
-1600 x 900 PNG in docs/gallery/, plus docs/gallery/README.md with the captions. Terminal cards copy
+1600 x 900 PNG in docs/gallery/, plus docs/gallery/README.md with the captions. The "devpost" block of
+the same file is a second set at 3:2 (1500 x 1000) for the submission form, in docs/gallery/devpost/;
+its cards reuse the cards above by id or add their own, and each caption fits the form's limit. Terminal cards copy
 their lines from the named log under results/ (lines picked in order after a marker; a gap between
 picked lines is shown as "..."), so every line on an image is in a committed log. The status card
 reads results/status-port.md. Palette and display font are the codelab's (codelab/site/codelab.css).
@@ -97,6 +99,32 @@ def body_terminal(card):
     return '<pre class="term" style="column-count:%d">%s</pre>' % (card.get("columns", 2), "".join(blocks))
 
 
+def case_rows(log_text, after):
+    """(attack, errno, how) for each CASE line of the first block after the marker (it ends at a blank line)."""
+    lines = log_text.splitlines()
+    start = next((i for i, line in enumerate(lines) if re.search(after, line)), None)
+    if start is None:
+        raise GalleryError("marker not found: %s" % after)
+    rows = []
+    for line in lines[start:]:
+        if not line.strip():
+            break
+        cells = line.split("\t")
+        if cells[0] != "CASE" or len(cells) != 5 or cells[2] != "refused":
+            raise GalleryError("not a refused CASE line: %s" % line)
+        rows.append((cells[1], cells[3], cells[4]))
+    return rows
+
+
+def body_cases(card):
+    """The attacks of the first block, two columns, each with what it tried and the error it got; then the result line."""
+    log = (ROOT / card["log"]).read_text(encoding="utf-8")
+    rows = case_rows(log, card["after"])
+    result = pick_lines(log, card["after"], [card["result"]])[-1]
+    items = "".join('<li><span>%s<i>%s</i></span><b>%s</b></li>' % (esc(what), esc(how), esc(err)) for what, err, how in rows)
+    return '<div class="cases"><ul>%s</ul><p>%s</p></div>' % (items, esc(result))
+
+
 def body_status(card):
     rows = status_rows((ROOT / card["table"]).read_text(encoding="utf-8"))
     cells = "".join('<li class="s-%s"><span>%s</span><b>%s</b></li>' % (
@@ -122,7 +150,7 @@ def body_diagram(card):
         '<div class="band">%s</div>' % box("slm"))
 
 
-BODIES = {"image": body_image, "terminal": body_terminal, "status": body_status, "diagram": body_diagram}
+BODIES = {"image": body_image, "terminal": body_terminal, "status": body_status, "diagram": body_diagram, "cases": body_cases}
 
 PAGE_CSS = """
 @font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; src: url("%(font)s") format("woff2"); }
@@ -169,15 +197,24 @@ footer code { font-family: var(--mono); }
 .grid .client { grid-area: 3 / 1; } .grid .client_resmgr { grid-area: 3 / 2; } .grid .resmgr { grid-area: 3 / 3; }
 .arrow.v { flex-direction: row; gap: var(--s3); justify-content: flex-start; padding-left: var(--s5); }
 .band { border-top: 3px dashed var(--rule); padding-top: var(--s3); }
+.cases { display: flex; flex-direction: column; gap: var(--s4); }
+.cases ul { list-style: none; padding: 0; columns: 2; column-gap: var(--s6); font-size: 19px; line-height: 1.25; }
+.cases li { break-inside: avoid; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4);
+  padding: var(--s1) 0; border-bottom: 1px solid var(--rule); }
+.cases li i { display: block; font: 15px/1.3 var(--mono); font-style: normal; color: var(--quiet); }
+.cases li b { font: 700 16px/1 var(--mono); white-space: nowrap; }
+.cases p { font: 700 24px/1.2 var(--display); }
 .band .box { background: transparent; border: 0; padding: 0; flex-direction: row; align-items: baseline; gap: var(--s4); }
 """
 
 
-def card_html(card, cfg):
+def card_html(card, cfg, size=None):
     if card["kind"] not in BODIES:
         raise GalleryError("%s: unknown kind %s" % (card["id"], card["kind"]))
-    w, h = cfg["size"]
+    w, h = size or cfg["size"]
     css = PAGE_CSS % {"font": data_url(FONT), "palette": palette(), "w": w, "h": h}
+    if card.get("term_px"):
+        css += ".term { font-size: %dpx; }" % card["term_px"]
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>%s</title><style>%s</style></head><body>'
             '<main class="card"><header><h1>%s</h1><p>%s</p></header><div class="body">%s</div>'
             '<footer><span>%s · <code>%s</code></span><span>%s</span></footer></main></body></html>') % (
@@ -185,10 +222,30 @@ def card_html(card, cfg):
         esc(cfg["mark"]), esc(card["source"]), esc(cfg["footer"]))
 
 
-def readme(cfg):
+def devpost_cards(cfg):
+    """The 3:2 set: a card with "use" is the named card with this id and any title or caption given here."""
+    dp = cfg["devpost"]
+    by_id = {c["id"]: c for c in cfg["cards"]}
+    cards = []
+    for entry in dp["cards"]:
+        if "use" in entry:
+            if entry["use"] not in by_id:
+                raise GalleryError("%s: no card %s" % (entry["id"], entry["use"]))
+            card = dict(by_id[entry["use"]])
+            card.update({k: v for k, v in entry.items() if k != "use"})
+        else:
+            card = dict(entry)
+        card.setdefault("term_px", dp.get("term_px"))
+        if len(card["caption"]) > dp["caption_max"]:
+            raise GalleryError("%s: caption is %d characters, the form keeps %d" % (card["id"], len(card["caption"]), dp["caption_max"]))
+        cards.append(card)
+    return cards
+
+
+def readme(cfg, cards=None, intro=None):
     lines = ["# Gallery", "", "_Generated by `scripts/gallery.py` from `deck/gallery.json`; do not edit by hand._", "",
-             cfg["footer"], ""]
-    for card in cfg["cards"]:
+             cfg["footer"], ""] + ([intro, ""] if intro else [])
+    for card in cfg["cards"] if cards is None else cards:
         lines += ["## %s" % card["title"], "", "![%s](%s.png)" % (card["caption"], card["id"]), "",
                   card["caption"] + " Source: `%s`." % card["source"], ""]
     return "\n".join(lines)
@@ -198,9 +255,16 @@ def load():
     return json.loads(CONFIG.read_text(encoding="utf-8"))
 
 
-def render(cfg, pages):
+def devpost_readme(cfg):
+    w, h = cfg["devpost"]["size"]
+    intro = ("The submission form's image gallery: %d images at %d x %d (3:2), in this order; the first is also the "
+             "thumbnail. Each caption below is the one to paste for its image." % (len(cfg["devpost"]["cards"]), w, h))
+    return readme(cfg, devpost_cards(cfg), intro)
+
+
+def render(size, pages, out):
     from playwright.sync_api import sync_playwright
-    w, h = cfg["size"]
+    w, h = size
     problems = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -208,37 +272,48 @@ def render(cfg, pages):
         for card_id, text in pages.items():
             page.set_content(text, wait_until="load")
             page.evaluate("document.fonts.ready")
-            over = page.evaluate("""() => [...document.querySelectorAll('.term, .status, .target, header, footer')]
+            over = page.evaluate("""() => [...document.querySelectorAll('.body, .term, .status, .target, header, footer')]
                 .filter(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).map(e => e.className || e.tagName)""")
+            over += page.evaluate("""() => [...document.querySelectorAll('.cases ul')]
+                .filter(e => e.getBoundingClientRect().bottom > e.parentElement.getBoundingClientRect().bottom + 1).map(() => 'cases')""")
             if over:
                 problems.append("%s: content cut off in %s" % (card_id, ", ".join(over)))
-            page.screenshot(path=str(OUT / ("%s.png" % card_id)))
+            page.screenshot(path=str(out / ("%s.png" % card_id)))
         browser.close()
     return problems
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--html-only", metavar="DIR", help="write the card pages to DIR, no browser")
+    ap.add_argument("--html-only", metavar="DIR", help="write the card pages to DIR (3:2 set in DIR/devpost), no browser")
+    ap.add_argument("--set", choices=("all", "main", "devpost"), default="all", help="which set to render (default all)")
     a = ap.parse_args(argv)
     cfg = load()
+    sets = []
     try:
-        pages = {c["id"]: card_html(c, cfg) for c in cfg["cards"]}
+        if a.set in ("all", "main"):
+            sets.append((OUT, cfg["size"], {c["id"]: card_html(c, cfg) for c in cfg["cards"]}, readme(cfg)))
+        if a.set in ("all", "devpost"):
+            size = cfg["devpost"]["size"]
+            sets.append((ROOT / cfg["devpost"]["out"], size,
+                         {c["id"]: card_html(c, cfg, size) for c in devpost_cards(cfg)}, devpost_readme(cfg)))
     except (GalleryError, KeyError, OSError) as e:
         print("gallery: %s" % e, file=sys.stderr)
         return 1
-    if a.html_only:
-        out = Path(a.html_only)
+    problems = []
+    for out, size, pages, text in sets:
+        if a.html_only:
+            out = Path(a.html_only) / out.relative_to(OUT)
+            out.mkdir(parents=True, exist_ok=True)
+            for card_id, page in pages.items():
+                (out / ("%s.html" % card_id)).write_text(page, encoding="utf-8")
+            continue
         out.mkdir(parents=True, exist_ok=True)
-        for card_id, text in pages.items():
-            (out / ("%s.html" % card_id)).write_text(text, encoding="utf-8")
-        return 0
-    OUT.mkdir(parents=True, exist_ok=True)
-    problems = render(cfg, pages)
-    (OUT / "README.md").write_text(readme(cfg), encoding="utf-8")
+        problems += render(size, pages, out)
+        (out / "README.md").write_text(text, encoding="utf-8")
+        print("gallery: %d images in %s" % (len(pages), out.relative_to(ROOT)))
     for p in problems:
         print("gallery: %s" % p, file=sys.stderr)
-    print("gallery: %d images in %s" % (len(pages), OUT.relative_to(ROOT)))
     return 1 if problems else 0
 
 
