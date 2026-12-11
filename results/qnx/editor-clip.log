@@ -1,7 +1,7 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 21a4928271682744dba27a1ae5fd72a192fd7212
-# utc: 2026-12-11T05:19:53Z
+# repo: 12bba7302a6ac010bf60aa514cfecf8f7fa440c7
+# utc: 2026-12-11T05:34:15Z
 # Educational prototype, not for controlling real machinery.
 # OpenPLC Editor 4.3.5 (UPSTREAM editor_version) on this machine, runtime on the QNX target above.
 # mode a: the Editor builds the tank program and uploads it to the runtime (Build and upload).
@@ -24,5 +24,5 @@ PASS debugger (debugger; recorded, seg-03)
 PASS program-tab (click_tab; recorded, seg-03)
 PASS live-values (watch; recorded, seg-03; watched level, pump)
 
-raw: editor.webm length_s=53 sha256=2b9053cd918f0181905bf902b658b128d41c8a54ae3d6b1787611ea03a730907
-final: editor.mp4 length_s=53 sha256=9f229745bbb22abf7c8dc5cee8789913929a2a544a769e630b5d25609db7a8be
+raw: editor.webm length_s=50 sha256=f673e40eb2d10d5a795e5ccd809861f4011ba03f414ffd13a3b3763751e6e335
+final: editor.mp4 length_s=50 sha256=f740f455181026911f545405c815afe369bc58df819035d6bd8cf72f4004c9b2
