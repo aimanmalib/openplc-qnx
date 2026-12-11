@@ -31,6 +31,7 @@ PATH=/usr/bin:/usr/sbin:/bin:/sbin:/proc/boot:/system/bin
 export PATH
 
 PIDFILE=$OPENPLC_STATE_DIR/webserver.pid
+WD_PIDFILE=$OPENPLC_STATE_DIR/watchdog.pid
 LOG=$OPENPLC_LOG_FILE
 
 fail() { echo "openplc-ctl: $*" >&2; exit 1; }
@@ -111,14 +112,37 @@ ctl_watchdog() {
   set -- -n "$OPENPLC_WD_NAME" -t "$OPENPLC_WD_TICK_MS" -m "$OPENPLC_WD_MISSES" \
     -s "$OPENPLC_WD_STATE_DIR/state.json" -p "$OPENPLC_WD_PRIORITY"
   [ "${OPENPLC_WD_KILL:-no}" = yes ] && set -- "$@" -k
+  mkdir -p "$OPENPLC_STATE_DIR"
+  # As for the server: `on` does not pass a signal on, so the watchdog writes its own pid and reload
+  # ends it by that pid (an old one left running would keep the name, and the new one could not attach).
+  wrap='echo $$ > "$1"; shift; exec "$@"'
   case "${OPENPLC_SERVICE_USER:-root}" in
-    root) exec "$bin" "$@" >> "$LOG" 2>&1 < /dev/null ;;
+    root) exec /bin/sh -c "$wrap" sh "$WD_PIDFILE" "$bin" "$@" >> "$LOG" 2>&1 < /dev/null ;;
     nonroot) chown "$OPENPLC_NONROOT_ID" "$OPENPLC_WD_STATE_DIR" || fail "could not chown $OPENPLC_WD_STATE_DIR"
-      touch "$LOG" && chown "$OPENPLC_NONROOT_ID" "$LOG" || fail "could not chown $LOG"
+      touch "$LOG" "$WD_PIDFILE" && chown "$OPENPLC_NONROOT_ID" "$LOG" "$WD_PIDFILE" || fail "could not chown $LOG"
       # shellcheck disable=SC2046  # one -A option per ability
-      exec on $(ability_opts "$OPENPLC_WD_ABILITIES") -u "$OPENPLC_NONROOT_ID" "$bin" "$@" >> "$LOG" 2>&1 < /dev/null ;;
+      exec on $(ability_opts "$OPENPLC_WD_ABILITIES") -u "$OPENPLC_NONROOT_ID" /bin/sh -c "$wrap" sh \
+        "$WD_PIDFILE" "$bin" "$@" >> "$LOG" 2>&1 < /dev/null ;;
     *) fail "OPENPLC_SERVICE_USER must be root or nonroot, not $OPENPLC_SERVICE_USER" ;;
   esac
+}
+
+# End the watchdog started by the supervisor (SIGTERM: it writes "off" to its state file). One started
+# by an older openplc-ctl has no pid file; it is found by its exact program path.
+stop_watchdog() {
+  bin=$OPENPLC_PORT_DIR/port/qnx/watchdog/openplc-wd
+  pids="$(cat "$WD_PIDFILE" 2>/dev/null || true) $(pidin -f an | awk -v b="$bin" '$2 == b { print $1 }')"
+  live=""
+  for pid in $pids; do
+    case "$pid" in *[!0-9]*) continue ;; esac
+    kill -TERM "$pid" 2>/dev/null && live="$live $pid"
+  done
+  i=0
+  for pid in $live; do
+    while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 10 ]; do sleep 1; i=$((i + 1)); done
+    kill -0 "$pid" 2>/dev/null && kill -KILL "$pid"
+  done
+  rm -f "$WD_PIDFILE"
 }
 
 # Restart our slm so it reads OPENPLC_SLM_CFG again (a running slm keeps the components it started
@@ -129,6 +153,7 @@ ctl_reload() {
   ctl_stop
   if supervisor_up; then
     slmctl -n "$OPENPLC_SLM_DEV" "stop ${OPENPLC_WD_NAME:-openplc-wd}" > /dev/null 2>&1 || true
+    stop_watchdog
     # Our instance only: the image's own slm runs under another name (/dev/slm-init).
     for pid in $(pidin -f aA | awk -v dev="$OPENPLC_SLM_DEV" '$2 ~ /slm$/ && index($0, " -n " dev " ") { print $1 }'); do
       kill -TERM "$pid" 2>/dev/null || true
@@ -137,6 +162,7 @@ ctl_reload() {
     while supervisor_up && [ "$i" -lt 15 ]; do sleep 1; i=$((i + 1)); done
     supervisor_up && fail "slm $OPENPLC_SLM_DEV did not end"
   fi
+  stop_watchdog
   ctl_start
 }
 
