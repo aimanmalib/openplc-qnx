@@ -6,7 +6,7 @@
 #                                      (README, deck; ADR 0042) and results/qnx/tank-shots.log
 #   scripts/qnx-tank-shots.sh --gif    writes docs/img/tank-on-qnx.gif and results/qnx/tank-gif.log (README, slice P20)
 #
-# Copies the committed tree to the target, restarts the runtime and its watchdog and uploads the tank program as
+# Copies and installs the committed tree on the target, restarts the runtime and its watchdog, uploads the tank program as
 # the Editor built it (modbus_master on), then runs demo/tank/plant.py and demo/tank/web.py
 # (--io modbus) on the target as the login user for HOLD_S seconds. The page is reached through
 # an SSH tunnel and captured by scripts/tank-shots.py or scripts/tank-gif.py (host Playwright; run this script through the
@@ -44,9 +44,13 @@ rc=0
   if [ "$MODE" = gif ]; then echo "# Tank page served by the QNX target, recorded as a GIF for the README."
   else echo "# Tank page served by the QNX target, captured for the codelab."; fi
   echo
-  echo "## restart the runtime and upload the tank program (demo/tank/payload/program.zip)"
+  echo "## install the committed tree, reload the supervisor, upload the tank program (demo/tank/payload/program.zip)"
   qnx_push_repo
-  # reload: the supervisor starts the server and openplc-wd, so the page shows the watchdog armed (ADR 0042)
+  # The copy replaces the port directory and with it the built openplc-wd, so install builds it again;
+  # reload then has the supervisor start the server and the watchdog (the page shows it armed, ADR 0042).
+  printf "sh '%s/port/qnx/install-qnx.sh' </dev/null\n" "$OPENPLC_PORT_DIR" | qnx_root > "$work/install.log" 2>&1 \
+    || { tail -n 20 "$work/install.log"; rc=1; }
+  grep -E "openplc-wd|^==>" "$work/install.log" | tail -n 4 || true
   printf '%s\n' "openplc-ctl reload >/dev/null && sleep 5 && openplc-ctl status" | qnx_root 2>&1 || rc=$?
   qnx_tunnel "$OPENPLC_HTTPS_PORT" "$WEB_PORT"
   python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
@@ -72,6 +76,9 @@ rc=0
     if [ "$up" = 1 ]; then
       echo "page answers through the tunnel"
       sleep 20   # a few pump cycles, so the page shows a moving level and a PLC state
+      curl -fsS "http://127.0.0.1:${!lp}/api/tank" | python3 -c 'import json, sys
+d = json.load(sys.stdin); w = d.get("watchdog") or {}
+print("page state: runtime", d.get("runtime"), "| watchdog", w.get("state", "none"), "| safe", w.get("safe"))' || rc=$?
       if [ "$MODE" = gif ]; then
         python3 "$REPO_ROOT/scripts/tank-gif.py" "http://127.0.0.1:${!lp}" "$IMG_DIR/tank-on-qnx.gif" || rc=$?
         echo "wrote docs/img/tank-on-qnx.gif"
