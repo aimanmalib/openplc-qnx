@@ -402,6 +402,21 @@ Stop the advisor with `kill "$ADVISOR_PID"` when you have read its panel on the 
 settings are in `demo/advisor/advisor.toml` and its sentences in `demo/advisor/teks.json`;
 `demo/advisor/README.md` shows the optional mode that words the sentence with a language model.
 
+**5. Check your program.** `openplc-ctl check tank` becomes the sensor: it writes each step's level
+and stop input to `/dev/openplc`, waits for the PLC to scan, and prints `PASS` or `FAIL` for the
+step, with what it wanted and what it got. The steps, the words it prints and its limits are in
+`demo/tank/check.toml`, so a lecturer can write a lab file for another program without touching
+code (`openplc-ctl check /path/to/lab.toml`). Stop the simulator first: two writers on one input
+cannot both be right, and the checker says so if you forget.
+
+<!-- t5: skip lab checker exercise, the simulator is still running here; scripts/qnx-lab-check.sh runs it on the target -->
+```sh
+kill "$ADVISOR_PID" "$PLANT_PID" 2>/dev/null
+openplc-ctl check tank
+openplc-ctl check tank --lang ms
+echo "exit $?"
+```
+
 ### What you should see
 
 In exercise 3 the pump reads `1` at the low levels and turns `0` once you pass 800.
@@ -409,6 +424,10 @@ In exercise 3 the pump reads `1` at the low levels and turns `0` once you pass 8
 In exercise 4, `--probe-write` prints `refused (EACCES)` for the pump output and the stop input.
 The tank page shows the advisor's sentence in its Advisor panel. After `kill "$ADVISOR_PID"` the panel
 says the advisor is not running, and the level keeps moving between the marks: the PLC did not need it.
+
+In exercise 5, every step reads `PASS` and the last line says `9 of 9 steps passed`; with
+`--lang ms` the same steps read `LULUS`. If you changed the thresholds in exercise 1, the steps
+that cross them fail until you change `demo/tank/check.toml` too.
 
 ## Troubleshooting
 Duration: 3:00

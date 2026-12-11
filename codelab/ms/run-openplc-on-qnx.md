@@ -403,6 +403,21 @@ Hentikan penasihat dengan `kill "$ADVISOR_PID"` selepas anda membaca panelnya pa
 Tetapannya ada dalam `demo/advisor/advisor.toml` dan ayatnya dalam `demo/advisor/teks.json`;
 `demo/advisor/README.md` menunjukkan mod pilihan yang menyusun ayat dengan model bahasa.
 
+**5. Semak program anda.** `openplc-ctl check tank` menjadi penderia: ia menulis paras dan input henti
+setiap langkah ke `/dev/openplc`, menunggu PLC mengimbas, dan mencetak `PASS` atau `FAIL` bagi langkah
+itu, bersama apa yang dimahu dan apa yang didapati. Langkah, perkataan yang dicetak dan hadnya ada
+dalam `demo/tank/check.toml`, jadi pensyarah boleh menulis fail makmal untuk program lain tanpa
+menyentuh kod (`openplc-ctl check /laluan/ke/makmal.toml`). Hentikan simulator dahulu: dua penulis
+pada satu input tidak boleh kedua-duanya betul, dan penyemak memberitahu jika anda terlupa.
+
+<!-- t5: skip lab checker exercise, the simulator is still running here; scripts/qnx-lab-check.sh runs it on the target -->
+```sh
+kill "$ADVISOR_PID" "$PLANT_PID" 2>/dev/null
+openplc-ctl check tank
+openplc-ctl check tank --lang ms
+echo "exit $?"
+```
+
 ### Apa yang patut anda lihat
 
 Dalam latihan 3, output pam bernilai `1` pada paras rendah dan bertukar kepada `0` sebaik sahaja
@@ -411,6 +426,10 @@ paras melepasi 800.
 Dalam latihan 4, `--probe-write` mencetak `refused (EACCES)` untuk output pam dan input henti.
 Halaman tangki menunjukkan ayat penasihat dalam panel Penasihat. Selepas `kill "$ADVISOR_PID"` panel itu
 menyatakan penasihat tidak berjalan, dan paras terus bergerak antara tanda: PLC tidak memerlukannya.
+
+Dalam latihan 5, setiap langkah membaca `PASS` dan baris terakhir berkata `9 of 9 steps passed`;
+dengan `--lang ms` langkah yang sama membaca `LULUS`. Jika anda menukar ambang dalam latihan 1,
+langkah yang melintasinya gagal sehingga anda menukar `demo/tank/check.toml` juga.
 
 ## Penyelesaian masalah
 Duration: 3:00

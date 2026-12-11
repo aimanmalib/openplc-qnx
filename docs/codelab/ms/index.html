@@ -346,10 +346,16 @@ ADVISOR_PID=$!
 sleep 12
 tail -n 3 /tmp/advisor.log</code></pre></div>
 <p>Hentikan penasihat dengan <code>kill "$ADVISOR_PID"</code> selepas anda membaca panelnya pada halaman tangki. Tetapannya ada dalam <code>demo/advisor/advisor.toml</code> dan ayatnya dalam <code>demo/advisor/teks.json</code>; <code>demo/advisor/README.md</code> menunjukkan mod pilihan yang menyusun ayat dengan model bahasa.</p>
+<p><strong>5. Semak program anda.</strong> <code>openplc-ctl check tank</code> menjadi penderia: ia menulis paras dan input henti setiap langkah ke <code>/dev/openplc</code>, menunggu PLC mengimbas, dan mencetak <code>PASS</code> atau <code>FAIL</code> bagi langkah itu, bersama apa yang dimahu dan apa yang didapati. Langkah, perkataan yang dicetak dan hadnya ada dalam <code>demo/tank/check.toml</code>, jadi pensyarah boleh menulis fail makmal untuk program lain tanpa menyentuh kod (<code>openplc-ctl check /laluan/ke/makmal.toml</code>). Hentikan simulator dahulu: dua penulis pada satu input tidak boleh kedua-duanya betul, dan penyemak memberitahu jika anda terlupa.</p>
+<div class="code has-copy"><pre data-lang="sh"><code>kill "$ADVISOR_PID" "$PLANT_PID" 2&gt;/dev/null
+openplc-ctl check tank
+openplc-ctl check tank --lang ms
+echo "exit $?"</code></pre></div>
 <section class="see">
 <h3>Apa yang patut anda lihat</h3>
 <p>Dalam latihan 3, output pam bernilai <code>1</code> pada paras rendah dan bertukar kepada <code>0</code> sebaik sahaja paras melepasi 800.</p>
 <p>Dalam latihan 4, <code>--probe-write</code> mencetak <code>refused (EACCES)</code> untuk output pam dan input henti. Halaman tangki menunjukkan ayat penasihat dalam panel Penasihat. Selepas <code>kill "$ADVISOR_PID"</code> panel itu menyatakan penasihat tidak berjalan, dan paras terus bergerak antara tanda: PLC tidak memerlukannya.</p>
+<p>Dalam latihan 5, setiap langkah membaca <code>PASS</code> dan baris terakhir berkata <code>9 of 9 steps passed</code>; dengan <code>--lang ms</code> langkah yang sama membaca <code>LULUS</code>. Jika anda menukar ambang dalam latihan 1, langkah yang melintasinya gagal sehingga anda menukar <code>demo/tank/check.toml</code> juga.</p>
 </section>
 </div>
 </section>

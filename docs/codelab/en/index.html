@@ -344,10 +344,16 @@ ADVISOR_PID=$!
 sleep 12
 tail -n 3 /tmp/advisor.log</code></pre></div>
 <p>Stop the advisor with <code>kill "$ADVISOR_PID"</code> when you have read its panel on the tank page. Its settings are in <code>demo/advisor/advisor.toml</code> and its sentences in <code>demo/advisor/teks.json</code>; <code>demo/advisor/README.md</code> shows the optional mode that words the sentence with a language model.</p>
+<p><strong>5. Check your program.</strong> <code>openplc-ctl check tank</code> becomes the sensor: it writes each step's level and stop input to <code>/dev/openplc</code>, waits for the PLC to scan, and prints <code>PASS</code> or <code>FAIL</code> for the step, with what it wanted and what it got. The steps, the words it prints and its limits are in <code>demo/tank/check.toml</code>, so a lecturer can write a lab file for another program without touching code (<code>openplc-ctl check /path/to/lab.toml</code>). Stop the simulator first: two writers on one input cannot both be right, and the checker says so if you forget.</p>
+<div class="code has-copy"><pre data-lang="sh"><code>kill "$ADVISOR_PID" "$PLANT_PID" 2&gt;/dev/null
+openplc-ctl check tank
+openplc-ctl check tank --lang ms
+echo "exit $?"</code></pre></div>
 <section class="see">
 <h3>What you should see</h3>
 <p>In exercise 3 the pump reads <code>1</code> at the low levels and turns <code>0</code> once you pass 800.</p>
 <p>In exercise 4, <code>--probe-write</code> prints <code>refused (EACCES)</code> for the pump output and the stop input. The tank page shows the advisor's sentence in its Advisor panel. After <code>kill "$ADVISOR_PID"</code> the panel says the advisor is not running, and the level keeps moving between the marks: the PLC did not need it.</p>
+<p>In exercise 5, every step reads <code>PASS</code> and the last line says <code>9 of 9 steps passed</code>; with <code>--lang ms</code> the same steps read <code>LULUS</code>. If you changed the thresholds in exercise 1, the steps that cross them fail until you change <code>demo/tank/check.toml</code> too.</p>
 </section>
 </div>
 </section>

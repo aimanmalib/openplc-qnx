@@ -1,0 +1,253 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: ab110c441deb283ce6156773c9b15329c44ce5fb
+# utc: 2026-12-11T21:28:59Z
+# Educational prototype, not for controlling real machinery.
+
+## install the committed tree, reload the supervisor, upload the tank program with /dev/openplc on
+tar: .github/ISSUE_TEMPLATE/bug_report.md: time stamp 2026-12-11 21:28:57 is 2.028806288 s in the future
+tar: .github/ISSUE_TEMPLATE/feature_request.md: time stamp 2026-12-11 21:28:57 is 2.027146432 s in the future
+tar: .github/ISSUE_TEMPLATE: time stamp 2026-12-11 21:28:57 is 2.026541888 s in the future
+tar: .github/PULL_REQUEST_TEMPLATE.md: time stamp 2026-12-11 21:28:57 is 2.025366346 s in the future
+tar: .github/workflows/ci.yml: time stamp 2026-12-11 21:28:57 is 2.021815187 s in the future
+tar: .github/workflows: time stamp 2026-12-11 21:28:57 is 2.020262695 s in the future
+tar: .github: time stamp 2026-12-11 21:28:57 is 2.018492439 s in the future
+tar: .gitignore: time stamp 2026-12-11 21:28:57 is 2.016283221 s in the future
+tar: .pagar/baseline.json: time stamp 2026-12-11 21:28:57 is 2.013705858 s in the future
+tar: .pagar/config.json: time stamp 2026-12-11 21:28:57 is 2.011708917 s in the future
+tar: .pagar: time stamp 2026-12-11 21:28:57 is 2.011277596 s in the future
+tar: CHANGELOG.md: time stamp 2026-12-11 21:28:57 is 2.009667441 s in the future
+tar: CODE_OF_CONDUCT.md: time stamp 2026-12-11 21:28:57 is 2.008412917 s in the future
+tar: CONTRIBUTING.md: time stamp 2026-12-11 21:28:57 is 2.006836898 s in the future
+tar: EVIDENCE.md: time stamp 2026-12-11 21:28:57 is 2.005703535 s in the future
+tar: LICENSE: time stamp 2026-12-11 21:28:57 is 2.004076653 s in the future
+tar: NOTICE.md: time stamp 2026-12-11 21:28:57 is 2.002503597 s in the future
+tar: README.md: time stamp 2026-12-11 21:28:57 is 2.000482318 s in the future
+tar: UPSTREAM: time stamp 2026-12-11 21:28:57 is 1.999411365 s in the future
+tar: aports/README.md: time stamp 2026-12-11 21:28:57 is 1.998088946 s in the future
+tar: aports/extra/python3-pymodbus/APKBUILD: time stamp 2026-12-11 21:28:57 is 1.995095227 s in the future
+tar: aports/extra/python3-pymodbus: time stamp 2026-12-11 21:28:57 is 1.993999673 s in the future
+tar: aports/extra/python3-pyserial/0001-Replace-deprecated-unittest.findTestCases-function.patch: time stamp 2026-12-11 21:28:57 is 1.991187128 s in the future
+tar: aports/extra/python3-pyserial/0002-list_ports_posix-add-QNX.patch: time stamp 2026-12-11 21:28:57 is 1.988458877 s in the future
+tar: aports/extra/python3-pyserial/APKBUILD: time stamp 2026-12-11 21:28:57 is 1.985569078 s in the future
+tar: aports/extra/python3-pyserial: time stamp 2026-12-11 21:28:57 is 1.98451545 s in the future
+tar: aports/extra: time stamp 2026-12-11 21:28:57 is 1.983234623 s in the future
+tar: aports: time stamp 2026-12-11 21:28:57 is 1.982271188 s in the future
+tar: brand/logo-512.png: time stamp 2026-12-11 21:28:57 is 1.980621403 s in the future
+tar: brand/logo.svg: time stamp 2026-12-11 21:28:57 is 1.978884368 s in the future
+tar: brand: time stamp 2026-12-11 21:28:57 is 1.978421628 s in the future
+tar: codelab/en/run-openplc-on-qnx.md: time stamp 2026-12-11 21:28:57 is 1.974305183 s in the future
+tar: codelab/en: time stamp 2026-12-11 21:28:57 is 1.973048854 s in the future
+tar: codelab/ms/ISTILAH.md: time stamp 2026-12-11 21:28:57 is 1.971216853 s in the future
+tar: codelab/ms/run-openplc-on-qnx.md: time stamp 2026-12-11 21:28:57 is 1.968703381 s in the future
+tar: codelab/ms: time stamp 2026-12-11 21:28:57 is 1.966707007 s in the future
+tar: codelab/site/codelab.css: time stamp 2026-12-11 21:28:57 is 1.964338478 s in the future
+tar: codelab/site/site.json: time stamp 2026-12-11 21:28:57 is 1.963205245 s in the future
+tar: codelab/site: time stamp 2026-12-11 21:28:57 is 1.962559037 s in the future
+tar: codelab: time stamp 2026-12-11 21:28:57 is 1.961187597 s in the future
+tar: deck/JANA.json: time stamp 2026-12-11 21:28:57 is 1.959551318 s in the future
+tar: deck/gallery.json: time stamp 2026-12-11 21:28:57 is 1.958464216 s in the future
+tar: deck/index.html: time stamp 2026-12-11 21:28:57 is 1.928646328 s in the future
+tar: deck/kandungan.json: time stamp 2026-12-11 21:28:57 is 1.926084549 s in the future
+tar: deck/meta.json: time stamp 2026-12-11 21:28:57 is 1.922944546 s in the future
+tar: deck/tema.css: time stamp 2026-12-11 21:28:57 is 1.922110128 s in the future
+tar: deck: time stamp 2026-12-11 21:28:57 is 1.920897069 s in the future
+tar: demo/advisor/README.md: time stamp 2026-12-11 21:28:57 is 1.918666946 s in the future
+tar: demo/advisor/advisor.conf.example: time stamp 2026-12-11 21:28:57 is 1.917308631 s in the future
+tar: demo/advisor/advisor.py: time stamp 2026-12-11 21:28:57 is 1.915597251 s in the future
+tar: demo/advisor/advisor.toml: time stamp 2026-12-11 21:28:57 is 1.913804909 s in the future
+tar: demo/advisor/teks.json: time stamp 2026-12-11 21:28:57 is 1.91262975 s in the future
+tar: demo/advisor/tests/advisor-scenarios.sh: time stamp 2026-12-11 21:28:57 is 1.910886586 s in the future
+tar: demo/advisor/tests: time stamp 2026-12-11 21:28:57 is 1.909262572 s in the future
+tar: demo/advisor/wake.py: time stamp 2026-12-11 21:28:57 is 1.907897055 s in the future
+tar: demo/advisor: time stamp 2026-12-11 21:28:57 is 1.90710187 s in the future
+tar: demo/tank/README.md: time stamp 2026-12-11 21:28:57 is 1.904377929 s in the future
+tar: demo/tank/check.toml: time stamp 2026-12-11 21:28:57 is 1.902933943 s in the future
+tar: demo/tank/editor/tank-ladder.xml: time stamp 2026-12-11 21:28:57 is 1.901174969 s in the future
+tar: demo/tank/editor/tank-st/devices/configuration.json: time stamp 2026-12-11 21:28:57 is 1.896381745 s in the future
+tar: demo/tank/editor/tank-st/devices/pin-mapping.json: time stamp 2026-12-11 21:28:57 is 1.895347595 s in the future
+tar: demo/tank/editor/tank-st/devices: time stamp 2026-12-11 21:28:57 is 1.894124132 s in the future
+tar: demo/tank/editor/tank-st/pous/programs/tank.st: time stamp 2026-12-11 21:28:57 is 1.888987421 s in the future
+tar: demo/tank/editor/tank-st/pous/programs: time stamp 2026-12-11 21:28:57 is 1.886535444 s in the future
+tar: demo/tank/editor/tank-st/pous: time stamp 2026-12-11 21:28:57 is 1.885726844 s in the future
+tar: demo/tank/editor/tank-st/project.json: time stamp 2026-12-11 21:28:57 is 1.882423085 s in the future
+tar: demo/tank/editor/tank-st: time stamp 2026-12-11 21:28:57 is 1.880596776 s in the future
+tar: demo/tank/editor: time stamp 2026-12-11 21:28:57 is 1.878780757 s in the future
+tar: demo/tank/generate.py: time stamp 2026-12-11 21:28:57 is 1.877404855 s in the future
+tar: demo/tank/modbus.py: time stamp 2026-12-11 21:28:57 is 1.875180083 s in the future
+tar: demo/tank/page.html: time stamp 2026-12-11 21:28:57 is 1.873571909 s in the future
+tar: demo/tank/payload/MANIFEST.txt: time stamp 2026-12-11 21:28:57 is 1.872457785 s in the future
+tar: demo/tank/payload/program.zip: time stamp 2026-12-11 21:28:57 is 1.869317788 s in the future
+tar: demo/tank/payload: time stamp 2026-12-11 21:28:57 is 1.867829223 s in the future
+tar: demo/tank/plant.py: time stamp 2026-12-11 21:28:57 is 1.865280261 s in the future
+tar: demo/tank/program.json: time stamp 2026-12-11 21:28:57 is 1.862441407 s in the future
+tar: demo/tank/st/tank.st: time stamp 2026-12-11 21:28:57 is 1.861265456 s in the future
+tar: demo/tank/st: time stamp 2026-12-11 21:28:57 is 1.859089985 s in the future
+tar: demo/tank/tank.toml: time stamp 2026-12-11 21:28:57 is 1.857809498 s in the future
+tar: demo/tank/tankio.py: time stamp 2026-12-11 21:28:57 is 1.854389648 s in the future
+tar: demo/tank/teks.json: time stamp 2026-12-11 21:28:57 is 1.850830546 s in the future
+tar: demo/tank/tests/devfs-scenarios.sh: time stamp 2026-12-11 21:28:57 is 1.849246389 s in the future
+tar: demo/tank/tests/lab-check.sh: time stamp 2026-12-11 21:28:57 is 1.847895231 s in the future
+tar: demo/tank/tests/modbus-scenarios.py: time stamp 2026-12-11 21:28:57 is 1.846260658 s in the future
+tar: demo/tank/tests/soak.py: time stamp 2026-12-11 21:28:57 is 1.842246335 s in the future
+tar: demo/tank/tests: time stamp 2026-12-11 21:28:57 is 1.84131878 s in the future
+tar: demo/tank/video/advisor-steps.txt: time stamp 2026-12-11 21:28:57 is 1.838262064 s in the future
+tar: demo/tank/video/editor-steps.json: time stamp 2026-12-11 21:28:57 is 1.837541476 s in the future
+tar: demo/tank/video/install-steps.txt: time stamp 2026-12-11 21:28:57 is 1.83588732 s in the future
+tar: demo/tank/video/terminal-steps.txt: time stamp 2026-12-11 21:28:57 is 1.832395352 s in the future
+tar: demo/tank/video: time stamp 2026-12-11 21:28:57 is 1.830642291 s in the future
+tar: demo/tank/web.py: time stamp 2026-12-11 21:28:57 is 1.829274643 s in the future
+tar: demo/tank: time stamp 2026-12-11 21:28:57 is 1.827475316 s in the future
+tar: demo: time stamp 2026-12-11 21:28:57 is 1.826340569 s in the future
+tar: docs/BUILD-LOG.md: time stamp 2026-12-11 21:28:57 is 1.822948966 s in the future
+tar: docs/codelab/en/img/tank-on-qnx.png: time stamp 2026-12-11 21:28:57 is 1.821034663 s in the future
+tar: docs/codelab/en/img: time stamp 2026-12-11 21:28:57 is 1.820424056 s in the future
+tar: docs/codelab/en/index.html: time stamp 2026-12-11 21:28:57 is 1.818836191 s in the future
+tar: docs/codelab/en: time stamp 2026-12-11 21:28:57 is 1.816796009 s in the future
+tar: docs/codelab/fonts/OFL.txt: time stamp 2026-12-11 21:28:57 is 1.814881194 s in the future
+tar: docs/codelab/fonts/barlow-semi-condensed-700-latin.woff2: time stamp 2026-12-11 21:28:57 is 1.81338835 s in the future
+tar: docs/codelab/fonts: time stamp 2026-12-11 21:28:57 is 1.812048755 s in the future
+tar: docs/codelab/ms/index.html: time stamp 2026-12-11 21:28:57 is 1.807128724 s in the future
+tar: docs/codelab/ms: time stamp 2026-12-11 21:28:57 is 1.806143808 s in the future
+tar: docs/codelab: time stamp 2026-12-11 21:28:57 is 1.80516481 s in the future
+tar: docs/decisions/0001-upstream-pin-and-layout.md: time stamp 2026-12-11 21:28:57 is 1.803558178 s in the future
+tar: docs/decisions/0002-linux-reference-baseline.md: time stamp 2026-12-11 21:28:57 is 1.802426431 s in the future
+tar: docs/decisions/0003-tank-program-sources.md: time stamp 2026-12-11 21:28:57 is 1.801212817 s in the future
+tar: docs/decisions/0004-editor-payload-and-io-producers.md: time stamp 2026-12-11 21:28:57 is 1.799336528 s in the future
+tar: docs/decisions/0005-t3-end-to-end-test.md: time stamp 2026-12-11 21:28:57 is 1.79760633 s in the future
+tar: docs/decisions/0006-tank-demo-plant-and-page.md: time stamp 2026-12-11 21:28:57 is 1.796461912 s in the future
+tar: docs/decisions/0007-qnx-port-skeleton.md: time stamp 2026-12-11 21:28:57 is 1.794886858 s in the future
+tar: docs/decisions/0008-codelab-command-markers.md: time stamp 2026-12-11 21:28:57 is 1.793457127 s in the future
+tar: docs/decisions/0009-qsti-target-access.md: time stamp 2026-12-11 21:28:57 is 1.791912212 s in the future
+tar: docs/decisions/0010-upstream-patches-for-qnx.md: time stamp 2026-12-11 21:28:57 is 1.789706118 s in the future
+tar: docs/decisions/0011-runtime-service-on-qsti.md: time stamp 2026-12-11 21:28:57 is 1.788457381 s in the future
+tar: docs/decisions/0012-upstream-tests-on-qnx.md: time stamp 2026-12-11 21:28:57 is 1.787002574 s in the future
+tar: docs/decisions/0013-start-at-boot-with-slm.md: time stamp 2026-12-11 21:28:57 is 1.785477645 s in the future
+tar: docs/decisions/0014-dev-openplc-resource-manager.md: time stamp 2026-12-11 21:28:57 is 1.784776463 s in the future
+tar: docs/decisions/0015-dev-openplc-stress-and-resilience.md: time stamp 2026-12-11 21:28:57 is 1.783514896 s in the future
+tar: docs/decisions/0016-aports-python-leaf-packages.md: time stamp 2026-12-11 21:28:57 is 1.782316601 s in the future
+tar: docs/decisions/0017-cpu-affinity-modbus-master-and-skills-draft.md: time stamp 2026-12-11 21:28:57 is 1.763531348 s in the future
+tar: docs/decisions/0018-t4-soak-on-qnx.md: time stamp 2026-12-11 21:28:57 is 1.762911795 s in the future
+tar: docs/decisions/0019-codelab-html-pages.md: time stamp 2026-12-11 21:28:57 is 1.761069305 s in the future
+tar: docs/decisions/0020-t5-codelab-on-a-fresh-image.md: time stamp 2026-12-11 21:28:57 is 1.759799637 s in the future
+tar: docs/decisions/0021-malay-codelab.md: time stamp 2026-12-11 21:28:57 is 1.759124474 s in the future
+tar: docs/decisions/0022-video-takes.md: time stamp 2026-12-11 21:28:57 is 1.757220881 s in the future
+tar: docs/decisions/0023-demo-video-build.md: time stamp 2026-12-11 21:28:57 is 1.754172979 s in the future
+tar: docs/decisions/0024-submission-text.md: time stamp 2026-12-11 21:28:57 is 1.75172373 s in the future
+tar: docs/decisions/0025-runtime-without-root.md: time stamp 2026-12-11 21:28:57 is 1.750384954 s in the future
+tar: docs/decisions/0026-submission-text-follows-the-event-rules.md: time stamp 2026-12-11 21:28:57 is 1.74892756 s in the future
+tar: docs/decisions/0027-video-v2-from-existing-takes.md: time stamp 2026-12-11 21:28:57 is 1.747760725 s in the future
+tar: docs/decisions/0028-fourth-criterion-short-label.md: time stamp 2026-12-11 21:28:57 is 1.745899948 s in the future
+tar: docs/decisions/0029-drop-dotenv-aport.md: time stamp 2026-12-11 21:28:57 is 1.744761086 s in the future
+tar: docs/decisions/0030-video-v3.md: time stamp 2026-12-11 21:28:57 is 1.743583927 s in the future
+tar: docs/decisions/0031-advisor-outside-the-plc-loop.md: time stamp 2026-12-11 21:28:57 is 1.741588234 s in the future
+tar: docs/decisions/0032-logger-never-blocks-the-runtime.md: time stamp 2026-12-11 21:28:57 is 1.740246106 s in the future
+tar: docs/decisions/0033-compatibility-matrix.md: time stamp 2026-12-11 21:28:57 is 1.738823565 s in the future
+tar: docs/decisions/0034-patches-on-upstream-v4.4.0.md: time stamp 2026-12-11 21:28:57 is 1.737461002 s in the future
+tar: docs/decisions/0035-service-without-root.md: time stamp 2026-12-11 21:28:57 is 1.73586682 s in the future
+tar: docs/decisions/0036-editor-clip-on-the-home-machine.md: time stamp 2026-12-11 21:28:57 is 1.734187126 s in the future
+tar: docs/decisions/0037-advisor-on-the-tank-page.md: time stamp 2026-12-11 21:28:57 is 1.732873383 s in the future
+tar: docs/decisions/0038-advisor-trend-agrees-with-the-pump.md: time stamp 2026-12-11 21:28:57 is 1.731596888 s in the future
+tar: docs/decisions/0039-real-board-through-rpi-gpio.md: time stamp 2026-12-11 21:28:57 is 1.730279809 s in the future
+tar: docs/decisions/0040-heartbeat-watchdog-process.md: time stamp 2026-12-11 21:28:57 is 1.729143239 s in the future
+tar: docs/decisions/0041-attack-matrix.md: time stamp 2026-12-11 21:28:57 is 1.726675413 s in the future
+running (pid 235114528, supervised by slm /dev/slm-openplc)
+[21:29:46Z] runtime version: {"version": "v4.3.2"}
+[21:29:46Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[21:29:47Z] log in as the stored admin: HTTP 200
+[21:29:47Z] login: JWT received
+[21:29:48Z] upload program.zip (99693 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[21:30:01Z] compilation: SUCCESS exit_code=0
+[21:30:01Z] start-plc: HTTP 200 {"status": "START:OK"}
+[21:30:01Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[21:30:11Z] status after  10.2 s: STATUS:RUNNING
+[21:30:11Z] hold: 1 status reads over 10.0 s, all RUNNING: yes
+
+## setup
+PASS plc RUNNING before the checks
+INFO lab file /opt/openplc-qnx/demo/tank/check.toml: 9 steps
+## english: openplc-ctl check tank
+  # Tank lab: pump hysteresis, stop input and high level alarm
+  # PLC state before the check: plc=RUNNING level=0 stop=0 pump=1 alarm=0
+  PASS step 1/9 Level above HIGH_LEVEL: the pump is off: pump=0 alarm=0
+  PASS step 2/9 Level between the marks: the pump stays off: pump=0 alarm=0
+  PASS step 3/9 Level below LOW_LEVEL: the pump starts: pump=1 alarm=0
+  PASS step 4/9 Level between the marks: the pump keeps running: pump=1 alarm=0
+  PASS step 5/9 Stop input pressed: the pump stops: pump=0 alarm=0
+  PASS step 6/9 Stop input released between the marks: the pump stays off: pump=0 alarm=0
+  PASS step 7/9 Stop input held at a low level: the pump stays off: pump=0 alarm=0
+  PASS step 8/9 Level above ALARM_LEVEL: the alarm is on: pump=0 alarm=1
+  PASS step 9/9 Level back between the marks: the alarm clears: pump=0 alarm=0
+  # inputs put back as they were: level=0 stop=0
+  9 of 9 steps passed
+PASS check exit 0
+PASS 9 of 9 steps PASS
+PASS no FAIL line
+## malay: openplc-ctl check tank --lang ms
+  # Makmal tangki: histeresis pam, input henti dan penggera paras tinggi
+  # Keadaan PLC sebelum semakan: plc=RUNNING level=0 stop=0 pump=1 alarm=0
+  LULUS langkah 1/9 Paras melebihi HIGH_LEVEL: pam mati: pump=0 alarm=0
+  LULUS langkah 2/9 Paras di antara tanda: pam kekal mati: pump=0 alarm=0
+  LULUS langkah 3/9 Paras di bawah LOW_LEVEL: pam hidup: pump=1 alarm=0
+  LULUS langkah 4/9 Paras di antara tanda: pam terus berjalan: pump=1 alarm=0
+  LULUS langkah 5/9 Input henti ditekan: pam berhenti: pump=0 alarm=0
+  LULUS langkah 6/9 Input henti dilepaskan di antara tanda: pam kekal mati: pump=0 alarm=0
+  LULUS langkah 7/9 Input henti ditahan pada paras rendah: pam kekal mati: pump=0 alarm=0
+  LULUS langkah 8/9 Paras melebihi ALARM_LEVEL: penggera hidup: pump=0 alarm=1
+  LULUS langkah 9/9 Paras kembali di antara tanda: penggera padam: pump=0 alarm=0
+  # input dikembalikan seperti asal: level=0 stop=0
+  9 daripada 9 langkah lulus
+PASS check exit 0
+PASS 9 of 9 steps LULUS
+## wrong: a lab file whose step 3 wants the pump off (the program is right, the lab file is not)
+  # Tank lab: pump hysteresis, stop input and high level alarm
+  # PLC state before the check: plc=RUNNING level=0 stop=0 pump=1 alarm=0
+  PASS step 1/9 Level above HIGH_LEVEL: the pump is off: pump=0 alarm=0
+  PASS step 2/9 Level between the marks: the pump stays off: pump=0 alarm=0
+  FAIL step 3/9 Level below LOW_LEVEL: the pump starts: want pump=0 alarm=0, got pump=1 alarm=0
+  PASS step 4/9 Level between the marks: the pump keeps running: pump=1 alarm=0
+  PASS step 5/9 Stop input pressed: the pump stops: pump=0 alarm=0
+  PASS step 6/9 Stop input released between the marks: the pump stays off: pump=0 alarm=0
+  PASS step 7/9 Stop input held at a low level: the pump stays off: pump=0 alarm=0
+  PASS step 8/9 Level above ALARM_LEVEL: the alarm is on: pump=0 alarm=1
+  PASS step 9/9 Level back between the marks: the alarm clears: pump=0 alarm=0
+  # inputs put back as they were: level=0 stop=0
+  8 of 9 steps passed
+PASS check exit 1
+PASS step 3 FAIL shows want and got
+PASS the other 8 steps PASS
+## writer: plant.py --io devfs writes the level while the checker runs
+PASS plant.py --io devfs started
+  # Tank lab: pump hysteresis, stop input and high level alarm
+  # PLC state before the check: plc=RUNNING level=704 stop=0 pump=1 alarm=0
+  FAIL step 1/9 Level above HIGH_LEVEL: the pump is off: input level reads 805, not the 900 the checker wrote: is the plant simulator (plant.py) running? stop it first
+  FAIL step 2/9 Level between the marks: the pump stays off: input level reads 801, not the 500 the checker wrote: is the plant simulator (plant.py) running? stop it first
+  PASS step 3/9 Level below LOW_LEVEL: the pump starts: pump=1 alarm=0
+  FAIL step 4/9 Level between the marks: the pump keeps running: input level reads 688, not the 500 the checker wrote: is the plant simulator (plant.py) running? stop it first
+  PASS step 5/9 Stop input pressed: the pump stops: pump=0 alarm=0
+  PASS step 6/9 Stop input released between the marks: the pump stays off: pump=0 alarm=0
+  FAIL step 7/9 Stop input held at a low level: the pump stays off: input level reads 680, not the 100 the checker wrote: is the plant simulator (plant.py) running? stop it first
+  PASS step 8/9 Level above ALARM_LEVEL: the alarm is on: pump=0 alarm=1
+  FAIL step 9/9 Level back between the marks: the alarm clears: input level reads 676, not the 500 the checker wrote: is the plant simulator (plant.py) running? stop it first
+  # inputs put back as they were: level=704 stop=0
+  4 of 9 steps passed
+PASS check exit 1
+PASS the FAIL names plant.py, not the program
+INFO plant.py stopped
+  # Tank lab: pump hysteresis, stop input and high level alarm
+  # PLC state before the check: plc=RUNNING level=672 stop=0 pump=0 alarm=0
+  PASS step 1/9 Level above HIGH_LEVEL: the pump is off: pump=0 alarm=0
+  PASS step 2/9 Level between the marks: the pump stays off: pump=0 alarm=0
+  PASS step 3/9 Level below LOW_LEVEL: the pump starts: pump=1 alarm=0
+  PASS step 4/9 Level between the marks: the pump keeps running: pump=1 alarm=0
+  PASS step 5/9 Stop input pressed: the pump stops: pump=0 alarm=0
+  PASS step 6/9 Stop input released between the marks: the pump stays off: pump=0 alarm=0
+  PASS step 7/9 Stop input held at a low level: the pump stays off: pump=0 alarm=0
+  PASS step 8/9 Level above ALARM_LEVEL: the alarm is on: pump=0 alarm=1
+  PASS step 9/9 Level back between the marks: the alarm clears: pump=0 alarm=0
+  # inputs put back as they were: level=672 stop=0
+  9 of 9 steps passed
+PASS check exit 0 again once the plant stopped
+PASS plc RUNNING after the checks
+## summary: fails=0
+exit=0
