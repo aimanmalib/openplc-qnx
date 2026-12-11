@@ -42,5 +42,38 @@ class ServicePriority(unittest.TestCase):
         self.assertLess(hog, shipped_priority())
 
 
+class HogWatch(unittest.TestCase):
+    """demo/tank/tests/hog_watch.py, the loaded stretch: its judgement of a sample and the hog files."""
+
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("hog_watch", HOG.parent / "hog_watch.py")
+        self.hw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.hw)
+        self.args = self.hw.argparse.Namespace(low=300, high=800, margin=100)
+
+    def judge(self, **over):
+        s = {"on": 3, "off": 3, "alarm": 0, "notrun": 0, "levels": [310, 790]}
+        s.update(over)
+        r = self.hw.Report()
+        self.hw.regulates(r, "x", s, self.args)
+        return r
+
+    def test_a_tank_in_its_band_passes(self):
+        self.assertEqual(self.judge().fails, 0)
+
+    def test_each_fault_fails_once(self):
+        for over in ({"on": 0}, {"levels": [22, 790]}, {"alarm": 1}, {"notrun": 2}, {"levels": []}):
+            self.assertEqual(self.judge(**over).fails, 1, over)
+
+    def test_hog_files(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            good, half, gone = (Path(d) / n for n in ("a", "b", "c"))
+            good.write_text("123 12")
+            half.write_text("456")
+            self.assertEqual(self.hw.hogs([str(good), str(half), str(gone)]), [(123, 12)])
+
+
 if __name__ == "__main__":
     unittest.main()

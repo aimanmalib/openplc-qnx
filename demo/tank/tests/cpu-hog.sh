@@ -10,8 +10,8 @@
 #
 # This script and plant.py (the simulated tank, standing in for the physical process) run at
 # OBS_PRIO, above the hog: the plant and the observer are not what is under test.
-# Each hog ends by itself after HOG_S, so a lost SSH session cannot leave the target loaded. Each hog
-# writes its own pid: on the QSTI, $! after `on -p ... &` is not always the pid of the program.
+# The loaded stretch is hog_watch.py: it starts the hog and needs no pipe while it runs. Each hog
+# ends by itself after HOG_S, so a lost SSH session cannot leave the target loaded.
 #
 # Settings by env (scenario-lib.sh has the rest): HOG_PRIO, HOG_N (default: one per CPU), HOG_S,
 # OBS_PRIO, NORMAL_S, SAMPLE_S, WEB_WAIT_S, RESMGR_CONF. Prints PASS/FAIL/INFO lines, states only, no times
@@ -45,12 +45,11 @@ except Exception:
     print("none")
 PY
 }
-hogs_at() { n=0; for h in $hogs; do kill -0 "$h" 2>/dev/null && [ "$(prio "$h")" = "$1" ] && n=$((n + 1)); done; echo "$n"; }
 
 tmp=$(mktemp -d) || exit 1
-hogs=; plant=
+plant=
 finish() {
-  for p in $hogs $plant; do kill "$p" 2>/dev/null; done
+  [ -n "$plant" ] && kill "$plant" 2>/dev/null
   echo 0 > "$D/ix/0.3" 2>/dev/null
   rm -rf "$tmp"
 }
@@ -76,31 +75,12 @@ start_plant "$OBS_PRIO"
 sample "$NORMAL_S"; regulates "before the hog"
 
 echo "## $HOG_N busy process(es) at priority $HOG_PRIO, one per CPU"
-n=0
-while [ "$n" -lt "$HOG_N" ]; do
-  on -p "$HOG_PRIO" "$PYTHON" -c 'import os, sys, time
-open(sys.argv[2], "w").write(str(os.getpid()))
-end = time.monotonic() + float(sys.argv[1])
-while time.monotonic() < end:
-    pass' "$HOG_S" "$tmp/hog.$n" &
-  n=$((n + 1))
-done
-sleep 1
-for f in "$tmp"/hog.*; do [ -f "$f" ] && hogs="$hogs $(cat "$f")"; done
-if [ "$(hogs_at "$HOG_PRIO")" = "$HOG_N" ]; then ok "$HOG_N hog(s) running at priority $HOG_PRIO"
-else bad "only $(hogs_at "$HOG_PRIO") of $HOG_N hog(s) running at priority $HOG_PRIO"; fi
-if [ "$(web)" = none ]; then ok "the REST server gets no CPU: no HTTPS answer while the hog runs"
-else bad "the REST server still answered: the hog does not cover every CPU"; fi
-c1=$(cycles); sample "$SAMPLE_S"; c2=$(cycles)
-regulates "under the hog"
-if [ "$c2" -gt "$c1" ]; then ok "scan cycles counted under the hog (the count grew)"; else bad "cycles did not grow under the hog"; fi
-if [ "$(hogs_at "$HOG_PRIO")" = "$HOG_N" ]; then ok "the hog still ran when the sample ended"
-else bad "the hog ended before the sample did (raise HOG_S)"; fi
-if [ "$(field state)" = armed ] && [ "$(field trips)" = "$t1" ]; then ok "watchdog stayed armed, no trip under the hog"
-else bad "watchdog state '$(field state)', trips $t1 -> $(field trips)"; fi
+# hog_watch.py: the loaded stretch without pipes (the pipe manager runs at 10 and stalls too)
+"$PYTHON" "${0%/*}/hog_watch.py" --prio "$HOG_PRIO" --n "$HOG_N" --seconds "$HOG_S" --sample "$SAMPLE_S" \
+  --web-wait "$WEB_WAIT_S" --port "$OPENPLC_HTTPS_PORT" --devfs "$D" --wd-state "$st" --tmp "$tmp" \
+  --low "$LOW" --high "$HIGH" --margin "$MARGIN" --python "$PYTHON" || fails=$((fails + 1))
 
 echo "## after the hog"
-i=0; while [ "$i" -lt "$HOG_S" ] && [ "$(hogs_at "$HOG_PRIO")" != 0 ]; do sleep 1; i=$((i + 1)); done; hogs=
 i=0; got=none
 while [ "$i" -lt 10 ] && [ "$got" = none ]; do got=$(web); i=$((i + 1)); done
 if [ "$got" = answer ]; then ok "the REST server answers again"; else bad "the REST server did not come back"; fi
