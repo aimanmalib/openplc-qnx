@@ -40,6 +40,10 @@ server on port 502 publishes the outputs. Details: `docs/decisions/0004-editor-p
   `/dev/openplc` (the QNX resource manager plugin).
 - `web.py --io modbus`: one page on port 8080 with the tank, the pump, the alarm, the runtime state and the
   simulated stop input. Set `OPENPLC_USER` and `OPENPLC_PASSWORD` to show the runtime state.
+- The page follows the ISA-101 manner: grey when normal, colour only for an abnormal state. It has a level
+  trend, the scan watchdog's state and an alarm list with acknowledgement (ISA-18.2 states, priority shown as
+  shape and colour). Which alarms, their priority and the trend span: `tank.toml [hmi]`. Acknowledging changes
+  the page only. Design notes: `docs/decisions/0042-isa101-alarm-list-and-trend.md`.
 - `scripts/linux-tank.py --shots`: runs all of it on the Linux reference runtime and writes
   `results/linux/tank-demo.md`. Design notes: `docs/decisions/0006-tank-demo-plant-and-page.md`.
 

@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Screenshots of the tank page served by the QNX target, for the codelab (slice P17).
 #
-#   scripts/qnx-tank-shots.sh          writes docs/codelab/en/img/tank-on-qnx.png and results/qnx/tank-shots.log
+#   scripts/qnx-tank-shots.sh          writes docs/codelab/en/img/tank-on-qnx.png, docs/img/tank-{1280,390,320-ms}.png
+#                                      (README, deck; ADR 0042) and results/qnx/tank-shots.log
 #   scripts/qnx-tank-shots.sh --gif    writes docs/img/tank-on-qnx.gif and results/qnx/tank-gif.log (README, slice P20)
 #
 # Copies the committed tree to the target, restarts the runtime and uploads the tank program as
@@ -76,7 +77,8 @@ rc=0
       else
         python3 "$REPO_ROOT/scripts/tank-shots.py" "http://127.0.0.1:${!lp}" "$work/shots" || rc=$?
         cp "$work/shots/tank-1280.png" "$IMG_DIR/tank-on-qnx.png"
-        echo "wrote docs/codelab/en/img/tank-on-qnx.png"
+        for f in tank-1280.png tank-390.png tank-320-ms.png; do cp "$work/shots/$f" "$REPO_ROOT/docs/img/$f"; done
+        echo "wrote docs/codelab/en/img/tank-on-qnx.png and docs/img/tank-{1280,390,320-ms}.png"
       fi
     else
       echo "the tank page did not answer"; rc=1
