@@ -7,10 +7,10 @@
 #   scripts/qnx-tank-shots.sh --gif    writes docs/img/tank-on-qnx.gif and results/qnx/tank-gif.log (README, slice P20)
 #
 # Copies and installs the committed tree on the target, restarts the runtime and its watchdog, uploads the tank program as
-# the Editor built it (modbus_master on), then runs demo/tank/plant.py and demo/tank/web.py
-# (--io modbus) on the target as the login user for HOLD_S seconds. The page is reached through
+# the Editor built it with /dev/openplc on (Modbus master dropped), then runs demo/tank/plant.py and
+# demo/tank/web.py (--io devfs) on the target as root for HOLD_S seconds. The page is reached through
 # an SSH tunnel and captured by scripts/tank-shots.py or scripts/tank-gif.py (host Playwright; run this script through the
-# host's browser-test queue). The runtime login for web.py goes over stdin, never on a command line.
+# host's browser-test queue). The runtime login is used by the upload only, read from ADMIN_FILE.
 # Educational prototype, not for controlling real machinery.
 set -euo pipefail
 # shellcheck source=scripts/lib-qnx.sh
@@ -53,18 +53,18 @@ rc=0
   grep -E "openplc-wd|^==>" "$work/install.log" | tail -n 4 || true
   printf '%s\n' "openplc-ctl reload >/dev/null && sleep 5 && openplc-ctl status" | qnx_root 2>&1 || rc=$?
   qnx_tunnel "$OPENPLC_HTTPS_PORT" "$WEB_PORT"
+  # The Editor's tank build with /dev/openplc on and the Modbus master dropped (lib-qnx.sh): the page
+  # and the plant use the QNX files, and the plugin beats the watchdog once per scan (ADR 0040, 0042).
+  qnx_tank_bundle "" "$work/bundle.zip" || die "could not build the tank bundle"
   python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
-    --payload "$REPO_ROOT/demo/tank/payload/program.zip" --hold 5 --every 5 || rc=$?
+    --payload "$work/bundle.zip" --hold 5 --every 5 || rc=$?
   if [ "$rc" = 0 ]; then
     echo
-    echo "## plant.py and web.py on the target for $HOLD_S s"
-    # shellcheck disable=SC2016  # expanded on the target
-    python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); print(d["user"]); print(d["password"])' "$ADMIN_FILE" \
-      | qnx_ssh "cd '$OPENPLC_PORT_DIR/demo/tank' && read -r OPENPLC_USER && read -r OPENPLC_PASSWORD &&
-          export OPENPLC_USER OPENPLC_PASSWORD &&
-          { python3 plant.py --io modbus > /tmp/shots-plant.log 2>&1 & p1=\$!;
-            python3 web.py --io modbus --port '$WEB_PORT' > /tmp/shots-web.log 2>&1 & p2=\$!;
-            sleep '$HOLD_S'; kill \$p1 \$p2; wait; echo 'plant.py and web.py stopped'; }" \
+    echo "## plant.py and web.py --io devfs on the target for $HOLD_S s"
+    printf '%s\n' "cd '$OPENPLC_PORT_DIR/demo/tank' &&
+          { python3 plant.py --io devfs > /tmp/shots-plant.log 2>&1 & p1=\$!;
+            python3 web.py --io devfs --port '$WEB_PORT' > /tmp/shots-web.log 2>&1 & p2=\$!;
+            sleep '$HOLD_S'; kill \$p1 \$p2; wait; echo 'plant.py and web.py stopped'; }" | qnx_root \
       > "$work/tank" 2>&1 &
     tank_pid=$!
     lp=QNX_LOCAL_$WEB_PORT
