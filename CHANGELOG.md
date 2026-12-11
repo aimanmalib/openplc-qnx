@@ -7,6 +7,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Upstream v4.4.0 tested next to the pinned v4.3.2: the same patches plus `patches/v4.4.0/` (QNX `sync`
+  takes no operands), T3 21 of 21 (`results/qnx/T3-v4.4.0.md`, `scripts/qnx-upstream-next.sh`, ADR 0034).
+  CI checks that the series applies to both tags.
 - `scripts/qnx-nonroot.sh`: the runtime as a non-root user with four QNX abilities, tested case by case
   (`results/qnx/tanpa-root.log`, ADR 0025). The service still runs as root.
 

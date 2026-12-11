@@ -38,6 +38,7 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | The runtime comes back after a guest reboot with no start command | `results/qnx/install-bersih.log:234` |
 | The PLC core keeps running while the REST server is killed | `results/qnx/tangki-devfs.log:24` |
 | After that kill, upload and T3 work on the same PLC core: 21 of 21 (patch 0009, ADR 0032) | `results/qnx/T3-after-kill.log:8`, `results/qnx/T3-after-kill.md:10` |
+| The same patches plus `patches/v4.4.0/` on upstream v4.4.0: T3 21 of 21 (ADR 0034) | `results/qnx/T3-v4.4.0.log:2`, `results/qnx/T3-v4.4.0.md:10` |
 | The psutil QNX fix | `results/qnx/install-psutil-fix.log:34` |
 
 ## `/dev/openplc`

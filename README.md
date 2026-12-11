@@ -135,6 +135,13 @@ server is killed. `scripts/apply-patches.sh` applies them to the pinned upstream
 | 0008 feat(core): pin PLC task threads with `ThreadCtl` | `core/src/plc_app/thread_affinity.h` | QNX branch next to the Linux one |
 | 0009 fix(log): never block the runtime on a stalled log connection | `core/src/plc_app/utils/log.c` | after `kill -9` of the server, a full log socket blocked every thread that logs (ADR 0032) |
 
+The same nine patches also apply to upstream v4.4.0. That release needs one more, kept apart in
+`patches/v4.4.0/`: its `compile-clean.sh` calls `sync` with operands, and QNX `sync` takes none, so
+every upload failed to compile. With it, T3 passes 21 of 21 on v4.4.0 too
+([`results/qnx/T3-v4.4.0.md`](results/qnx/T3-v4.4.0.md)). `scripts/qnx-upstream-next.sh` builds v4.4.0
+next to the pinned install, runs T3, then makes v4.3.2 active again; CI checks that the series still
+applies to both tags (ADR 0034).
+
 Outside the patches: `port/qnx/psutil-qnx.patch` fixes the QNX psutil package the REST server
 needs, and the installer writes the HTTPS certificate with a config file because the image's
 `openssl` command crashes on `-addext`. The reasons are in `docs/decisions/` (ADR 0010 to 0017).
@@ -244,7 +251,7 @@ changes upstream. Each cell for their work comes from their own README or pull r
 | | [Zen-cronic](https://github.com/Autonomy-Logic/openplc-runtime/pull/288) | [tsang326/openplc-qnx](https://github.com/tsang326/openplc-qnx) | This entry |
 |---|---|---|---|
 | Started | 3 December (issue #287, PR #288) | 4 December (first commit) | 29 November (commit `242e291`) |
-| OpenPLC version | v4.4.0 (`4bae930`) and `development` | v4.4.0 | v4.3.2 (`9fb5e1a`) |
+| OpenPLC version | v4.4.0 (`4bae930`) and `development` | v4.4.0 | v4.3.2 (`9fb5e1a`) pinned; T3 also on v4.4.0 (`4bae930`) |
 | CPU | x86_64 and aarch64le built, x86_64 run | aarch64le | x86_64 |
 | Built where | on a Linux host with `qcc` | on a Linux host with `qcc` | on the QNX target with its own clang |
 | I/O | a test plugin that reads files (not in the PR) | a native Modbus TCP plugin | `/dev/openplc` resource manager, Modbus TCP, REST, debug WebSocket |
@@ -262,12 +269,14 @@ web server after a `kill -9`. OpenPLC's own T1, T2 and T3 suites run on the targ
 English and Bahasa Melayu takes a student from a fresh image to a running tank.
 
 Upstream is pinned at `v4.3.2`, the last tag before v4.4.0 added a licensing module with a hardware ID
-reader ([136 commits](https://github.com/Autonomy-Logic/openplc-runtime/compare/v4.3.2...v4.4.0)).
+reader ([136 commits](https://github.com/Autonomy-Logic/openplc-runtime/compare/v4.3.2...v4.4.0)). The
+same patches plus one run on v4.4.0 as well: T3 21 of 21 (`results/qnx/T3-v4.4.0.md`).
 
 ## Upstream and contributions
 
 - Upstream: [Autonomy-Logic/openplc-runtime](https://github.com/Autonomy-Logic/openplc-runtime) at tag
-  `v4.3.2` (commit `9fb5e1a`), pinned in `UPSTREAM`. This repository holds patches and scripts only.
+  `v4.3.2` (commit `9fb5e1a`), pinned in `UPSTREAM`. Tested on v4.3.2 and v4.4.0 (`patches/v4.4.0.upstream`).
+  This repository holds patches and scripts only.
 - Contributions prepared and not yet opened: two `aports` recipes (`aports/`), a pyserial QNX patch,
   a psutil QNX patch, and a lesson draft for `qnx/qnx-agent-skills` (`docs/upstream/`).
 
