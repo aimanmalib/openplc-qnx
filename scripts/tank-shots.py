@@ -3,9 +3,11 @@
 """Screenshots and width checks of the tank page: python3 tank-shots.py BASE_URL OUT_DIR
 
 Chromium at 1280 px -> tank-1280.png; WebKit with the iPhone 13 profile -> tank-390.png; WebKit at
-320 px, both languages, after scrolling: the page must not be wider than the screen. Needs Playwright
+320 px, both languages, after scrolling: the page must not be wider than the screen. The 1280 and
+iPhone shots wait TANK_TREND_WAIT_S seconds (default 30) so the level trend has a history to show. Needs Playwright
 for Python with Chromium and WebKit (a host tool for this check; the demo itself is stdlib only).
 """
+import os
 import sys
 from pathlib import Path
 
@@ -16,6 +18,10 @@ def settle(page, lang):
     page.wait_for_function("document.querySelector('#level').textContent !== '—'", timeout=15000)
     page.click(f"[data-lang={lang}]")
     page.wait_for_timeout(700)
+
+
+def fill_trend(page):
+    page.wait_for_timeout(1000 * int(os.environ.get("TANK_TREND_WAIT_S", "30")))
 
 
 def overflow(page):
@@ -33,6 +39,7 @@ def main(base, out):
         page = chromium.new_page(viewport={"width": 1280, "height": 860})
         page.goto(base + "/")
         settle(page, "en")
+        fill_trend(page)
         page.screenshot(path=str(out / "tank-1280.png"))
         chromium.close()
         webkit = p.webkit.launch()
@@ -40,6 +47,7 @@ def main(base, out):
         page = phone.new_page()
         page.goto(base + "/")
         settle(page, "en")
+        fill_trend(page)
         page.screenshot(path=str(out / "tank-390.png"), full_page=True)
         for lang in ("en", "ms"):
             settle(page, lang)

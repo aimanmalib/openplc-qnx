@@ -346,7 +346,7 @@ function renderAlarms() {
 function renderWatchdog(wd) {
   const row = $("row-wd");
   const tripped = Boolean(wd && (wd.safe || wd.state === "tripped"));
-  const known = { armed: "wd_armed", waiting: "wd_waiting", idle: "wd_idle" };
+  const known = { armed: "wd_armed", waiting: "wd_waiting", idle: "wd_idle", off: "wd_none" };  // off = it exited
   row.dataset.on = String(Boolean(wd) && wd.state === "armed");
   row.classList.toggle("is-alarm", tripped);
   $("wd-text").textContent = t(!wd ? "wd_none" : tripped ? "wd_tripped" : known[wd.state] || "unknown");
