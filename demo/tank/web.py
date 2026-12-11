@@ -4,7 +4,7 @@
 
 One page, no outside assets: page.html with the text from teks.json and the marks from program.json.
   GET  /           the page
-  GET  /api/tank   {"level", "stop", "pump", "alarm", "runtime", "advisor"}; null where a source does not answer
+  GET  /api/tank   {"level", "stop", "pump", "alarm", "runtime", "advisor", "watchdog"}; null where a source does not answer
                    ("advisor" = the latest look of demo/advisor/advisor.py from tank.toml [advisor].state_file)
   POST /api/stop   {"on": true|false} sets the stop input (simulated, %IX0.3)
 Settings: tank.toml [web]. Runtime status: /dev/openplc/status (devfs) or the REST API, logging in with
@@ -29,8 +29,9 @@ HERE = tankio.HERE
 def page_config(settings):
     program = json.loads((HERE / "program.json").read_text())
     marks = {k: v["value"] for k, v in program["thresholds"].items()}
-    web, adv = settings["web"], settings["advisor"]
+    web, adv, hmi = settings["web"], settings["advisor"], settings["hmi"]
     return {"poll_ms": web["poll_ms"], "default_lang": web["default_lang"],
+            "trend_s": hmi["trend_s"], "alarms": [{"key": a["key"], "priority": a["priority"]} for a in hmi["alarms"]],
             "max_level": settings["plant"]["max_level"],
             "advisor": {"check": adv["check_keys"], "alarm": adv["alarm_keys"]},
             "marks": {"low": marks["LOW_LEVEL"], "high": marks["HIGH_LEVEL"], "alarm": marks["ALARM_LEVEL"]}}

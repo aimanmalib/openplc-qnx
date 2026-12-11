@@ -49,7 +49,7 @@ class PlantStep(unittest.TestCase):
 class Settings(unittest.TestCase):
     def test_tank_toml_has_every_section_the_code_reads(self):
         s = tankio.load_settings()
-        for section in ("plant", "modbus", "devfs", "signals", "web", "advisor"):
+        for section in ("plant", "modbus", "devfs", "signals", "web", "advisor", "hmi"):
             self.assertIn(section, s)
         self.assertEqual(set(s["plant"]), set(CFG))
         self.assertEqual(set(s["signals"]), {"level", "stop_input", "pump", "alarm"})
@@ -94,6 +94,55 @@ class PageText(unittest.TestCase):
         text = ((TANK / "teks.json").read_text() + (TANK / "page.html").read_text()).lower()
         for word in ("e-stop", "emergency", "safety", "kecemasan"):
             self.assertNotIn(word, text)
+
+
+class IsaPage(unittest.TestCase):
+    """Alarm list, level trend and watchdog row (ADR 0042): what they show comes from tank.toml [hmi]."""
+
+    def setUp(self):
+        import re
+        self.re = re
+        self.hmi = tankio.load_settings()["hmi"]
+        self.html = (TANK / "page.html").read_text()
+        self.teks = json.loads((TANK / "teks.json").read_text())
+
+    def test_every_configured_alarm_is_a_known_condition_with_text(self):
+        body = self.html.split("const ALARM_TEST = {", 1)[1].split("};", 1)[0]
+        known = set(self.re.findall(r"^\s+(\w+): \(s\) =>", body, self.re.M))
+        self.assertEqual(known, {"level_high", "watchdog_trip", "plc_not_running"})
+        keys = [a["key"] for a in self.hmi["alarms"]]
+        self.assertTrue(keys)
+        self.assertEqual(len(keys), len(set(keys)))
+        for a in self.hmi["alarms"]:
+            self.assertIn(a["key"], known)
+            self.assertIn(a["priority"], ("high", "medium"))
+            self.assertIn(f'{a["priority"]}: "M', self.html, "priority without a shape")
+            for lang in ("en", "ms"):
+                self.assertIn(f'alarm_{a["key"]}', self.teks[lang])
+                self.assertIn(f'priority_{a["priority"]}', self.teks[lang])
+
+    def test_alarm_states_and_watchdog_words_have_text(self):
+        for lang in ("en", "ms"):
+            for key in ("alarm_state_unack", "alarm_state_ack", "alarm_state_cleared", "wd_armed", "wd_waiting",
+                        "wd_idle", "wd_tripped", "wd_none"):
+                self.assertIn(key, self.teks[lang])
+            self.assertIn("{mark}", self.teks[lang]["alarm_level_high"])
+            self.assertIn("{s}", self.teks[lang]["trend_heading"])
+
+    def test_page_gets_the_trend_span_and_alarms_from_config(self):
+        settings = tankio.load_settings()
+        settings["hmi"]["trend_s"] = 97
+        settings["hmi"]["alarms"] = [{"key": "level_high", "priority": "medium"}]
+        cfg = web.page_config(settings)
+        self.assertEqual(cfg["trend_s"], 97)
+        self.assertEqual(cfg["alarms"], [{"key": "level_high", "priority": "medium"}])
+        self.assertIn('"trend_s": 97', web.render_page(settings))
+        self.assertGreater(self.hmi["trend_s"], 0)
+
+    def test_no_numbers_for_the_marks_in_the_page(self):
+        # trend and vessel marks are drawn from CONFIG.marks (program.json); the page holds no level values
+        for value in ("300", "800", "950"):
+            self.assertNotIn(value, self.html.split("<script>", 1)[1])
 
 
 class AdvisorPanel(unittest.TestCase):

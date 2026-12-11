@@ -31,11 +31,12 @@
   .lang button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
   .lang button + button { border-left: 1px solid var(--rule); }
   main { flex: 1; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); column-gap: var(--s7);
-    grid-template-areas: "vessel figure" "vessel readouts"; grid-template-rows: auto 1fr;
+    grid-template-areas: "vessel figure" "vessel trend" "vessel readouts"; grid-template-rows: auto auto 1fr;
     align-items: start; padding-top: var(--s6); padding-bottom: var(--s6); }
   .vessel { grid-area: vessel; }
   .figure { grid-area: figure; min-width: 0; }
   .readouts { grid-area: readouts; }
+  .trend { grid-area: trend; min-width: 0; margin: 0 0 var(--s5); }
   .vessel svg { display: block; width: 100%; height: auto; max-height: 70vh; }
   .vessel text { font: 600 12px var(--font); fill: var(--quiet); }
   .readouts { min-width: 0; }
@@ -52,6 +53,33 @@
   [data-on="true"] .lamp { background: var(--ink); border-color: var(--ink); }
   .is-alarm { color: var(--alarm); }
   .is-alarm .lamp { background: var(--alarm); border-color: var(--alarm); }
+  /* Trend: the level's recent history on a plain field; marks dashed grey, the alarm mark thin red. */
+  .trend h2 { font-size: .875rem; font-weight: 600; color: var(--quiet); margin: 0 0 var(--s2); }
+  .trend svg { display: block; width: 100%; height: 120px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+  .trend-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .trend-mark { stroke: var(--steel); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+  .trend-mark.trend-alarm { stroke: var(--alarm); stroke-dasharray: none; }
+  .trend-axis { display: flex; justify-content: space-between; margin-top: var(--s1); font-size: .8125rem; color: var(--quiet);
+    font-variant-numeric: tabular-nums; }
+  /* Alarm list (ISA-18.2 states): unacknowledged = tinted row, acknowledged = coloured text, cleared but
+     unacknowledged = grey with a hollow shape. Priority is a shape as well as a colour. */
+  .alarms { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .alarms li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: var(--s3); align-items: center;
+    padding: var(--s3); border-bottom: 1px solid var(--rule); }
+  .alarms li.none { display: block; color: var(--quiet); }
+  .alarm-shape { width: 16px; height: 16px; stroke-width: 2; }
+  .alarm-msg { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .alarm-state { display: block; font-size: .875rem; font-weight: 400; }
+  li[data-priority="high"] { --tone: var(--alarm); --wash: var(--alarm-wash); }
+  li[data-priority="medium"] { --tone: var(--hold); --wash: var(--hold-wash); }
+  .alarms li[data-priority] { color: var(--tone); }
+  .alarms li[data-priority] .alarm-shape { fill: var(--tone); stroke: var(--tone); }
+  .alarms li[data-state="unack"] { background: var(--wash); }
+  .alarms li[data-state="cleared"] { color: var(--quiet); }
+  .alarms li[data-state="cleared"] .alarm-shape { fill: none; }
+  .alarms button { font: inherit; font-size: .875rem; font-weight: 650; min-height: 44px; padding: var(--s2) var(--s3);
+    border-radius: 6px; border: 2px solid currentColor; background: var(--surface); color: inherit; cursor: pointer; }
+  .alarms button:hover { background: var(--panel); }
   .notice { margin: var(--s4) 0 0; padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
   .notice.alarm { border-color: var(--alarm); background: var(--alarm-wash); color: var(--alarm); font-weight: 600; }
   .notice[hidden] { display: none; }
@@ -93,11 +121,16 @@
     header { align-items: flex-start; }
     h1 { font-size: 1.5rem; }
     main { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); column-gap: var(--s4); row-gap: var(--s5);
-      grid-template-areas: "vessel figure" "readouts readouts"; grid-template-rows: auto auto; align-items: end;
+      grid-template-areas: "vessel figure" "trend trend" "readouts readouts"; grid-template-rows: auto auto auto; align-items: end;
       padding-top: var(--s5); }
     .vessel svg { max-height: 44vh; }
     .level-figure { margin-bottom: var(--s2); }
     .level-figure output { font-size: clamp(2.5rem, 13vw, 3.5rem); }
+    .trend { margin-bottom: 0; }
+  }
+  @media (max-width: 420px) {
+    .alarms li { grid-template-columns: 16px minmax(0, 1fr); }
+    .alarms button { grid-column: 2; justify-self: start; margin-top: var(--s2); }
   }
 </style>
 </head>
@@ -131,14 +164,27 @@
     <p class="level-label" id="level-label" data-t="level">Level</p>
     <div class="level-figure"><output id="level" aria-live="off">—</output><span id="of-max"></span></div>
   </div>
+  <section class="trend" aria-labelledby="trend-heading">
+    <h2 id="trend-heading"></h2>
+    <svg id="trend" viewBox="0 0 600 120" preserveAspectRatio="none" role="img">
+      <g id="trend-marks"></g>
+      <path id="trend-line" class="trend-line" d=""/>
+    </svg>
+    <div class="trend-axis" aria-hidden="true"><span id="trend-start"></span><span data-t="trend_now"></span></div>
+  </section>
   <section class="readouts">
     <dl>
       <div id="row-pump"><dt data-t="pump"></dt><dd><span class="lamp" aria-hidden="true"></span><span id="pump-text"></span></dd></div>
       <div id="row-alarm"><dt data-t="alarm"></dt><dd><span class="lamp" aria-hidden="true"></span><span id="alarm-text"></span></dd></div>
       <div id="row-runtime"><dt data-t="runtime"></dt><dd><span id="runtime-text"></span></dd></div>
+      <div id="row-wd"><dt data-t="watchdog"></dt><dd><span class="lamp" aria-hidden="true"></span><span id="wd-text"></span></dd></div>
     </dl>
-    <p class="notice alarm" id="alarm-banner" role="alert" data-t="alarm_banner" hidden></p>
     <p class="notice" id="link-notice" role="status" hidden></p>
+    <section class="panel" aria-labelledby="alarms-heading" id="alarms-panel" tabindex="-1">
+      <h2 id="alarms-heading" data-t="alarms_heading"></h2>
+      <p class="panel-note" data-t="alarms_note"></p>
+      <ul class="alarms" id="alarms" aria-live="polite"></ul>
+    </section>
     <section class="panel advisor" aria-labelledby="advisor-heading">
       <h2 id="advisor-heading" data-t="advisor_heading"></h2>
       <p class="panel-note" data-t="advisor_note"></p>
@@ -165,6 +211,18 @@ const TANK = { top: 27, bottom: 377 };
 let lang = localStorage.getItem("tank-lang") || CONFIG.default_lang;
 if (!TEKS[lang]) lang = CONFIG.default_lang;
 let state = {}, stopFailed = false;
+const trend = [];        // [time in ms, level or null], the last CONFIG.trend_s seconds
+const alarms = new Map(); // key -> {active, acked}; acknowledgement lives in this page only
+let alarmsDrawn = "";
+const TREND = { w: 600, h: 120 };
+const SHAPE = { high: "M8 1 L15 8 L8 15 L1 8 Z", medium: "M8 2 L15 14 H1 Z" };
+// The conditions tank.toml [hmi].alarms can name; text is teks.json alarm_<key>.
+const ALARM_TEST = {
+  level_high: (s) => s.alarm === true,
+  watchdog_trip: (s) => Boolean(s.watchdog && s.watchdog.safe),
+  plc_not_running: (s) => typeof s.level === "number"
+    && (typeof s.pump !== "boolean" || (typeof s.runtime === "string" && s.runtime !== "RUNNING")),
+};
 
 const t = (key, vars) => (TEKS[lang][key] || "").replace(/\{(\w+)\}/g, (_, k) => (vars || {})[k] ?? "");
 const yFor = (v) => TANK.bottom - (TANK.bottom - TANK.top) * Math.max(0, Math.min(1, v / CONFIG.max_level));
@@ -188,6 +246,112 @@ function drawMarks() {
   }
 }
 
+function drawTrendMarks() {
+  const g = $("trend-marks");
+  g.replaceChildren();
+  for (const [key, value] of [["alarm", CONFIG.marks.alarm], ["high", CONFIG.marks.high], ["low", CONFIG.marks.low]]) {
+    const y = TREND.h * (1 - value / CONFIG.max_level);
+    const line = document.createElementNS(SVG, "path");
+    line.setAttribute("d", `M0 ${y} H${TREND.w}`);
+    line.setAttribute("class", "trend-mark" + (key === "alarm" ? " trend-alarm" : ""));
+    g.append(line);
+  }
+}
+
+function drawTrend() {
+  const end = Date.now(), span = CONFIG.trend_s * 1000;
+  let d = "", pen = "M";
+  for (const [at, level] of trend) {
+    if (level === null) { pen = "M"; continue; }
+    const x = (TREND.w * (at - (end - span)) / span).toFixed(1);
+    const y = (TREND.h * (1 - Math.max(0, Math.min(1, level / CONFIG.max_level)))).toFixed(1);
+    d += `${pen}${x} ${y} `;
+    pen = "L";
+  }
+  $("trend-line").setAttribute("d", d.trim());
+}
+
+function sample(s) {
+  const now = Date.now();
+  trend.push([now, typeof s.level === "number" ? s.level : null]);
+  while (trend.length && trend[0][0] < now - CONFIG.trend_s * 1000) trend.shift();
+  for (const { key } of CONFIG.alarms) {
+    const active = Boolean(ALARM_TEST[key] && ALARM_TEST[key](s));
+    const rec = alarms.get(key);
+    if (active && (!rec || !rec.active)) alarms.set(key, { active: true, acked: false });
+    else if (!active && rec) { rec.active = false; if (rec.acked) alarms.delete(key); }
+  }
+}
+
+function acknowledge(key) {
+  const rec = alarms.get(key);
+  if (!rec) return;
+  rec.acked = true;
+  if (!rec.active) alarms.delete(key);
+  render();
+  const next = $("alarms").querySelector("button");
+  (next || $("alarms-panel")).focus();
+}
+
+function alarmText(key) {
+  return t(`alarm_${key}`, { mark: CONFIG.marks.alarm });
+}
+
+function renderAlarms() {
+  const rows = CONFIG.alarms.filter(({ key }) => alarms.has(key)).map(({ key, priority }) => {
+    const rec = alarms.get(key);
+    return { key, priority, st: !rec.active ? "cleared" : rec.acked ? "ack" : "unack" };
+  });
+  const drawn = lang + JSON.stringify(rows);
+  if (drawn === alarmsDrawn) return;
+  alarmsDrawn = drawn;
+  const list = $("alarms");
+  list.replaceChildren();
+  if (!rows.length) {
+    const li = document.createElement("li");
+    li.className = "none";
+    li.textContent = t("alarms_none");
+    list.append(li);
+    return;
+  }
+  for (const { key, priority, st } of rows) {
+    const li = document.createElement("li");
+    li.dataset.priority = priority; li.dataset.state = st;
+    const shape = document.createElementNS(SVG, "svg");
+    shape.setAttribute("viewBox", "0 0 16 16"); shape.setAttribute("class", "alarm-shape");
+    shape.setAttribute("role", "img"); shape.setAttribute("aria-label", t(`priority_${priority}`));
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("d", SHAPE[priority] || SHAPE.high);
+    shape.append(path);
+    const msg = document.createElement("p");
+    msg.className = "alarm-msg";
+    msg.textContent = alarmText(key);
+    const state = document.createElement("span");
+    state.className = "alarm-state";
+    state.textContent = t(`alarm_state_${st}`);
+    msg.append(state);
+    li.append(shape, msg);
+    if (st !== "ack") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = t("alarm_ack");
+      btn.setAttribute("aria-label", t("alarm_ack_label", { alarm: alarmText(key) }));
+      btn.addEventListener("click", () => acknowledge(key));
+      li.append(btn);
+    }
+    list.append(li);
+  }
+}
+
+function renderWatchdog(wd) {
+  const row = $("row-wd");
+  const tripped = Boolean(wd && (wd.safe || wd.state === "tripped"));
+  const known = { armed: "wd_armed", waiting: "wd_waiting", idle: "wd_idle" };
+  row.dataset.on = String(Boolean(wd) && wd.state === "armed");
+  row.classList.toggle("is-alarm", tripped);
+  $("wd-text").textContent = t(!wd ? "wd_none" : tripped ? "wd_tripped" : known[wd.state] || "unknown");
+}
+
 function applyLang() {
   document.documentElement.lang = lang;
   document.title = t("page_title");
@@ -195,7 +359,11 @@ function applyLang() {
   document.querySelectorAll("[data-t-label]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.tLabel)));
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   $("of-max").textContent = t("of_max", { max: CONFIG.max_level });
+  $("trend-heading").textContent = t("trend_heading", { s: CONFIG.trend_s });
+  $("trend").setAttribute("aria-label", t("trend_label", { s: CONFIG.trend_s }));
+  $("trend-start").textContent = t("trend_start", { s: CONFIG.trend_s });
   drawMarks();
+  drawTrendMarks();
   render();
 }
 
@@ -217,7 +385,6 @@ function render() {
   setRow($("row-alarm"), s.alarm, outputs ? t(s.alarm ? "alarm_on" : "alarm_off") : t("unknown"), true);
   $("runtime-text").textContent = s.runtime || t("unknown");
   $("pump").dataset.on = String(s.pump === true);
-  $("alarm-banner").hidden = s.alarm !== true;
   const link = !hasLevel ? t("no_plant") : !outputs ? t("no_plc") : "";
   $("link-notice").hidden = !link;
   $("link-notice").textContent = link;
@@ -228,6 +395,9 @@ function render() {
   btn.disabled = btn.dataset.busy === "1" || s.stop == null;
   $("stop-notice").hidden = !held && !stopFailed;
   $("stop-notice").textContent = stopFailed ? t("stop_failed") : t("stop_held");
+  renderWatchdog(s.watchdog);
+  renderAlarms();
+  drawTrend();
   renderAdvisor(s.advisor);
   if (s.at) $("updated").textContent = t("updated", { time: s.at.toLocaleTimeString(lang === "ms" ? "ms-MY" : "en-GB") });
 }
@@ -250,6 +420,7 @@ async function poll() {
   } catch (_) {
     state = { at: state.at };
   }
+  sample(state);
   render();
   setTimeout(poll, CONFIG.poll_ms);
 }

@@ -51,3 +51,14 @@ alarm_keys = ["alarm"]   # advisor message keys (demo/advisor/teks.json) shown i
 # Empty state_file = no watchdog.
 state_file = "/var/run/openplc-wd/state.json"
 safe_outputs = { pump = false, alarm = true }
+
+[hmi]
+# The page in the ISA-101 manner (ADR 0042): grey when normal, colour only for an abnormal state.
+trend_s = 60             # level history the trend shows, in seconds (kept by the page, not stored)
+# Alarm list, in the order shown. key = a condition page.html knows (ALARM_TEST), text = teks.json
+# alarm_<key>; priority = high or medium (a shape and a colour, so the list does not lean on colour alone).
+alarms = [
+  { key = "watchdog_trip", priority = "high" },
+  { key = "level_high", priority = "high" },
+  { key = "plc_not_running", priority = "medium" },
+]
