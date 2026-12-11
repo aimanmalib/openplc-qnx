@@ -46,8 +46,7 @@ hardware, and that hardware is expensive. I wanted an open-source PLC that a stu
 
 OpenPLC Runtime v4, an open-source IEC 61131-3 PLC, now builds and runs on QNX 8.0. A program made in the OpenPLC
 Editor is uploaded over the REST API and compiled on the QNX target with its own clang. The scan cycle, the web server,
-Modbus TCP and the debug WebSocket run on QNX. The runtime starts at boot under QNX's System Launch and Monitor (`slm`)
-and comes back after a crash.
+Modbus TCP and the debug WebSocket run on QNX.
 
 My plugin `qnx_resmgr` is a QNX resource manager that serves the PLC's inputs and outputs as files under
 `/dev/openplc`. A shell script can be a sensor: `echo 450 > /dev/openplc/iw/0` sets the tank level. Writes to outputs
@@ -56,6 +55,7 @@ client it serves, so the channel uses `_NTO_CHF_FIXED_PRIORITY` and a busy clien
 PLC's scan.
 
 A tank demo shows it working, and a codelab in English and Bahasa Melayu walks through it in 12 steps.
+An advisor process, not root, reads `/dev/openplc` and explains the tank in English and Malay; it cannot write.
 
 ## How I built it
 
