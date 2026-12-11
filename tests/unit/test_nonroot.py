@@ -37,7 +37,7 @@ class NonrootCasesTest(unittest.TestCase):
         self.assertEqual(self.conf["OPENPLC_SERVICE_USER"], "nonroot")
 
     def test_service_writable_paths_stay_in_the_prefix(self):
-        paths = self.conf["OPENPLC_SERVICE_WRITABLE"].split()
+        paths = self.conf["OPENPLC_SERVICE_WRITABLE"].split() + self.conf["OPENPLC_SERVICE_OWN_DIRS"].split()
         self.assertIn("webserver/keyOPENPLC.pem", paths)
         for p in paths:
             self.assertFalse(p.startswith("/") or ".." in p.split("/"), p)

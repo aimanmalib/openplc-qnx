@@ -100,7 +100,8 @@ ability_opts() {
 
 # hand_over: give the service user what the server writes: its pid file, the data directories, the log, and
 # the paths under OPENPLC_PREFIX in OPENPLC_SERVICE_WRITABLE (a program upload compiles into
-# them; the TLS key stays mode 0600, now the user's). Done at every start, so a reinstall or
+# them; the TLS key stays mode 0600, now the user's), and the directories in OPENPLC_SERVICE_OWN_DIRS
+# without their contents. Done at every start, so a reinstall or
 # rebuild as root cannot leave a root-owned file behind. The rest of the install stays root's.
 hand_over() {
   owner=$OPENPLC_NONROOT_ID
@@ -110,6 +111,9 @@ hand_over() {
   for p in $OPENPLC_SERVICE_WRITABLE; do
     [ -e "$OPENPLC_PREFIX/$p" ] || continue
     chown -R "$owner" "$OPENPLC_PREFIX/$p" || fail "could not chown $OPENPLC_PREFIX/$p"
+  done
+  for d in ${OPENPLC_SERVICE_OWN_DIRS:-}; do
+    chown "$owner" "$OPENPLC_PREFIX/$d" || fail "could not chown $OPENPLC_PREFIX/$d"
   done
 }
 
