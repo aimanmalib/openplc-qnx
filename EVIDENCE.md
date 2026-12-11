@@ -41,10 +41,10 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | The same patches plus `patches/v4.4.0/` on upstream v4.4.0: T3 21 of 21 (ADR 0034) | `results/qnx/T3-v4.4.0.log:2`, `results/qnx/T3-v4.4.0.md:10` |
 | The psutil QNX fix | `results/qnx/install-psutil-fix.log:34` |
 | Heartbeat watchdog (ADR 0040): `slm` runs openplc-wd; it is armed on the running plc_main | `results/qnx/watchdog.log:24`, `:25` |
-| A frozen core (`kill -STOP`): trip, outputs safe, the plant sees the pump off, plc_main stopped with SIGKILL | `results/qnx/watchdog.log:27`, `:29`, `:30` |
-| The runtime manager starts a new plc_main, RUNNING again, the watchdog armed on the new core, the pump follows the PLC | `results/qnx/watchdog.log:31`, `:32`, `:33`, `:34` |
+| A frozen core (`kill -STOP`): trip, outputs safe, the plant sees the pump off, plc_main stopped with `SIGKILL` | `results/qnx/watchdog.log:27`, `:29`, `:30` |
+| The runtime manager starts a new plc_main, `RUNNING` again, the watchdog armed on the new core, the pump follows the PLC | `results/qnx/watchdog.log:31`, `:32`, `:33`, `:34` |
 | An operator's stop is not a fault: watchdog idle, no trip while the PLC is stopped, armed again after start | `results/qnx/watchdog.log:38`, `:39`, `:41` |
-| `slm` restarts the watchdog itself (it started a new openplc-wd); the running core registered again; the PLC stayed RUNNING; 17 of 17 checks | `results/qnx/watchdog.log:44`, `:45`, `:49` |
+| `slm` restarts the watchdog itself (it started a new openplc-wd); the running core registered again; the PLC stayed `RUNNING`; 17 of 17 checks | `results/qnx/watchdog.log:44`, `:45`, `:49` |
 
 ## `/dev/openplc`
 
