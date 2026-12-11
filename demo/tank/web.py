@@ -88,7 +88,8 @@ ADVISOR_TEXT_MAX = 600  # characters per sentence shown; a longer model answer i
 
 
 def advisor_state(conf, now=None):
-    """{"key", "text": {lang: sentence}, "source": {lang: "rule"|"model"}} from the advisor's state file,
+    """{"key", "age_s", "text": {lang: sentence}, "source": {lang: "rule"|"model"}} from the advisor's state file
+    (age_s = whole seconds since that look, shown on the page so an older look is not read as live),
     or None when there is no file, it does not parse, or its look is older than conf["stale_s"]."""
     if not conf.get("state_file"):
         return None
@@ -98,7 +99,7 @@ def advisor_state(conf, now=None):
         text, source = rec["text"], rec.get("source") or {}
         if abs(age) > conf["stale_s"] or not isinstance(text, dict) or not isinstance(source, dict):
             return None
-        return {"key": str(rec["key"]),
+        return {"key": str(rec["key"]), "age_s": max(0, round(age)),
                 "text": {str(k): str(v)[:ADVISOR_TEXT_MAX] for k, v in text.items()},
                 "source": {str(k): "model" if v == "model" else "rule" for k, v in source.items()}}
     except (OSError, ValueError, KeyError, TypeError):

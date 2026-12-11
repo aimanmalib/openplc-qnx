@@ -117,12 +117,20 @@ def classify(snap, lim):
     return "filling" if pump else "draining"
 
 
-def trend(prev, cur, band):
+def trend(prev, cur, band, pump=None, prev_pump=None):
+    """Trend key for the level between two looks. It must agree with the pump: when the pump switched
+    between the looks, or the level moved against the pump (rising with the pump off, falling with it on),
+    the two looks straddle a switch and the key is trend_switched, never a direction that contradicts it."""
     if prev is None or cur is None:
         return "trend_unknown"
+    if pump is not None and prev_pump is not None and bool(pump) != bool(prev_pump):
+        return "trend_switched"
     if abs(cur - prev) <= band:
         return "trend_steady"
-    return "trend_rising" if cur > prev else "trend_falling"
+    rising = cur > prev
+    if pump is not None and rising != bool(pump):
+        return "trend_switched"
+    return "trend_rising" if rising else "trend_falling"
 
 
 def rule_text(key, snap, lim, trend_key, words):
@@ -212,12 +220,15 @@ def publish(path, record):
     os.replace(tmp, path)
 
 
-def look(n, dev, cfg, text, mode, mc, prev_level, out=print, opener=urllib.request.urlopen, record=None):
+def look(n, dev, cfg, text, mode, mc, prev, out=print, opener=urllib.request.urlopen, record=None):
     """One look: a state line, then per language a rule line and (model mode) a model line.
+    prev is the snapshot returned by the previous look (None on the first one).
     record, when given, receives {"at", "key", "mode", "text": {lang: sentence}, "source": {lang: rule|model}}."""
     snap = dev.snapshot()
     key = classify(snap, cfg["limits"])
-    tkey = trend(prev_level, snap.get("level"), cfg["advisor"]["steady_band"])
+    prev = prev or {}
+    tkey = trend(prev.get("level"), snap.get("level"), cfg["advisor"]["steady_band"],
+                 snap.get("pump"), prev.get("pump"))
     out(f"look {n}: plc={snap.get('plc')} level={snap.get('level')} pump={snap.get('pump')} "
         f"alarm={snap.get('alarm')} stop={snap.get('stop_input')} -> {key}")
     said, source = {}, {}
@@ -234,7 +245,7 @@ def look(n, dev, cfg, text, mode, mc, prev_level, out=print, opener=urllib.reque
                 out(f"model {lang}: no answer ({why(exc)}); the rule sentence stands")
     if record:
         record({"at": time.time(), "key": key, "mode": mode, "text": said, "source": source})
-    return snap.get("level")
+    return snap
 
 
 def main(argv=None):

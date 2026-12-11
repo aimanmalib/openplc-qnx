@@ -76,7 +76,7 @@ class Settings(unittest.TestCase):
         text = advisor.load_text()
         keys = {"no_device", "plc_not_running", "no_values", "alarm", "stop_held", "anomaly_stop_pump",
                 "anomaly_low_pump_off", "anomaly_high_pump_on", "filling", "draining",
-                "trend_rising", "trend_falling", "trend_steady", "trend_unknown"}
+                "trend_rising", "trend_falling", "trend_steady", "trend_unknown", "trend_switched"}
         for lang in ("en", "ms"):
             self.assertLessEqual(keys, set(text[lang]))
 
@@ -100,6 +100,28 @@ class Classify(unittest.TestCase):
         self.assertEqual(advisor.trend(500, 503, 5), "trend_steady")
         self.assertEqual(advisor.trend(500, 520, 5), "trend_rising")
         self.assertEqual(advisor.trend(500, 480, 5), "trend_falling")
+
+    def test_trend_agrees_with_the_pump(self):
+        self.assertEqual(advisor.trend(500, 520, 5, pump=1, prev_pump=1), "trend_rising")
+        self.assertEqual(advisor.trend(520, 500, 5, pump=0, prev_pump=0), "trend_falling")
+        self.assertEqual(advisor.trend(493, 779, 5, pump=0, prev_pump=1), "trend_switched")  # switched between looks
+        self.assertEqual(advisor.trend(493, 779, 5, pump=0), "trend_switched")  # rising with the pump off
+        self.assertEqual(advisor.trend(700, 400, 5, pump=1), "trend_switched")  # falling with the pump on
+        self.assertEqual(advisor.trend(500, 503, 5, pump=1, prev_pump=0), "trend_switched")
+
+    def test_draining_is_never_said_rising(self):
+        """Seen in a take: look 493 with the pump on, then 779 with it off, read 'draining ... rising'."""
+        cfg, text, lines = advisor.load_settings(), advisor.load_text(), []
+        with tempfile.TemporaryDirectory() as tmp:
+            f = FakeDevfs(tmp, {"level": 779, "stop_input": 0, "pump": 0, "alarm": 0})
+            prev = {"plc": "RUNNING", "level": 493, "pump": 1, "alarm": 0, "stop_input": 0}
+            got = advisor.look(2, f.dev, cfg, text, "rule", None, prev, lines.append)
+        self.assertEqual(got["level"], 779)
+        rules = [ln for ln in lines if ln.startswith("rule ")]
+        self.assertEqual(len(rules), 2)
+        for lang, line in zip(("en", "ms"), rules):
+            self.assertNotIn(text[lang]["trend_rising"], line.split(":", 1)[1].split(";")[0].split(",")[-1])
+            self.assertIn(text[lang]["trend_switched"], line)
 
     def test_rule_text_fills_values(self):
         text = advisor.load_text()

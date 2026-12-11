@@ -112,8 +112,19 @@ class AdvisorPanel(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.write(tmp, source={"en": "model", "ms": "rule"})
             got = web.advisor_state(self.conf(tmp), now=1005.0)
-        self.assertEqual(got, {"key": "filling", "text": {"en": "Normal.", "ms": "Biasa."},
+        self.assertEqual(got, {"key": "filling", "age_s": 5, "text": {"en": "Normal.", "ms": "Biasa."},
                                "source": {"en": "model", "ms": "rule"}})
+
+    def test_age_is_whole_seconds_and_the_page_shows_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write(tmp)
+            self.assertEqual(web.advisor_state(self.conf(tmp), now=1003.6)["age_s"], 4)
+            self.assertEqual(web.advisor_state(self.conf(tmp), now=999.5)["age_s"], 0)  # clock skew reads as now
+        page = (REPO / "demo" / "tank" / "page.html").read_text()
+        self.assertIn('t("advisor_age", { age: a.age_s })', page)
+        teks = json.loads((REPO / "demo" / "tank" / "teks.json").read_text())
+        for lang in ("en", "ms"):
+            self.assertIn("{age}", teks[lang]["advisor_age"])
 
     def test_missing_stale_or_broken_file_reads_as_no_advisor(self):
         with tempfile.TemporaryDirectory() as tmp:

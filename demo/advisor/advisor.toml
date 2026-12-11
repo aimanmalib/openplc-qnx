@@ -3,7 +3,7 @@
 # The advisor runs OUTSIDE the PLC loop: a separate process, not root, that only reads /dev/openplc.
 
 [advisor]
-interval_s = 5                     # one look at the tank every interval_s seconds
+interval_s = 2                     # one look every interval_s seconds; short, so two looks rarely straddle a pump switch (ADR 0038)
 langs = ["en", "ms"]               # one sentence per language per look; text in teks.json
 tank_settings = "../tank/tank.toml"  # devfs root and signal files (one source for the tank demo)
 program_source = "../tank/st/tank.st"  # thresholds are read from the PLC program itself

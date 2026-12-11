@@ -239,7 +239,8 @@ function renderAdvisor(a) {
   $("advice").dataset.tone = tone;
   $("advice").textContent = said || t("advisor_off");
   $("advice-source").hidden = !said;
-  $("advice-source").textContent = said ? t(a.source && a.source[lang] === "model" ? "advisor_source_model" : "advisor_source_rule") : "";
+  $("advice-source").textContent = said ? t(a.source && a.source[lang] === "model" ? "advisor_source_model" : "advisor_source_rule")
+    + ". " + t("advisor_age", { age: a.age_s }) : "";
 }
 
 async function poll() {
