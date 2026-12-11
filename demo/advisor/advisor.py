@@ -32,6 +32,8 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from wake import ChangeWait  # noqa: E402
 SIGNALS = ("level", "stop_input", "pump", "alarm")
 
 
@@ -288,12 +290,20 @@ def main(argv=None):
                 publish(sf, rec)
             except OSError as exc:  # the page loses the panel; the advisor keeps explaining on stdout
                 out(f"state file: not written ({type(exc).__name__})")
+    wake_on = [s for s in cfg["advisor"].get("wake_on", []) if s in SIGNALS]
+    waiter = ChangeWait([dev.path(s) for s in wake_on], cfg["advisor"].get("wake_min_s", 0))
+    out(f"wake: {'on a change of ' + ' or '.join(wake_on) if waiter.notify else 'every interval'}")
     n, prev = 0, None
-    while a.count == 0 or n < a.count:
-        n += 1
-        prev = look(n, dev, cfg, text, mode, mc, prev, out, record=record)
-        if a.count == 0 or n < a.count:
-            time.sleep(cfg["advisor"]["interval_s"])
+    try:
+        while a.count == 0 or n < a.count:
+            n += 1
+            waiter.mark()
+            prev = look(n, dev, cfg, text, mode, mc, prev, out, record=record)
+            if a.count == 0 or n < a.count:
+                if waiter.wait(cfg["advisor"]["interval_s"]):
+                    out(f"wake: {' or '.join(wake_on)} changed")
+    finally:
+        waiter.close()
     return 0
 
 

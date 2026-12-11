@@ -4,6 +4,8 @@
 
 [advisor]
 interval_s = 2                     # one look every interval_s seconds; short, so two looks rarely straddle a pump switch (ADR 0038)
+wake_on = ["pump", "alarm"]        # on /dev/openplc a change of these starts a look at once (io_notify, ADR 0043); [] = interval only
+wake_min_s = 1                     # a wake never starts a look sooner than this after the previous one
 langs = ["en", "ms"]               # one sentence per language per look; text in teks.json
 tank_settings = "../tank/tank.toml"  # devfs root and signal files (one source for the tank demo)
 program_source = "../tank/st/tank.st"  # thresholds are read from the PLC program itself

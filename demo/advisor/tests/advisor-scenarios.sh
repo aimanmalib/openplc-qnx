@@ -55,6 +55,9 @@ grep -q "^advisor: uid=${ADV_ID%%:*} " "$tmp/out" && ok "advisor ran as uid ${AD
 [ "$(count 'plc=RUNNING')" = "$LOOKS" ] && ok "every look read plc=RUNNING from $D/status" || bad "a look did not read RUNNING"
 grep -q -e '-> filling$' -e '-> draining$' "$tmp/out" && ok "the advisor named the tank state (filling or draining)" \
   || bad "no normal tank state named"
+grep -q '^wake: on a change of pump or alarm$' "$tmp/out" \
+  && ok "the advisor waits with select() on pump and alarm (io_notify, ADR 0043)" || bad "the advisor fell back to a plain sleep"
+echo "INFO looks started by a change of pump or alarm: $(count '^wake: .* changed$')"
 
 echo "## refused: the advisor opens the pump output and the stop input for writing"
 as_adv --probe-write; rc=$?
