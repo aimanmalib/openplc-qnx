@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 STEPS = sorted((ROOT / "demo" / "tank" / "video").glob("*-steps.txt"))
+TANK_TAKE = ROOT / "demo" / "tank" / "video" / "terminal-steps.txt"
+ADVISOR_TAKE = ROOT / "demo" / "tank" / "video" / "advisor-steps.txt"
 spec = importlib.util.spec_from_file_location("video_page", ROOT / "scripts" / "video-page.py")
 video_page = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(video_page)
@@ -19,7 +21,7 @@ def lines(path):
 
 class StepsFiles(unittest.TestCase):
     def test_both_takes_exist(self):
-        self.assertEqual([p.name for p in STEPS], ["install-steps.txt", "terminal-steps.txt"])
+        self.assertEqual([p.name for p in STEPS], ["advisor-steps.txt", "install-steps.txt", "terminal-steps.txt"])
 
     def test_directives_are_known_and_pauses_are_numbers(self):
         for path in STEPS:
@@ -33,7 +35,7 @@ class StepsFiles(unittest.TestCase):
             self.assertIsNone(banned.search(path.read_text()), path.name)
 
     def test_tank_take_shows_the_story_in_order(self):
-        cmds = [ln for ln in lines(STEPS[1]) if not ln.startswith("@")]
+        cmds = [ln for ln in lines(TANK_TAKE) if not ln.startswith("@")]
         order = ["uname -a", "ls /dev/openplc", "echo 1 > /dev/openplc/ix/0.3", "echo 0 > /dev/openplc/ix/0.3",
                  "echo 1 > /dev/openplc/qx/0.0", "kill -9"]
         at = [next(i for i, c in enumerate(cmds) if c.startswith(o)) for o in order]
@@ -47,8 +49,23 @@ class StepsFiles(unittest.TestCase):
                     self.assertTrue(ln.startswith("grep plc= "), f"{path.name}: {ln}")
 
     def test_stop_input_is_released_in_the_take(self):
-        text = STEPS[1].read_text()
+        text = TANK_TAKE.read_text()
         self.assertLess(text.index("echo 1 > /dev/openplc/ix/0.3"), text.index("echo 0 > /dev/openplc/ix/0.3"))
+
+
+    def test_advisor_take_runs_as_the_advisor_user_and_ends_with_the_plc_running(self):
+        conf = dict(ln.split("=", 1) for ln in (ROOT / "port" / "qnx" / "openplc-qnx.conf").read_text().splitlines()
+                    if ln and not ln.startswith("#") and "=" in ln)
+        uid = conf["OPENPLC_ADVISOR_ID"]
+        cmds = [ln for ln in lines(ADVISOR_TAKE) if not ln.startswith("@")]
+        advisor_runs = [c for c in cmds if "python3 advisor.py" in c]
+        self.assertTrue(advisor_runs)
+        for c in advisor_runs:  # never as root on camera, and never writing the page's state file
+            self.assertIn(f"on -u {uid} ", c)
+        self.assertIn("--probe-write", " ".join(advisor_runs))
+        self.assertTrue(all("--state-file ''" in c for c in advisor_runs if "--count" in c))
+        kill = next(i for i, c in enumerate(cmds) if c.startswith("kill "))
+        self.assertTrue(any(c.startswith("grep plc= ") for c in cmds[kill:]))
 
 
 class ScrollSteps(unittest.TestCase):

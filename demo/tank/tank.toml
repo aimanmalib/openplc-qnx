@@ -40,6 +40,6 @@ status_every_s = 2       # how often web.py asks the runtime for its status
 # demo/advisor/advisor.py (outside the PLC loop) writes its latest look here; web.py shows it on the page.
 # The file is never inside [devfs].root: the advisor writes nothing there. Empty = no panel data.
 state_file = "/tmp/openplc-advisor.json"
-stale_s = 20             # a look older than this reads as "advisor not running"
+stale_s = 12             # a look older than this reads as "advisor not running"
 check_keys = ["anomaly_stop_pump", "anomaly_low_pump_off", "anomaly_high_pump_on", "plc_not_running", "no_values", "no_device"]
 alarm_keys = ["alarm"]   # advisor message keys (demo/advisor/teks.json) shown in the alarm colour

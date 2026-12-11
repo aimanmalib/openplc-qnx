@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The advisor take of the demo video (scripts/qnx-video-takes.sh, slice P17; ADR 0031).
+# One command per line, run as root on the QNX target while the tank runs and the advisor (user 1101,
+# OPENPLC_ADVISOR_ID) explains it in the background; the tank page shows the same sentence.
+# Same directives as terminal-steps.txt. Educational prototype, not for controlling real machinery.
+@say the advisor: a separate process, not root, no abilities; it only reads /dev/openplc
+pidin arg | grep -E 'plc_main|advisor.py'
+ls -l /dev/openplc/qx/0.0 /dev/openplc/ix/0.3
+cd /opt/openplc-qnx/demo/advisor && on -u 1101:1101 python3 advisor.py --mode rule --count 2 --state-file ''
+@say it explains; it cannot drive the plant: opening an output or input for writing is refused
+cd /opt/openplc-qnx/demo/advisor && on -u 1101:1101 python3 advisor.py --probe-write
+@say kill the advisor: the PLC keeps running the tank without it
+kill -9 $(cat /tmp/video-advisor.pid)
+@pause 6
+grep plc= /dev/openplc/status
+cat /dev/openplc/iw/0 /dev/openplc/qx/0.0
+@pause 3
+cat /dev/openplc/iw/0 /dev/openplc/qx/0.0
+@pause 8

@@ -105,3 +105,22 @@ qnx_tunnel() {
 
 # qnx_https_tunnel: qnx_tunnel for the runtime's HTTPS port only (sets QNX_HTTPS_URL).
 qnx_https_tunnel() { qnx_tunnel "$OPENPLC_HTTPS_PORT"; }
+
+# qnx_tank_bundle MODE OUT: the Editor-built tank payload with the /dev/openplc plugin on at MODE (octal;
+# empty = the committed conf, 0660) and the Modbus master dropped (the tank talks through /dev/openplc).
+qnx_tank_bundle() {
+  local tmp rc
+  tmp=$(mktemp) || return 1
+  python3 - "$REPO_ROOT/plugins/qnx_resmgr/qnx_resmgr.json" "$1" "$tmp" <<'PY' || { rm -f "$tmp"; return 1; }
+import json, sys
+conf = json.load(open(sys.argv[1]))
+if sys.argv[2]:
+    conf["mode"] = sys.argv[2]
+json.dump(conf, open(sys.argv[3], "w"), indent=2)
+PY
+  python3 "$REPO_ROOT/scripts/payload.py" variant "$REPO_ROOT/demo/tank/payload/program.zip" "$2" \
+    --add "conf/qnx_resmgr.json=$tmp" --drop conf/modbus_master.json >/dev/null
+  rc=$?
+  rm -f "$tmp"
+  return "$rc"
+}

@@ -10,9 +10,14 @@
 #   tank-term.cast/.mp4  /dev/openplc, the stop input and kill -9 of the REST server
 #                        (demo/tank/video/terminal-steps.txt), recorded at the same time as
 #   tank-page.webm       the tank page served by web.py on the target, 1920x1080
+#   advisor-term.cast/.mp4  the advisor as a user that is not root: its sentences, a refused write, then
+#                        kill -9 of the advisor while the PLC keeps the tank (demo/tank/video/advisor-steps.txt),
+#                        recorded at the same time as
+#   tank-page-advisor.webm  the tank page with its Advisor panel, which turns to "not running" after the kill
 #   codelab-en.webm, codelab-ms.webm   the committed codelab pages, scrolled
-# The tank program is the Editor-built payload with the /dev/openplc plugin on (scripts/payload.py variant);
-# plant.py and web.py run on the target with --io devfs, as root (only root may read /dev/openplc).
+# The tank program is the Editor-built payload with the /dev/openplc plugin on at OPENPLC_ADVISOR_DEVFS_MODE
+# (any user may read; ADR 0031). plant.py and web.py run on the target with --io devfs as root; the advisor runs
+# in the background as OPENPLC_ADVISOR_ID, rules only (no network). The usual 0660 bundle is uploaded at the end.
 # Educational prototype, not for controlling real machinery.
 set -euo pipefail
 # shellcheck source=scripts/lib-qnx.sh
@@ -21,11 +26,14 @@ set -euo pipefail
 OUT=${OPENPLC_QNX_RAKAMAN:-$HOME/.local/state/openplc-qnx/rakaman}
 ADMIN_FILE=${OPENPLC_QNX_ADMIN_FILE:-$HOME/.local/state/openplc-qnx/runtime-admin.json}
 WEB_PORT=${OPENPLC_TANK_WEB_PORT:-8080}
-HOLD_S=${HOLD_S:-240}          # how long plant.py and web.py run on the target
+HOLD_S=${HOLD_S:-300}          # how long plant.py and web.py run on the target
 SETTLE_S=${SETTLE_S:-15}       # pump cycles before the takes start
 PAGE_S=${PAGE_S:-100}          # length of the tank page take; covers the terminal take
+ADVISOR_PAGE_S=${ADVISOR_PAGE_S:-90}  # length of the page take with the advisor; covers the advisor take
 COLS=${VIDEO_COLS:-100}; ROWS=${VIDEO_ROWS:-26}; FONT=${VIDEO_FONT_SIZE:-22}
 STEPS_DIR=$REPO_ROOT/demo/tank/video
+ADVISOR_STATE=$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["advisor"]["state_file"])' \
+  "$REPO_ROOT/demo/tank/tank.toml")
 [ -f "$ADMIN_FILE" ] || die "no runtime admin file at $ADMIN_FILE; run scripts/qnx-t4.sh or qnx-check.sh first"
 for t in asciinema agg ffmpeg ffprobe; do command -v "$t" >/dev/null || die "$t is not on PATH"; done
 
@@ -71,20 +79,22 @@ checks=0
   take install "$STEPS_DIR/install-steps.txt" || rc=$?
   seen install "install-qnx.sh"
   echo
-  echo "## restart the runtime and upload the tank program with /dev/openplc on"
-  python3 "$REPO_ROOT/scripts/payload.py" variant "$REPO_ROOT/demo/tank/payload/program.zip" "$work/program.zip" \
-    --add "conf/qnx_resmgr.json=$REPO_ROOT/plugins/qnx_resmgr/qnx_resmgr.json" --drop conf/modbus_master.json >/dev/null
+  echo "## restart the runtime and upload the tank program with /dev/openplc on (mode $OPENPLC_ADVISOR_DEVFS_MODE)"
+  qnx_tank_bundle "$OPENPLC_ADVISOR_DEVFS_MODE" "$work/program.zip" || rc=$?
+  qnx_tank_bundle "" "$work/usual.zip" || rc=$?
   printf '%s\n' "openplc-ctl restart >/dev/null && sleep 5 && openplc-ctl status" | qnx_root 2>&1 || rc=$?
   qnx_tunnel "$OPENPLC_HTTPS_PORT" "$WEB_PORT"
   python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
     --payload "$work/program.zip" --hold 5 --every 5 || rc=$?
   if [ "$rc" = 0 ]; then
     echo
-    echo "## plant.py and web.py --io devfs on the target for $HOLD_S s"
-    printf '%s\n' "cd '$OPENPLC_PORT_DIR/demo/tank' && echo 0 > /dev/openplc/ix/0.3 &&
+    echo "## plant.py and web.py --io devfs on the target for $HOLD_S s; the advisor as $OPENPLC_ADVISOR_ID"
+    printf '%s\n' "cd '$OPENPLC_PORT_DIR/demo/tank' && echo 0 > /dev/openplc/ix/0.3 && rm -f '$ADVISOR_STATE' &&
       { python3 plant.py --io devfs > /tmp/video-plant.log 2>&1 & p1=\$!;
         python3 web.py --io devfs --port '$WEB_PORT' > /tmp/video-web.log 2>&1 & p2=\$!;
-        sleep '$HOLD_S'; kill \$p1 \$p2; wait; echo 'plant.py and web.py stopped'; }" \
+        ( cd ../advisor && exec on -u '$OPENPLC_ADVISOR_ID' python3 advisor.py --mode rule --count 0 ) \
+          > /tmp/video-advisor.log 2>&1 & p3=\$!; echo \$p3 > /tmp/video-advisor.pid;
+        sleep '$HOLD_S'; kill \$p1 \$p2 \$p3 2>/dev/null; wait; echo 'plant.py, web.py and the advisor stopped'; }" \
       | qnx_root > "$work/tank" 2>&1 &
     tank_pid=$!
     lp=QNX_LOCAL_$WEB_PORT
@@ -105,6 +115,29 @@ checks=0
       page_pid=
       cat "$work/page"
       for s in "QNX qnxqemu 8.0.0" "/dev/openplc" "plc=RUNNING" "plc_main"; do seen tank-term "$s"; done
+      if curl -fsS "http://127.0.0.1:${!lp}/api/tank" | python3 -c 'import json, sys
+a = json.load(sys.stdin)["advisor"]
+sys.exit(0 if a and a["text"].get("en") and a["text"].get("ms") else 1)'; then
+        echo "PASS the page API carries the advisor sentence in English and Malay"
+      else
+        echo "FAIL the page API has no advisor sentence"; checks=1
+      fi
+      python3 "$REPO_ROOT/scripts/video-page.py" "http://127.0.0.1:${!lp}/" "$OUT/tank-page-advisor.webm" \
+        --seconds "$ADVISOR_PAGE_S" --wait-for '#level' --click '[data-lang=en]' > "$work/page" 2>&1 &
+      page_pid=$!
+      sleep 4
+      take advisor-term "$STEPS_DIR/advisor-steps.txt" || rc=$?
+      wait "$page_pid" || { rc=1; cat "$work/page"; }
+      page_pid=
+      cat "$work/page"
+      for s in "uid=1101" "rule en: " "rule ms: " "refused (EACCES)" "plc=RUNNING"; do seen advisor-term "$s"; done
+      if cast_text advisor-term | grep -F "ALLOWED" >/dev/null; then echo "FAIL advisor-term shows a write allowed"; checks=1; fi
+      if curl -fsS "http://127.0.0.1:${!lp}/api/tank" | python3 -c 'import json, sys
+sys.exit(0 if json.load(sys.stdin)["advisor"] is None else 1)'; then
+        echo "PASS after the advisor is killed the page API reads: advisor not running"
+      else
+        echo "FAIL the page API still shows an advisor after the kill"; checks=1
+      fi
     else
       echo "the tank page did not answer"; rc=1
     fi
@@ -113,8 +146,10 @@ checks=0
     cat "$work/tank"
   fi
   echo
-  echo "## leave the runtime restarted (an upload right after kill -9 can hang; ADR 0015)"
+  echo "## leave the runtime restarted (an upload right after kill -9 can hang; ADR 0015), with the usual 0660 bundle"
   printf '%s\n' "openplc-ctl restart >/dev/null && sleep 5 && openplc-ctl status" | qnx_root 2>&1 || rc=$?
+  python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
+    --payload "$work/usual.zip" --hold 5 --every 5 || rc=$?
   echo
   echo "## codelab pages (committed HTML), scrolled"
   for l in en ms; do
@@ -123,10 +158,10 @@ checks=0
   done
   echo
   echo "## terminal takes to mp4"
-  for n in install tank-term; do [ -f "$OUT/$n.cast" ] && { cast_to_mp4 "$n" || rc=$?; }; done
+  for n in install tank-term advisor-term; do [ -f "$OUT/$n.cast" ] && { cast_to_mp4 "$n" || rc=$?; }; done
   echo
   echo "## takes (folder OPENPLC_QNX_RAKAMAN)"
-  for f in install.mp4 tank-term.mp4 tank-page.webm codelab-en.webm codelab-ms.webm; do
+  for f in install.mp4 tank-term.mp4 tank-page.webm advisor-term.mp4 tank-page-advisor.webm codelab-en.webm codelab-ms.webm; do
     if [ -s "$OUT/$f" ]; then
       d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/$f" 2>/dev/null || echo '?')
       wh=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$OUT/$f" 2>/dev/null || echo '?')

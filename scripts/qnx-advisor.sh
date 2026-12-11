@@ -24,25 +24,14 @@ case "$HOLD_S" in ''|*[!0-9]*) die "HOLD_S is whole seconds" ;; esac
 case "$OPENPLC_ADVISOR_ID" in *[!0-9:]*|"") die "OPENPLC_ADVISOR_ID is uid:gid" ;; esac
 case "$OPENPLC_ADVISOR_DEVFS_MODE" in *[!0-7]*|"") die "OPENPLC_ADVISOR_DEVFS_MODE is an octal mode" ;; esac
 ADMIN_FILE=${OPENPLC_QNX_ADMIN_FILE:-$HOME/.local/state/openplc-qnx/runtime-admin.json}
-CONF=$REPO_ROOT/plugins/qnx_resmgr/qnx_resmgr.json
 
 qnx_require_target
 mkdir -p "$RESULTS_QNX"
 log="$RESULTS_QNX/$name.log"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-python3 - "$CONF" "$OPENPLC_ADVISOR_DEVFS_MODE" "$work/qnx_resmgr.json" <<'PY' || die "could not write the advisor conf"
-import json, sys
-conf = json.load(open(sys.argv[1]))
-conf["mode"] = sys.argv[2]
-json.dump(conf, open(sys.argv[3], "w"), indent=2)
-PY
-bundle() {  # bundle CONF OUT
-  python3 "$REPO_ROOT/scripts/payload.py" variant "$REPO_ROOT/demo/tank/payload/program.zip" "$2" \
-    --add "conf/qnx_resmgr.json=$1" --drop conf/modbus_master.json >/dev/null || die "could not make the upload bundle"
-}
-bundle "$work/qnx_resmgr.json" "$work/advisor.zip"
-bundle "$CONF" "$work/usual.zip"
+qnx_tank_bundle "$OPENPLC_ADVISOR_DEVFS_MODE" "$work/advisor.zip" || die "could not make the advisor bundle"
+qnx_tank_bundle "" "$work/usual.zip" || die "could not make the usual bundle"
 
 # scenario_part: the root shell's script. Model settings are exported only when all three are set.
 scenario_part() {
