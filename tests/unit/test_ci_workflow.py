@@ -15,7 +15,7 @@ class CiWorkflowTest(unittest.TestCase):
     def test_runs_the_host_checks(self):
         for needle in ("unittest discover -s tests/unit", "shellcheck -S error",
                        "scripts/fetch-upstream.sh", "scripts/apply-patches.sh",
-                       "tests/host/log-stall.sh"):
+                       "tests/host/log-stall.sh", "UPSTREAM_FILE: patches/v4.4.0.upstream"):
             self.assertIn(needle, self.text)
 
     def test_triggers_and_read_only_token(self):

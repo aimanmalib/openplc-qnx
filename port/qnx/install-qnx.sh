@@ -47,6 +47,9 @@ load_conf() {
   UP_TAG=$(sed -n 's/^tag=//p' "$pin" | head -n 1)
   UP_COMMIT=$(sed -n 's/^commit=//p' "$pin" | head -n 1)
   [ -n "$UP_URL" ] && [ -n "$UP_TAG" ] && [ -n "$UP_COMMIT" ] || fail "UPSTREAM lacks url, tag or commit"
+  # Optional: a folder (next to the pin file) of patches only this tag needs, applied after patches/*.patch.
+  UP_EXTRA=$(sed -n 's/^extra_patches=//p' "$pin" | head -n 1)
+  [ -z "$UP_EXTRA" ] || UP_EXTRA=$(cd "$(dirname "$pin")" && pwd)/$UP_EXTRA
   QNX_RESMGR_SO="$OPENPLC_PORT_DIR/plugins/qnx_resmgr/libqnx_resmgr.so"
   QNX_RESMGR_JSON="$OPENPLC_PORT_DIR/plugins/qnx_resmgr/qnx_resmgr.json"
   export QNX_RESMGR_SO QNX_RESMGR_JSON
@@ -158,6 +161,11 @@ step_patches() {
   say "patches from $OPENPLC_PORT_DIR/patches"
   set -- "$OPENPLC_PORT_DIR"/patches/*.patch
   if [ ! -e "$1" ]; then echo "    none"; return 0; fi
+  if [ -n "$UP_EXTRA" ]; then
+    [ -e "$(set -- "$UP_EXTRA"/*.patch; echo "$1")" ] || fail "no patches in $UP_EXTRA"
+    echo "    and $UP_EXTRA for $UP_TAG"
+    set -- "$@" "$UP_EXTRA"/*.patch
+  fi
   if [ "$DRY" = 0 ]; then
     applied=$(git -C "$OPENPLC_PREFIX" rev-list --count "$UP_TAG..HEAD") \
       || fail "cannot count the patches already applied in $OPENPLC_PREFIX"

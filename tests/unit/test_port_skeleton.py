@@ -58,9 +58,9 @@ class InstallScriptTest(unittest.TestCase):
         self.conf = self.tmp / "test.conf"
         self.conf.write_text(conf)
 
-    def run_install(self, *args):
+    def run_install(self, *args, **extra_env):
         return subprocess.run(["sh", str(PORT / "install-qnx.sh"), *args],
-                              env=env(OPENPLC_QNX_CONF=str(self.conf)),
+                              env=env(OPENPLC_QNX_CONF=str(self.conf), **extra_env),
                               capture_output=True, text=True, timeout=60)
 
     def test_plugins_conf(self):
@@ -186,6 +186,39 @@ class InstallScriptTest(unittest.TestCase):
         self.assertEqual((prefix / "a.txt").read_text(), "one\ntwo\nthree\n")
         self.assertEqual(git("rev-list", "--count", f"{tag}..HEAD").strip(), "2")
         self.assertIn("already applied", self.run_install("--patches").stdout)
+
+    def test_patches_take_another_pin_and_its_extra_folder(self):
+        """OPENPLC_UPSTREAM_FILE (ADR 0034): that pin's tag, patches/*.patch, then its extra_patches folder."""
+        prefix, port, pin_dir = self.tmp / "prefix", self.tmp / "port", self.tmp / "pins"
+        (port / "patches").mkdir(parents=True)
+        (pin_dir / "next").mkdir(parents=True)
+        git = lambda *a, cwd=prefix: subprocess.run(  # noqa: E731
+            ["git", "-c", "user.name=t", "-c", "user.email=t@localhost", *a], cwd=cwd, env=env(),
+            check=True, capture_output=True, text=True).stdout
+        prefix.mkdir()
+        git("init", "-q")
+        (prefix / "a.txt").write_text("one\n")
+        git("add", "a.txt")
+        git("commit", "-q", "-m", "base")
+        git("tag", "v8.8.8")
+        for n, text, out in ((1, "one\ntwo\n", port / "patches"), (2, "one\ntwo\nthree\n", pin_dir / "next")):
+            (prefix / "a.txt").write_text(text)
+            git("commit", "-q", "-am", f"change {n}")
+            git("format-patch", "-q", "--zero-commit", "--start-number", str(n), "-o", str(out), "-1")
+        commit = git("rev-parse", "v8.8.8").strip()
+        git("reset", "-q", "--hard", "v8.8.8")
+        pin = pin_dir / "v8.8.8.upstream"
+        pin.write_text(f"tag=v8.8.8\nurl=file:///nowhere\ncommit={commit}\nextra_patches=next\n")
+        self.conf.write_text(self.conf.read_text() + f"OPENPLC_PORT_DIR={port}\n")
+        r = self.run_install("--patches", OPENPLC_UPSTREAM_FILE=str(pin))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(f"and {pin_dir / 'next'} for v8.8.8", r.stdout)
+        self.assertEqual((prefix / "a.txt").read_text(), "one\ntwo\nthree\n")
+        self.assertEqual(git("rev-list", "--count", "v8.8.8..HEAD").strip(), "2")
+        pin.write_text(pin.read_text().replace("extra_patches=next", "extra_patches=gone"))
+        r = self.run_install("--patches", OPENPLC_UPSTREAM_FILE=str(pin))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no patches in", r.stderr)
 
     def test_refuses_off_target_with_one_line(self):
         if os.uname().sysname == "QNX":

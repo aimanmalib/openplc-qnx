@@ -34,6 +34,14 @@ jobs:
           bash scripts/fetch-upstream.sh
           bash scripts/apply-patches.sh
 
+      - name: The same series applies on upstream v4.4.0 (with patches/v4.4.0)
+        env:
+          UPSTREAM_DIR: ${{ runner.temp }}/upstream-v4.4.0
+          UPSTREAM_FILE: patches/v4.4.0.upstream
+        run: |
+          bash scripts/fetch-upstream.sh
+          bash scripts/apply-patches.sh
+
       - name: Logger never blocks on a stalled connection (patch 0009, host build)
         env:
           UPSTREAM_DIR: ${{ runner.temp }}/upstream

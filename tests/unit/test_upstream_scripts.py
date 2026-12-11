@@ -142,6 +142,58 @@ class ApplyPatchesTest(UpstreamFixture):
         self.assertEqual(r.returncode, 0, r.stderr)
 
 
+class ExtraPatchesTest(UpstreamFixture):
+    """A pin file's extra_patches folder, next to the pin, goes after PATCH_DIR (ADR 0034)."""
+
+    def setUp(self):
+        super().setUp()
+        self.assertEqual(run("fetch-upstream.sh", env=self.env()).returncode, 0)
+        self.make_patch("0001-a", "return 0", "return 1")
+        work = self.tmp / "work-extra"
+        git(self.tmp, "clone", "-q", str(self.src), str(work))
+        (work / "extra.c").write_text("int extra;\n")
+        git(work, "add", "extra.c")
+        git(work, "commit", "-q", "-m", "fix: extra")
+        (self.tmp / "next").mkdir()
+        git(work, "format-patch", "-q", "--start-number", "2", "-1", "-o", str(self.tmp / "next"))
+
+    def test_extra_folder_applies_after_the_series(self):
+        self.pin.write_text(self.pin.read_text() + "extra_patches=next\n")
+        r = run("apply-patches.sh", env=self.env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("2 patches applied", r.stdout)
+        self.assertIn("return 1", (self.checkout / "core.c").read_text())
+        self.assertTrue((self.checkout / "extra.c").exists())
+
+    def test_without_the_key_the_folder_is_ignored(self):
+        r = run("apply-patches.sh", env=self.env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("1 patches applied", r.stdout)
+        self.assertFalse((self.checkout / "extra.c").exists())
+
+    def test_missing_folder_fails(self):
+        self.pin.write_text(self.pin.read_text() + "extra_patches=gone\n")
+        r = run("apply-patches.sh", env=self.env())
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no patches in", r.stderr)
+
+
+class NextPinTest(unittest.TestCase):
+    """patches/v4.4.0.upstream: another tag than UPSTREAM, and its extra folder holds patches."""
+
+    def test_next_pin(self):
+        pins = {}
+        for name in ("UPSTREAM", "patches/v4.4.0.upstream"):
+            text = (REPO / name).read_text(encoding="utf-8")
+            pins[name] = dict(line.split("=", 1) for line in text.splitlines() if "=" in line and not line.startswith("#"))
+        nxt = pins["patches/v4.4.0.upstream"]
+        self.assertEqual(nxt["tag"], "v4.4.0")
+        self.assertRegex(nxt["commit"], r"^[0-9a-f]{40}$")
+        self.assertNotEqual(nxt["tag"], pins["UPSTREAM"]["tag"])
+        self.assertNotIn("extra_patches", pins["UPSTREAM"])
+        self.assertTrue(sorted((REPO / "patches" / nxt["extra_patches"]).glob("*.patch")))
+
+
 class SasaranTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="openplc-qnx-test-"))
