@@ -1,0 +1,7 @@
+# The same patch series on the next upstream release, for scripts/qnx-upstream-next.sh (ADR 0034).
+# The project stays pinned to UPSTREAM (v4.3.2); this file only drives that side-by-side check.
+tag=v4.4.0
+url=https://github.com/Autonomy-Logic/openplc-runtime.git
+commit=4bae93003c001e04c1116d1149bdfac87add184a
+tag_object=d8a48b7087921c864261997400a4cec3c3c1369e
+license=GPL-3.0-only

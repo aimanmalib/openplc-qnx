@@ -11,6 +11,10 @@
 #                                    supervisor restarts it on the same PLC core, then run T3
 #                                    against that core (ADR 0032). Writes results/qnx/T3-after-kill.*
 #                                    and leaves results/status-port.md alone.
+#   UPSTREAM_FILE=patches/v4.4.0.upstream T3_SUFFIX=-v4.4.0 scripts/qnx-t3.sh
+#                                    the same test against a runtime built from another upstream
+#                                    pin (scripts/qnx-upstream-next.sh, ADR 0034); writes
+#                                    results/qnx/T3-v4.4.0.* and leaves results/status-port.md alone.
 #
 # The lab admin comes from OPENPLC_QNX_ADMIN_FILE (default ~/.local/state/openplc-qnx/runtime-admin.json,
 # created by scripts/qnx-check.sh), so the runtime keeps its users. See scripts/lib-qnx.sh for the rest.
@@ -23,6 +27,13 @@ ADMIN_FILE=${OPENPLC_QNX_ADMIN_FILE:-$HOME/.local/state/openplc-qnx/runtime-admi
 PAYLOAD=${PAYLOAD:-$REPO_ROOT/demo/tank/payload/program.zip}
 AFTER_KILL=${AFTER_KILL:-0}
 case "$AFTER_KILL" in 0) suffix= ;; 1) suffix=-after-kill ;; *) die "AFTER_KILL is 0 or 1" ;; esac
+title=${suffix:+, after kill -9 of the REST server}
+if [ -n "${T3_SUFFIX:-}" ]; then
+  case "$T3_SUFFIX" in -*[!A-Za-z0-9._-]*|-) die "T3_SUFFIX is '-' then letters, digits, '.', '_' or '-'" ;; -*) ;;
+    *) die "T3_SUFFIX starts with '-'" ;; esac
+  suffix=$suffix$T3_SUFFIX
+  title="$title, upstream $(upstream_get tag)"
+fi
 PLANT_PORT=5020
 STUB=/tmp/openplc-plant-stub
 
@@ -84,10 +95,10 @@ echo "tail -n 80 '$OPENPLC_LOG_FILE'" | qnx_root > "$work/runtime.log" 2>&1 || t
 [ -s "$work/t3.json" ] || die "t3.py wrote no results (see $log)"
 cp "$work/t3.json" "$RESULTS_QNX/T3$suffix.json"
 python3 "$REPO_ROOT/scripts/t3report.py" --results "$work/t3.json" \
-  --title "T3 end-to-end on the QNX target (QSTI in QEMU)${suffix:+, after kill -9 of the REST server}" \
+  --title "T3 end-to-end on the QNX target (QSTI in QEMU)$title" \
   --uname "$(qnx_ssh 'uname -a' | tr -d '\r')" \
   --upstream "$(upstream_get tag) $(upstream_get commit)" --repo "$(git -C "$REPO_ROOT" rev-parse HEAD)" \
   --runtime-log "$work/runtime.log" > "$report"
-[ "$AFTER_KILL" = 1 ] || python3 "$REPO_ROOT/scripts/status-port.py" --t3 "$RESULTS_QNX/T3.json"
+[ -n "$suffix" ] || python3 "$REPO_ROOT/scripts/status-port.py" --t3 "$RESULTS_QNX/T3.json"
 echo "wrote $report, $RESULTS_QNX/T3$suffix.json and $log"
 grep -q '^exit=0$' "$log"

@@ -20,7 +20,7 @@
 # questions. A failure stops with one sentence naming the cause.
 #
 # Settings: openplc-qnx.conf next to this script (or OPENPLC_QNX_CONF). The pinned tag and
-# commit come from UPSTREAM at the repository root.
+# commit come from UPSTREAM at the repository root (or OPENPLC_UPSTREAM_FILE).
 #
 # Every step was first run by hand on the QSTI; results/qnx/ holds the logs.
 set -eu
@@ -40,10 +40,12 @@ load_conf() {
   [ -r "$CONF" ] || fail "settings file not found: $CONF"
   # shellcheck source=/dev/null
   . "$CONF"
-  [ -r "$ROOT/UPSTREAM" ] || fail "UPSTREAM pin file not found in $ROOT"
-  UP_URL=$(sed -n 's/^url=//p' "$ROOT/UPSTREAM" | head -n 1)
-  UP_TAG=$(sed -n 's/^tag=//p' "$ROOT/UPSTREAM" | head -n 1)
-  UP_COMMIT=$(sed -n 's/^commit=//p' "$ROOT/UPSTREAM" | head -n 1)
+  # OPENPLC_UPSTREAM_FILE picks another pin file (scripts/qnx-upstream-next.sh, ADR 0034).
+  pin=${OPENPLC_UPSTREAM_FILE:-$ROOT/UPSTREAM}
+  [ -r "$pin" ] || fail "UPSTREAM pin file not found: $pin"
+  UP_URL=$(sed -n 's/^url=//p' "$pin" | head -n 1)
+  UP_TAG=$(sed -n 's/^tag=//p' "$pin" | head -n 1)
+  UP_COMMIT=$(sed -n 's/^commit=//p' "$pin" | head -n 1)
   [ -n "$UP_URL" ] && [ -n "$UP_TAG" ] && [ -n "$UP_COMMIT" ] || fail "UPSTREAM lacks url, tag or commit"
   QNX_RESMGR_SO="$OPENPLC_PORT_DIR/plugins/qnx_resmgr/libqnx_resmgr.so"
   QNX_RESMGR_JSON="$OPENPLC_PORT_DIR/plugins/qnx_resmgr/qnx_resmgr.json"
