@@ -111,7 +111,7 @@ ctl_watchdog() {
   mkdir -p "$OPENPLC_WD_STATE_DIR" || fail "could not create $OPENPLC_WD_STATE_DIR"
   set -- -n "$OPENPLC_WD_NAME" -t "$OPENPLC_WD_TICK_MS" -m "$OPENPLC_WD_MISSES" \
     -s "$OPENPLC_WD_STATE_DIR/state.json" -p "$OPENPLC_WD_PRIORITY"
-  [ "${OPENPLC_WD_KILL:-no}" = yes ] && set -- "$@" -k
+  if [ "${OPENPLC_WD_KILL:-no}" = yes ]; then set -- "$@" -k; fi
   mkdir -p "$OPENPLC_STATE_DIR"
   # As for the server: `on` does not pass a signal on, so the watchdog writes its own pid and reload
   # ends it by that pid (an old one left running would keep the name, and the new one could not attach).
@@ -135,12 +135,12 @@ stop_watchdog() {
   live=""
   for pid in $pids; do
     case "$pid" in *[!0-9]*) continue ;; esac
-    kill -TERM "$pid" 2>/dev/null && live="$live $pid"
+    if kill -TERM "$pid" 2>/dev/null; then live="$live $pid"; fi
   done
   i=0
   for pid in $live; do
     while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 10 ]; do sleep 1; i=$((i + 1)); done
-    kill -0 "$pid" 2>/dev/null && kill -KILL "$pid"
+    if kill -0 "$pid" 2>/dev/null; then kill -KILL "$pid" 2>/dev/null || true; fi
   done
   rm -f "$WD_PIDFILE"
 }
@@ -160,7 +160,7 @@ ctl_reload() {
     done
     i=0
     while supervisor_up && [ "$i" -lt 15 ]; do sleep 1; i=$((i + 1)); done
-    supervisor_up && fail "slm $OPENPLC_SLM_DEV did not end"
+    if supervisor_up; then fail "slm $OPENPLC_SLM_DEV did not end"; fi
   fi
   stop_watchdog
   ctl_start
