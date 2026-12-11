@@ -1,3 +1,7 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: cedb3356deb9398f55e7cd64941d861610a9030a
+# utc: 2026-12-11T04:39:27Z
 /tmp/openplc-qnx-tests/pylib/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
 The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
 
@@ -36,7 +40,7 @@ request = <SubRequest 'modbus_slave' for <Function test_get_sba_access_details_b
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
-fake_sba = <MagicMock id='269600513328'>
+fake_sba = <MagicMock id='240292551984'>
 
     @pytest.fixture
     def modbus_slave(fake_device_config, fake_sba):
@@ -72,7 +76,7 @@ request = <SubRequest 'modbus_slave' for <Function test_get_sba_access_details_w
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
-fake_sba = <MagicMock id='269609026624'>
+fake_sba = <MagicMock id='240302015552'>
 
     @pytest.fixture
     def modbus_slave(fake_device_config, fake_sba):
@@ -108,7 +112,7 @@ request = <SubRequest 'modbus_slave' for <Function test_connect_with_retry_succe
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
-fake_sba = <MagicMock id='269609038048'>
+fake_sba = <MagicMock id='240302026976'>
 
     @pytest.fixture
     def modbus_slave(fake_device_config, fake_sba):
@@ -144,7 +148,7 @@ request = <SubRequest 'modbus_slave' for <Function test_connect_with_retry_stops
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
-fake_sba = <MagicMock id='269609442944'>
+fake_sba = <MagicMock id='240301579904'>
 
     @pytest.fixture
     def modbus_slave(fake_device_config, fake_sba):
@@ -180,7 +184,7 @@ request = <SubRequest 'modbus_slave' for <Function test_update_iec_buffer_from_m
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
-fake_sba = <MagicMock id='269603556384'>
+fake_sba = <MagicMock id='240301788192'>
 
     @pytest.fixture
     def modbus_slave(fake_device_config, fake_sba):
@@ -216,7 +220,7 @@ request = <SubRequest 'modbus_slave' for <Function test_update_iec_buffer_from_m
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
-fake_sba = <MagicMock id='269603567808'>
+fake_sba = <MagicMock id='240301799616'>
 
     @pytest.fixture
     def modbus_slave(fake_device_config, fake_sba):
@@ -252,7 +256,7 @@ request = <SubRequest 'modbus_slave' for <Function test_read_data_for_modbus_wri
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
-fake_sba = <MagicMock id='269603661408'>
+fake_sba = <MagicMock id='240295765600'>
 
     @pytest.fixture
     def modbus_slave(fake_device_config, fake_sba):
@@ -288,7 +292,7 @@ request = <SubRequest 'modbus_slave' for <Function test_read_data_for_modbus_wri
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
-fake_sba = <MagicMock id='269603804160'>
+fake_sba = <MagicMock id='240296580096'>
 
     @pytest.fixture
     def modbus_slave(fake_device_config, fake_sba):
@@ -324,7 +328,7 @@ request = <SubRequest 'modbus_slave' for <Function test_ensure_connection_uses_e
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
-fake_sba = <MagicMock id='269601866144'>
+fake_sba = <MagicMock id='240294511008'>
 
     @pytest.fixture
     def modbus_slave(fake_device_config, fake_sba):
@@ -360,7 +364,7 @@ request = <SubRequest 'modbus_slave' for <Function test_ensure_connection_reconn
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 fake_device_config = namespace(name='TestDevice', host='127.0.0.1', port=1502, timeout_ms=2000, cycle_time_ms=100, io_points=[])
-fake_sba = <MagicMock id='269601877568'>
+fake_sba = <MagicMock id='240294522432'>
 
     @pytest.fixture
     def modbus_slave(fake_device_config, fake_sba):
@@ -373,7 +377,7 @@ tests/pytest/modbus_master/conftest.py:52: TypeError
 =================================== FAILURES ===================================
 ______________ test_session_file_is_not_written_through_a_symlink ______________
 
-run_dir = PosixPath('/tmp/edoguehnxklx')
+run_dir = PosixPath('/tmp/edogahx0ch25')
 
     def test_session_file_is_not_written_through_a_symlink(run_dir: Path) -> None:
         manager = _manager(run_dir)
@@ -384,8 +388,8 @@ run_dir = PosixPath('/tmp/edoguehnxklx')
 tests/pytest/discovery/test_etherdog_manager.py:137: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = PosixPath('/tmp/edoguehnxklx/etherdog.json')
-target = PosixPath('/tmp/edoguehnxklx/elsewhere'), target_is_directory = False
+self = PosixPath('/tmp/edogahx0ch25/etherdog.json')
+target = PosixPath('/tmp/edogahx0ch25/elsewhere'), target_is_directory = False
 
     def symlink_to(self, target, target_is_directory=False):
         """
@@ -393,12 +397,12 @@ target = PosixPath('/tmp/edoguehnxklx/elsewhere'), target_is_directory = False
         Note the order of arguments (link, target) is the reverse of os.symlink.
         """
 >       os.symlink(target, self, target_is_directory)
-E       OSError: [Errno 89] Function not implemented: '/tmp/edoguehnxklx/elsewhere' -> '/tmp/edoguehnxklx/etherdog.json'
+E       OSError: [Errno 89] Function not implemented: '/tmp/edogahx0ch25/elsewhere' -> '/tmp/edogahx0ch25/etherdog.json'
 
 /usr/lib/python3.14/pathlib/__init__.py:1218: OSError
 _______________________ test_leftover_etherdog_is_killed _______________________
 
-run_dir = PosixPath('/tmp/edogzq05lv85')
+run_dir = PosixPath('/tmp/edogg1htxwv4')
 
     def test_leftover_etherdog_is_killed(run_dir: Path) -> None:
         binary = run_dir / "etherdog-bin"
@@ -407,17 +411,17 @@ run_dir = PosixPath('/tmp/edogzq05lv85')
         try:
             manager = EtherDogManager(binary=str(binary), run_dir=run_dir)
 >           assert etherdog_manager._processes_running(str(binary)) == [leftover.pid]
-E           assert [] == [113930273]
+E           assert [] == [116117537]
 E             
-E             Right contains one more item: 113930273
+E             Right contains one more item: 116117537
 E             Use -v to get more diff
 
 tests/pytest/discovery/test_etherdog_manager.py:169: AssertionError
 ______________________________ test_init_success _______________________________
 
-mock_cfg = <MagicMock name='ModbusMasterConfig' id='269594338240'>
-mock_buf = <MagicMock name='SafeBufferAccess' id='269594338912'>
-mock_extract = <MagicMock name='safe_extract_runtime_args_from_capsule' id='269594339584'>
+mock_cfg = <MagicMock name='ModbusMasterConfig' id='240286720960'>
+mock_buf = <MagicMock name='SafeBufferAccess' id='240286721632'>
+mock_extract = <MagicMock name='safe_extract_runtime_args_from_capsule' id='240286722304'>
 
     @patch(f"{MODULE}.safe_extract_runtime_args_from_capsule")
     @patch(f"{MODULE}.SafeBufferAccess")
@@ -446,7 +450,7 @@ mock_extract = <MagicMock name='safe_extract_runtime_args_from_capsule' id='2695
 tests/pytest/modbus_master/test_modbus_master_plugin.py:51: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <MagicMock name='SafeBufferAccess' id='269594338912'>
+self = <MagicMock name='SafeBufferAccess' id='240286721632'>
 
     def assert_called_once(self):
         """assert that the mock was called only once.
@@ -461,12 +465,12 @@ E           AssertionError: Expected 'SafeBufferAccess' to have been called once
 
 /usr/lib/python3.14/unittest/mock.py:964: AssertionError
 ----------------------------- Captured stdout call -----------------------------
-[2026-12-11 04:33:00] [INFO] [MODBUS_MASTER] Initializing...
-[2026-12-11 04:33:00] [WARN] [MODBUS_MASTER] SafeLoggingAccess not valid: log_info function pointer is NULL. Falling back to print().
-[2026-12-11 04:33:00] [INFO] [MODBUS_MASTER] Runtime arguments extracted successfully
+[2026-12-11 04:40:59] [INFO] [MODBUS_MASTER] Initializing...
+[2026-12-11 04:40:59] [WARN] [MODBUS_MASTER] SafeLoggingAccess not valid: log_info function pointer is NULL. Falling back to print().
+[2026-12-11 04:40:59] [INFO] [MODBUS_MASTER] Runtime arguments extracted successfully
 ___________________________ test_start_loop_success ____________________________
 
-mock_device_class = <MagicMock name='ModbusSlaveDevice' id='269594341600'>
+mock_device_class = <MagicMock name='ModbusSlaveDevice' id='240286724320'>
 
     @patch(f"{MODULE}.ModbusSlaveDevice")
     def test_start_loop_success(mock_device_class):
@@ -495,8 +499,8 @@ E       assert False is True
 
 tests/pytest/modbus_master/test_modbus_master_plugin.py:90: AssertionError
 ----------------------------- Captured stdout call -----------------------------
-[2026-12-11 04:33:00] [INFO] [MODBUS_MASTER] Starting main loop...
-[2026-12-11 04:33:00] [ERROR] [MODBUS_MASTER] Plugin not properly initialized
+[2026-12-11 04:40:59] [INFO] [MODBUS_MASTER] Starting main loop...
+[2026-12-11 04:40:59] [ERROR] [MODBUS_MASTER] Plugin not properly initialized
 ____________________________ test_stop_loop_success ____________________________
 
     def test_stop_loop_success():
@@ -511,14 +515,14 @@ E       assert False is True
 
 tests/pytest/modbus_master/test_modbus_master_plugin.py:116: AssertionError
 ----------------------------- Captured stdout call -----------------------------
-[2026-12-11 04:33:00] [INFO] [MODBUS_MASTER] Stopping main loop...
-[2026-12-11 04:33:00] [ERROR] [MODBUS_MASTER] Thread <MagicMock name='T1.name' id='269600507952'> did not stop within timeout
-[2026-12-11 04:33:00] [ERROR] [MODBUS_MASTER] Thread <MagicMock name='T2.name' id='269600510304'> did not stop within timeout
-[2026-12-11 04:33:00] [INFO] [MODBUS_MASTER] Main loop stopped
+[2026-12-11 04:40:59] [INFO] [MODBUS_MASTER] Stopping main loop...
+[2026-12-11 04:40:59] [ERROR] [MODBUS_MASTER] Thread <MagicMock name='T1.name' id='240292546608'> did not stop within timeout
+[2026-12-11 04:40:59] [ERROR] [MODBUS_MASTER] Thread <MagicMock name='T2.name' id='240292548960'> did not stop within timeout
+[2026-12-11 04:40:59] [INFO] [MODBUS_MASTER] Main loop stopped
 __________________________ test_datablock_invalid_sba __________________________
 
-runtime_args_invalid = <test_openplc_input_registers_datablock.runtime_args_invalid.<locals>.BadRuntimeArgs object at 0x3ec5e2ecf0>
-capfd = <_pytest.capture.CaptureFixture object at 0x3ec5e2f770>
+runtime_args_invalid = <test_openplc_input_registers_datablock.runtime_args_invalid.<locals>.BadRuntimeArgs object at 0x37f30facf0>
+capfd = <_pytest.capture.CaptureFixture object at 0x37f30fb770>
 
     def test_datablock_invalid_sba(runtime_args_invalid, capfd):
         # constructing with invalid runtime args should produce a warning and mark SBA invalid
@@ -531,7 +535,7 @@ E       AssertionError: assert 'Warning' in ''
 tests/pytest/modbus_slave/test_openplc_input_registers_datablock.py:131: AssertionError
 ____________________________ test_read_zero_length _____________________________
 
-runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x3ec5e2eba0>
+runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x37f30faba0>
 
     def test_read_zero_length(runtime_args):
         db = OpenPLCInputRegistersDataBlock(runtime_args, num_registers=4)
@@ -547,7 +551,7 @@ core/src/drivers/plugins/python/shared/safe_buffer_access_refactored.py:92: in a
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <shared.mutex_manager.MutexManager object at 0x3ec5f5e990>
+self = <shared.mutex_manager.MutexManager object at 0x37f2c5e990>
 
     def acquire(self) -> bool:
         """
@@ -602,5 +606,5 @@ ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_read_data_for
 ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_read_data_for_modbus_write_word
 ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_ensure_connection_uses_existing
 ERROR tests/pytest/modbus_master/test_modbus_slave_device.py::test_ensure_connection_reconnects
-7 failed, 439 passed, 16 skipped, 123 warnings, 10 errors in 217.63s (0:03:37)
+7 failed, 439 passed, 16 skipped, 123 warnings, 10 errors in 206.97s (0:03:26)
 exit=1
