@@ -49,6 +49,11 @@ First complete version, built for the QNX Global Hackathon 2026. Upstream: OpenP
 
 ### Fixed
 
+- A REST STOP now stops the PLC when the program enables the Modbus server plugin. `qnx_resmgr` was the
+  last row of `plugins.conf`, so its stop, which disarms the scan watchdog, came after `modbus_slave`'s;
+  the watchdog tripped and the core restarted `RUNNING`. The installer lists `qnx_resmgr` first, also in an
+  existing file (ADR 0046). 9 of 9 checks on the target, before and after `kill -9` of the REST server
+  (`results/qnx/upload-selepas-kill.log`, `scripts/qnx-upload-after-kill.sh`).
 - Target log headers no longer say `(working tree modified)` when the only change is the log being
   written, and the raw T1/T2 logs start with the QNX header like every other target log. The advisor, the compatibility matrix and the T1/T2 suites were run again against the
   service as user 1100 with the same results (`results/qnx/advisor-nonroot.log`, `compat.log`, `T1.md`, `T2.md`).

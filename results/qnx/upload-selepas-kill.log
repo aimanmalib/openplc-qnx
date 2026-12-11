@@ -1,0 +1,28 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: ee54b6380c9524fd5c97c7c23712bfac6120add7
+# utc: 2026-12-11T23:16:46Z
+# Upload after kill -9 of the REST server (ADR 0015 item 4, ADR 0032). States only, no times.
+# Educational prototype, not for controlling real machinery.
+
+## install the committed tree, restart the runtime
+==> start at boot: add the slm supervisor block in /usr/etc/startup/post_startup.sh
+==> done. Next: sudo openplc-ctl start, then open https://<guest>:8443
+stopped
+started (pid 315764769); https://<guest>:8443
+PASS before the kill: the upload compiled and the PLC reads RUNNING
+PASS REST stop-plc on the first core: status STATUS:STOPPED
+PASS REST start-plc on the first core: status STATUS:RUNNING
+
+## kill -9 of the REST server
+PASS slm restarted the REST server (pid 315764769 -> 316518437)
+PASS the new server reattached to the same plc_main (315818019 )
+
+## on the reattached core: upload, then stop and start through the REST API
+PASS upload after the kill: the upload compiled and the PLC reads RUNNING
+PASS REST stop-plc on the reattached core: status STATUS:STOPPED
+PASS REST start-plc on the reattached core: status STATUS:RUNNING
+PASS the scan watchdog did not trip on the stops (trip count 0)
+
+exit=0
+result: 9 of 9 checks passed

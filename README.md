@@ -98,7 +98,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e1"></a>E1 | The target is QNX 8.0.0 on x86_64; QNX clang, Python and apk-tools are on the target | [g0-inventori.log](results/qnx/g0-inventori.log) |
 | <a name="e2"></a>E2 | Upstream C++ host tests: 6 of 6 | [T1.md](results/qnx/T1.md) |
 | <a name="e3"></a>E3 | Upstream pytest suites: 466 of 489 applicable; each failure has a written reason | [T2.md](results/qnx/T2.md), [`test-exceptions.json`](port/qnx/test-exceptions.json) |
-| <a name="e4"></a>E4 | End-to-end: 21 of 21 steps; again 21 of 21 on the same PLC core after `kill -9` of the REST server | [T3.md](results/qnx/T3.md), [T3.log](results/qnx/T3.log), [T3-after-kill.md](results/qnx/T3-after-kill.md) |
+| <a name="e4"></a>E4 | End-to-end: 21 of 21 steps; again 21 of 21 on the same PLC core after `kill -9` of the REST server; a REST stop and start on both cores without a watchdog trip, 9 of 9 | [T3.md](results/qnx/T3.md), [T3.log](results/qnx/T3.log), [T3-after-kill.md](results/qnx/T3-after-kill.md), [upload-selepas-kill.log](results/qnx/upload-selepas-kill.log) |
 | <a name="e5"></a>E5 | 30 minute run: every status read `RUNNING`, no watchdog fault | [T4.log](results/qnx/T4.log) |
 | <a name="e6"></a>E6 | The English codelab's commands, run in order on a fresh image, end with the tank running | [T5.log](results/qnx/T5.log) |
 | <a name="e7"></a>E7 | The installer on a fresh image; `slm` restarts the server after `kill -9` and starts it after a reboot | [install-bersih.log](results/qnx/install-bersih.log) |
