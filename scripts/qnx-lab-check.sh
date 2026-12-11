@@ -7,7 +7,7 @@
 # Steps: copy the committed tree to the target and install it (the copy replaces the port directory and
 # with it the built openplc-wd), reload the supervisor, upload the tank program with /dev/openplc on and
 # the Modbus master dropped, then run demo/tank/tests/lab-check.sh as root: `openplc-ctl check tank` in
-# English and Malay, and two controls that must FAIL (a step that wants the wrong output; the plant
+# English and Malay, and two controls the checker must refuse (a step that wants the wrong output; the plant
 # simulator writing the level while the checker runs).
 # Env: HOLD_S (RUNNING hold after upload, default 10), OPENPLC_QNX_ADMIN_FILE (see scripts/qnx-check.sh).
 # Educational prototype, not for controlling real machinery.

@@ -45,8 +45,10 @@ read the outputs without Modbus, a simulator or the web page.
 ## Consequences
 
 - `scripts/qnx-lab-check.sh` records `results/qnx/check-tank.log` on the target: the English and
-  Malay runs, a lab file with one wrong expectation (one FAIL with want/got, the rest PASS) and the
-  plant simulator writing during a check (FAIL that names it, then PASS once it stops).
+  Malay runs, a lab file with one wrong expectation (one step not passed with want/got, the rest
+  PASS) and the plant simulator writing during a check (the steps not passed name it, then PASS once
+  it stops). The two controls are meant to be refused, so the log lists their refused steps as
+  "expected, not passed"; FAIL in that log only means the target script found a real fault.
 - Writing inputs needs root while `/dev/openplc` is mode 0660; the checker says so when a write is
   refused. The codelab runs it as root, like the other target steps.
 - A lab that needs analogue outputs or timed behaviour (a delay timer) needs a new step key; the
