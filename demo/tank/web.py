@@ -4,7 +4,8 @@
 
 One page, no outside assets: page.html with the text from teks.json and the marks from program.json.
   GET  /           the page
-  GET  /api/tank   {"level", "stop", "pump", "alarm", "runtime"}; null where a source does not answer
+  GET  /api/tank   {"level", "stop", "pump", "alarm", "runtime", "advisor"}; null where a source does not answer
+                   ("advisor" = the latest look of demo/advisor/advisor.py from tank.toml [advisor].state_file)
   POST /api/stop   {"on": true|false} sets the stop input (simulated, %IX0.3)
 Settings: tank.toml [web]. Runtime status: /dev/openplc/status (devfs) or the REST API, logging in with
 OPENPLC_USER / OPENPLC_PASSWORD from the environment (without them the status shows "no answer").
@@ -16,6 +17,7 @@ import ssl
 import threading
 import time
 import urllib.error
+from pathlib import Path
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -27,9 +29,10 @@ HERE = tankio.HERE
 def page_config(settings):
     program = json.loads((HERE / "program.json").read_text())
     marks = {k: v["value"] for k, v in program["thresholds"].items()}
-    web = settings["web"]
+    web, adv = settings["web"], settings["advisor"]
     return {"poll_ms": web["poll_ms"], "default_lang": web["default_lang"],
             "max_level": settings["plant"]["max_level"],
+            "advisor": {"check": adv["check_keys"], "alarm": adv["alarm_keys"]},
             "marks": {"low": marks["LOW_LEVEL"], "high": marks["HIGH_LEVEL"], "alarm": marks["ALARM_LEVEL"]}}
 
 
@@ -81,14 +84,36 @@ class RuntimeStatus:
             time.sleep(self.every_s)
 
 
-def tank_state(io, runtime):
+ADVISOR_TEXT_MAX = 600  # characters per sentence shown; a longer model answer is cut
+
+
+def advisor_state(conf, now=None):
+    """{"key", "text": {lang: sentence}, "source": {lang: "rule"|"model"}} from the advisor's state file,
+    or None when there is no file, it does not parse, or its look is older than conf["stale_s"]."""
+    if not conf.get("state_file"):
+        return None
+    try:
+        rec = json.loads(Path(conf["state_file"]).read_text(encoding="utf-8"))
+        age = (time.time() if now is None else now) - float(rec["at"])
+        text, source = rec["text"], rec.get("source") or {}
+        if abs(age) > conf["stale_s"] or not isinstance(text, dict) or not isinstance(source, dict):
+            return None
+        return {"key": str(rec["key"]),
+                "text": {str(k): str(v)[:ADVISOR_TEXT_MAX] for k, v in text.items()},
+                "source": {str(k): "model" if v == "model" else "rule" for k, v in source.items()}}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def tank_state(io, runtime, advisor_conf=None):
     outputs = io.read_outputs() or {}
     status = io.runtime_status() if hasattr(io, "runtime_status") else runtime.value if runtime else None
     return {"level": io.read_level(), "stop": io.read_stop(), "pump": outputs.get("pump"),
-            "alarm": outputs.get("alarm"), "runtime": status}
+            "alarm": outputs.get("alarm"), "runtime": status,
+            "advisor": advisor_state(advisor_conf) if advisor_conf else None}
 
 
-def make_handler(io, page, runtime=None):
+def make_handler(io, page, runtime=None, advisor_conf=None):
     class Handler(BaseHTTPRequestHandler):
         server_version = "tank-web"
 
@@ -109,7 +134,7 @@ def make_handler(io, page, runtime=None):
             if self.path in ("/", "/index.html"):
                 self._send(200, page, "text/html; charset=utf-8")
             elif self.path == "/api/tank":
-                self._json(200, tank_state(io, runtime))
+                self._json(200, tank_state(io, runtime, advisor_conf))
             else:
                 self._json(404, {"error": "not found"})
 
@@ -164,7 +189,8 @@ def main(argv=None):
         runtime = RuntimeStatus(web["runtime_url"], os.environ.get("OPENPLC_USER"),
                                 os.environ.get("OPENPLC_PASSWORD"), web["status_every_s"])
         threading.Thread(target=runtime.loop, daemon=True).start()
-    server = ThreadingHTTPServer((web["host"], web["port"]), make_handler(io, render_page(settings), runtime))
+    server = ThreadingHTTPServer((web["host"], web["port"]), make_handler(io, render_page(settings), runtime,
+                                                                      settings["advisor"]))
     print(f"web: http://{web['host']}:{web['port']}/ io={args.io}", flush=True)
     try:
         server.serve_forever()

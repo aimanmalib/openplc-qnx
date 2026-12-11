@@ -16,6 +16,9 @@ Two ways to word the explanation:
   python3 advisor.py --count 3                 # three looks, interval from advisor.toml
   python3 advisor.py --mode rule --count 0     # forever, rules only
   python3 advisor.py --probe-write             # try to open pump and stop input for writing; expect EACCES
+
+Each look is also written to the state file named in tank.toml [advisor] (outside /dev/openplc), so the
+tank page can show it. That file is the advisor's only write.
 """
 import argparse
 import errno
@@ -185,21 +188,52 @@ def probe_write(dev, names=("pump", "stop_input")):
     return out
 
 
-def look(n, dev, cfg, text, mode, mc, prev_level, out=print, opener=urllib.request.urlopen):
-    """One look: a state line, then per language a rule line and (model mode) a model line."""
+def state_path(path, devfs_root):
+    """The state file as a Path, or None when unset. Refused inside the devfs root: the advisor writes nothing there."""
+    if not path:
+        return None
+    path, root = Path(os.path.abspath(path)), Path(os.path.abspath(devfs_root))
+    if path == root or root in path.parents:
+        raise ValueError(f"state file {path} is inside {root}; the advisor only reads there")
+    return path
+
+
+def publish(path, record):
+    """Write one look to path: a new file next to it, then a rename, so a reader never sees half a record."""
+    tmp = path.with_name(f".{path.name}.{os.getpid()}")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(tmp, flags, 0o644)
+    except FileExistsError:
+        os.unlink(tmp)
+        fd = os.open(tmp, flags, 0o644)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(record, fh, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def look(n, dev, cfg, text, mode, mc, prev_level, out=print, opener=urllib.request.urlopen, record=None):
+    """One look: a state line, then per language a rule line and (model mode) a model line.
+    record, when given, receives {"at", "key", "mode", "text": {lang: sentence}, "source": {lang: rule|model}}."""
     snap = dev.snapshot()
     key = classify(snap, cfg["limits"])
     tkey = trend(prev_level, snap.get("level"), cfg["advisor"]["steady_band"])
     out(f"look {n}: plc={snap.get('plc')} level={snap.get('level')} pump={snap.get('pump')} "
         f"alarm={snap.get('alarm')} stop={snap.get('stop_input')} -> {key}")
+    said, source = {}, {}
     for lang in cfg["advisor"]["langs"]:
         rule = rule_text(key, snap, cfg["limits"], tkey, text[lang])
         out(f"rule {lang}: {rule}")
+        said[lang], source[lang] = rule, "rule"
         if mode == "model":
             try:
-                out(f"model {lang}: {ask_model(mc, cfg, text[lang], snap, rule, opener)}")
+                said[lang] = ask_model(mc, cfg, text[lang], snap, rule, opener)
+                source[lang] = "model"
+                out(f"model {lang}: {said[lang]}")
             except Exception as exc:  # any failure: the rule sentence stands
                 out(f"model {lang}: no answer ({why(exc)}); the rule sentence stands")
+    if record:
+        record({"at": time.time(), "key": key, "mode": mode, "text": said, "source": source})
     return snap.get("level")
 
 
@@ -211,9 +245,17 @@ def main(argv=None):
                    help="auto = model when URL, model and key are set, else rule")
     p.add_argument("--count", type=int, default=1, help="number of looks; 0 = until stopped")
     p.add_argument("--probe-write", action="store_true", help="try to open outputs/inputs for writing and stop")
+    p.add_argument("--state-file", help="where each look is written for the tank page (default: tank.toml "
+                   "[advisor].state_file; empty = none)")
     a = p.parse_args(argv)
     cfg = load_settings(a.config)
     dev = Device(cfg["tank"], a.root)
+    sf = a.state_file if a.state_file is not None else cfg["tank"].get("advisor", {}).get("state_file", "")
+    try:
+        sf = state_path(sf, dev.root)
+    except ValueError as exc:
+        print(f"advisor: {exc}", file=sys.stderr)
+        return 2
     out = lambda s: print(s, flush=True)  # noqa: E731
     out(f"advisor: uid={os.getuid()} gid={os.getgid()} thresholds low={cfg['limits']['low']} "
         f"high={cfg['limits']['high']} alarm={cfg['limits']['alarm']}")
@@ -228,10 +270,17 @@ def main(argv=None):
     mode = "model" if mc else "rule"
     out(f"mode: {mode}")
     text = load_text(cfg["base"] / "teks.json")
+    record = None
+    if sf:
+        def record(rec):
+            try:
+                publish(sf, rec)
+            except OSError as exc:  # the page loses the panel; the advisor keeps explaining on stdout
+                out(f"state file: not written ({type(exc).__name__})")
     n, prev = 0, None
     while a.count == 0 or n < a.count:
         n += 1
-        prev = look(n, dev, cfg, text, mode, mc, prev, out)
+        prev = look(n, dev, cfg, text, mode, mc, prev, out, record=record)
         if a.count == 0 or n < a.count:
             time.sleep(cfg["advisor"]["interval_s"])
     return 0

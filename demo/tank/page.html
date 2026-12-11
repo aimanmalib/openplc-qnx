@@ -55,9 +55,18 @@
   .notice { margin: var(--s4) 0 0; padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
   .notice.alarm { border-color: var(--alarm); background: var(--alarm-wash); color: var(--alarm); font-weight: 600; }
   .notice[hidden] { display: none; }
-  .stop { margin-top: var(--s6); padding-top: var(--s5); border-top: 2px solid var(--ink); }
-  .stop h2 { font-size: 1.125rem; margin: 0 0 var(--s1); }
-  .stop p { margin: 0 0 var(--s4); color: var(--quiet); max-width: 60ch; }
+  .panel { margin-top: var(--s6); padding-top: var(--s5); border-top: 2px solid var(--ink); }
+  .panel h2 { font-size: 1.125rem; margin: 0 0 var(--s1); }
+  .panel-note { margin: 0 0 var(--s4); color: var(--quiet); max-width: 60ch; }
+  /* Advisor: one sentence from a process outside the PLC loop. Grey when normal, amber when it asks for
+     a check, red only for the alarm; a dashed outline when no advisor is running. */
+  .advice { margin: 0; padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: 6px;
+    background: var(--surface); font-size: 1.0625rem; max-width: 60ch; overflow-wrap: anywhere; }
+  .advice[data-tone="check"] { border-color: var(--hold); background: var(--hold-wash); color: var(--hold); font-weight: 600; }
+  .advice[data-tone="alarm"] { border-color: var(--alarm); background: var(--alarm-wash); color: var(--alarm); font-weight: 600; }
+  .advice[data-tone="off"] { border-style: dashed; background: transparent; color: var(--quiet); }
+  .advice-source { margin: var(--s2) 0 0; font-size: .875rem; color: var(--quiet); }
+  .advice-source[hidden] { display: none; }
   .stop button { font: inherit; font-weight: 650; min-height: 48px; padding: var(--s3) var(--s5); border-radius: 6px; cursor: pointer;
     border: 2px solid var(--ink); background: var(--surface); color: var(--ink); max-width: 100%; }
   .stop button:hover:not(:disabled) { background: var(--panel); }
@@ -130,9 +139,15 @@
     </dl>
     <p class="notice alarm" id="alarm-banner" role="alert" data-t="alarm_banner" hidden></p>
     <p class="notice" id="link-notice" role="status" hidden></p>
-    <div class="stop">
+    <section class="panel advisor" aria-labelledby="advisor-heading">
+      <h2 id="advisor-heading" data-t="advisor_heading"></h2>
+      <p class="panel-note" data-t="advisor_note"></p>
+      <p class="advice" id="advice" data-tone="off"></p>
+      <p class="advice-source" id="advice-source" hidden></p>
+    </section>
+    <div class="panel stop">
       <h2 data-t="stop_heading"></h2>
-      <p data-t="stop_note"></p>
+      <p class="panel-note" data-t="stop_note"></p>
       <button type="button" id="stop-btn" aria-pressed="false"></button>
       <p class="notice hold" id="stop-notice" role="status" hidden></p>
     </div>
@@ -213,7 +228,18 @@ function render() {
   btn.disabled = btn.dataset.busy === "1" || s.stop == null;
   $("stop-notice").hidden = !held && !stopFailed;
   $("stop-notice").textContent = stopFailed ? t("stop_failed") : t("stop_held");
+  renderAdvisor(s.advisor);
   if (s.at) $("updated").textContent = t("updated", { time: s.at.toLocaleTimeString(lang === "ms" ? "ms-MY" : "en-GB") });
+}
+
+function renderAdvisor(a) {
+  const said = a && a.text && a.text[lang];
+  const tone = !said ? "off" : CONFIG.advisor.alarm.includes(a.key) ? "alarm"
+    : CONFIG.advisor.check.includes(a.key) ? "check" : "normal";
+  $("advice").dataset.tone = tone;
+  $("advice").textContent = said || t("advisor_off");
+  $("advice-source").hidden = !said;
+  $("advice-source").textContent = said ? t(a.source && a.source[lang] === "model" ? "advisor_source_model" : "advisor_source_rule") : "";
 }
 
 async function poll() {

@@ -9,6 +9,7 @@ import string
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import urllib.error
 from pathlib import Path
 
@@ -142,19 +143,93 @@ class ReadOnly(unittest.TestCase):
         self.assertIn("ALLOWED", out.getvalue())
 
     def test_source_opens_files_only_for_reading(self):
-        """Every open()/read_text in advisor.py is a read; the only write-mode open is os.open in probe_write."""
+        """Write-mode opens in advisor.py live only in probe_write (the deliberate EACCES try) and publish
+        (the state file, outside the devfs root); everything else reads."""
         tree = ast.parse((ADV / "advisor.py").read_text())
-        writes = []
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Attribute) and node.attr in ("write_text", "write_bytes", "write"):
-                writes.append(node.attr)
-            if isinstance(node, ast.Attribute) and node.attr in ("O_WRONLY", "O_RDWR", "O_CREAT", "O_TRUNC"):
-                writes.append(node.attr)
-            if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "open" and len(node.args) > 1:
-                mode = node.args[1]
-                if not (isinstance(mode, ast.Constant) and mode.value in ("r", "rb")):
-                    writes.append("open mode")
-        self.assertEqual(writes, ["O_WRONLY"])
+        writes = {}
+        for fn in [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]:
+            for node in ast.walk(fn):
+                hit = None
+                if isinstance(node, ast.Attribute) and node.attr in (
+                        "write_text", "write_bytes", "O_WRONLY", "O_RDWR", "O_CREAT", "O_TRUNC", "O_APPEND"):
+                    hit = node.attr
+                if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "open" and len(node.args) > 1:
+                    mode = node.args[1]
+                    if not (isinstance(mode, ast.Constant) and mode.value in ("r", "rb")):
+                        hit = "open mode"
+                if hit:
+                    writes.setdefault(fn.name, set()).add(hit)
+        self.assertEqual(writes, {"probe_write": {"O_WRONLY"}, "publish": {"O_WRONLY", "O_CREAT"}})
+
+    def test_running_advisor_never_opens_a_tank_file_for_writing(self):
+        """Record every open while main() takes looks in both modes: nothing under the devfs root is opened
+        for writing; the one write is the state file."""
+        import builtins
+        seen = []
+        real_os_open, real_io_open = os.open, io.open
+
+        def rec_os_open(path, flags, *a, **k):
+            seen.append((str(path), bool(flags & (os.O_WRONLY | os.O_RDWR))))
+            return real_os_open(path, flags, *a, **k)
+
+        def rec_io_open(file, mode="r", *a, **k):
+            seen.append((str(file), any(c in str(mode) for c in "wax+")))
+            return real_io_open(file, mode, *a, **k)
+
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out_dir:
+            f = FakeDevfs(tmp, {"level": 250, "stop_input": 0, "pump": 0, "alarm": 0})
+            state = Path(out_dir, "advisor.json")
+            env = {"LLM_URL": "https://llm.example.com/v1", "LLM_MODEL": "m", "LLM_KEY": "k"}
+            with unittest.mock.patch.object(os, "open", rec_os_open), \
+                    unittest.mock.patch.object(io, "open", rec_io_open), \
+                    unittest.mock.patch.object(builtins, "open", rec_io_open), \
+                    unittest.mock.patch.object(advisor.time, "sleep", lambda s: None), \
+                    unittest.mock.patch.object(advisor, "ask_model", lambda *a: "ok"), \
+                    unittest.mock.patch.dict(os.environ, env), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                for mode in ("rule", "model"):
+                    self.assertEqual(advisor.main(["--root", tmp, "--mode", mode, "--count", "2",
+                                                   "--state-file", str(state)]), 0)
+            rec = json.loads(state.read_text())
+            root = str(Path(tmp).resolve())
+            tank_reads = [p for p, w in seen if str(Path(p).resolve()).startswith(root)]
+            tank_writes = [p for p, w in seen if w and str(Path(p).resolve()).startswith(root)]
+        self.assertGreaterEqual(len(tank_reads), 2 * 2 * 5)  # status + 4 signals, 2 looks, 2 modes
+        self.assertEqual(tank_writes, [])
+        self.assertTrue(any(w and p.startswith(out_dir) for p, w in seen))
+        self.assertEqual(rec["key"], "anomaly_low_pump_off")
+        self.assertEqual(rec["source"], {"en": "model", "ms": "model"})
+        self.assertEqual(set(rec["text"]), {"en", "ms"})
+
+    def test_state_file_inside_the_devfs_root_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = FakeDevfs(tmp, {"level": 500, "stop_input": 0, "pump": 0, "alarm": 0})
+            for inside in (tmp, str(Path(tmp, "qx", "0.0")), str(Path(tmp, "x.json"))):
+                with contextlib.redirect_stderr(io.StringIO()) as err:
+                    self.assertEqual(advisor.main(["--root", str(f.root), "--state-file", inside]), 2)
+                self.assertIn("only reads", err.getvalue())
+            self.assertFalse(Path(tmp, "x.json").exists())
+        self.assertIsNone(advisor.state_path("", "/dev/openplc"))
+        self.assertEqual(advisor.state_path("/tmp/a.json", "/dev/openplc"), Path("/tmp/a.json"))
+
+    def test_publish_replaces_the_file_whole(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp, "a.json")
+            target.write_text("old")
+            Path(tmp, f".a.json.{os.getpid()}").write_text("left over")
+            advisor.publish(target, {"key": "filling", "text": {"en": "x"}})
+            self.assertEqual(json.loads(target.read_text())["key"], "filling")
+            self.assertEqual(sorted(p.name for p in Path(tmp).iterdir()), ["a.json"])
+
+    def test_look_record_names_rule_source_and_rule_text(self):
+        got = []
+        with tempfile.TemporaryDirectory() as tmp:
+            f = FakeDevfs(tmp, {"level": 500, "stop_input": 0, "pump": 1, "alarm": 0})
+            cfg, text = advisor.load_settings(), advisor.load_text()
+            advisor.look(1, f.dev, cfg, text, "rule", None, None, lambda s: None, record=got.append)
+        self.assertEqual(got[0]["key"], "filling")
+        self.assertEqual(got[0]["source"], {"en": "rule", "ms": "rule"})
+        self.assertTrue(got[0]["text"]["ms"].startswith("Biasa"))
 
 
 class Model(unittest.TestCase):
@@ -243,7 +318,7 @@ class Model(unittest.TestCase):
             env = {k: os.environ.pop(k) for k in ("LLM_URL", "LLM_MODEL", "LLM_KEY") if k in os.environ}
             try:
                 with contextlib.redirect_stdout(io.StringIO()) as out:
-                    rc = advisor.main(["--root", str(f.root), "--count", "1"])
+                    rc = advisor.main(["--root", str(f.root), "--count", "1", "--state-file", ""])
             finally:
                 os.environ.update(env)
         self.assertEqual(rc, 0)

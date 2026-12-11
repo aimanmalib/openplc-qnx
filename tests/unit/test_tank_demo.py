@@ -49,7 +49,7 @@ class PlantStep(unittest.TestCase):
 class Settings(unittest.TestCase):
     def test_tank_toml_has_every_section_the_code_reads(self):
         s = tankio.load_settings()
-        for section in ("plant", "modbus", "devfs", "signals", "web"):
+        for section in ("plant", "modbus", "devfs", "signals", "web", "advisor"):
             self.assertIn(section, s)
         self.assertEqual(set(s["plant"]), set(CFG))
         self.assertEqual(set(s["signals"]), {"level", "stop_input", "pump", "alarm"})
@@ -94,6 +94,67 @@ class PageText(unittest.TestCase):
         text = ((TANK / "teks.json").read_text() + (TANK / "page.html").read_text()).lower()
         for word in ("e-stop", "emergency", "safety", "kecemasan"):
             self.assertNotIn(word, text)
+
+
+class AdvisorPanel(unittest.TestCase):
+    """The page shows the latest look of demo/advisor/advisor.py from its state file (ADR 0031)."""
+
+    def conf(self, tmp):
+        return {"state_file": str(Path(tmp, "advisor.json")), "stale_s": 20}
+
+    def write(self, tmp, **rec):
+        base = {"at": 1000.0, "key": "filling", "mode": "rule", "text": {"en": "Normal.", "ms": "Biasa."},
+                "source": {"en": "rule", "ms": "rule"}}
+        base.update(rec)
+        Path(tmp, "advisor.json").write_text(json.dumps(base))
+
+    def test_fresh_look_is_shown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write(tmp, source={"en": "model", "ms": "rule"})
+            got = web.advisor_state(self.conf(tmp), now=1005.0)
+        self.assertEqual(got, {"key": "filling", "text": {"en": "Normal.", "ms": "Biasa."},
+                               "source": {"en": "model", "ms": "rule"}})
+
+    def test_missing_stale_or_broken_file_reads_as_no_advisor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conf = self.conf(tmp)
+            self.assertIsNone(web.advisor_state(conf, now=1000.0))  # no file
+            self.write(tmp)
+            self.assertIsNone(web.advisor_state(conf, now=1000.0 + 21))  # older than stale_s
+            for bad in ("{", "[]", '{"at": "x", "key": "a", "text": {}}', '{"at": 1000, "key": "a", "text": "x"}'):
+                Path(tmp, "advisor.json").write_text(bad)
+                self.assertIsNone(web.advisor_state(conf, now=1000.0), bad)
+        self.assertIsNone(web.advisor_state({"state_file": "", "stale_s": 20}))
+
+    def test_long_answer_is_cut_and_unknown_source_reads_as_rule(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write(tmp, text={"en": "x" * 5000}, source={"en": "<b>"})
+            got = web.advisor_state(self.conf(tmp), now=1000.0)
+        self.assertEqual(len(got["text"]["en"]), web.ADVISOR_TEXT_MAX)
+        self.assertEqual(got["source"], {"en": "rule"})
+
+    def test_api_carries_the_advisor(self):
+        class Io:
+            read_level = read_stop = runtime_status = lambda self: None
+            read_outputs = lambda self: None  # noqa: E731
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write(tmp, at=__import__("time").time())
+            self.assertEqual(web.tank_state(Io(), None, self.conf(tmp))["advisor"]["key"], "filling")
+        self.assertIsNone(web.tank_state(Io(), None)["advisor"])
+
+    def test_tone_keys_are_real_advisor_messages(self):
+        adv = tankio.load_settings()["advisor"]
+        keys = set(json.loads((REPO / "demo" / "advisor" / "teks.json").read_text())["en"])
+        self.assertTrue(adv["check_keys"] and adv["alarm_keys"])
+        self.assertLessEqual(set(adv["check_keys"]) | set(adv["alarm_keys"]), keys)
+        self.assertFalse(set(adv["check_keys"]) & set(adv["alarm_keys"]))
+        page = web.render_page(tankio.load_settings())
+        self.assertIn('"check": ["anomaly_stop_pump"', page)
+
+    def test_state_file_is_outside_the_devfs_root(self):
+        s = tankio.load_settings()
+        root, sf = Path(s["devfs"]["root"]), Path(s["advisor"]["state_file"])
+        self.assertNotIn(root, sf.parents)
 
 
 class RuntimeImage(modbus.PlantImage):
@@ -148,7 +209,8 @@ class Servers(unittest.TestCase):
         base = f"http://127.0.0.1:{srv.server_address[1]}"
         try:
             with urllib.request.urlopen(base + "/api/tank") as r:
-                self.assertEqual(json.load(r), {"level": 812, "stop": False, "pump": False, "alarm": False, "runtime": None})
+                self.assertEqual(json.load(r), {"level": 812, "stop": False, "pump": False, "alarm": False, "runtime": None,
+                                                  "advisor": None})
             req = urllib.request.Request(base + "/api/stop", data=b'{"on": true}', method="POST")
             with urllib.request.urlopen(req) as r:
                 self.assertEqual(json.load(r), {"stop": True})
