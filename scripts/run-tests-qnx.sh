@@ -74,5 +74,6 @@ qnx_ssh "tar -c -f - -C '$OPENPLC_PREFIX' --exclude=./build --exclude=./venvs --
   bash '$port/run-baselines.sh'; echo \"run-baselines exit=\$?\"" | tee "$out/console.log"
 qnx_ssh "tar -c -f - -C $tmp/out ." | tar -x -f - -C "$out" \
   || die "could not copy the test output back from $QNX_HOST"
+qnx_prepend_header "$out/header.txt" "$out"/*.log
 echo "results: $out"
 render_reports

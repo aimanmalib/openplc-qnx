@@ -326,6 +326,28 @@ class LogHeaderTest(unittest.TestCase):
             self.assertIn("(working tree modified)", self.header(tmp))
 
 
+class PrependHeaderTest(unittest.TestCase):
+    """Raw suite logs copied back from the target start with the QNX header, once."""
+
+    def test_header_goes_on_top_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            (t / "header.txt").write_text("# uname -a: QNX test 8.0.0\n# repo: abc\n")
+            (t / "t2.log").write_text("raw output\n")
+            script = (f'. "{REPO}/scripts/lib-qnx.sh"; '
+                      f'qnx_prepend_header "{t}/header.txt" "{t}"/*.log "{t}/missing.log"; '
+                      f'qnx_prepend_header "{t}/header.txt" "{t}"/*.log')
+            subprocess.run(["bash", "-c", script], env=env(), check=True, timeout=30)
+            self.assertEqual((t / "t2.log").read_text(),
+                             "# uname -a: QNX test 8.0.0\n# repo: abc\nraw output\n")
+            self.assertFalse((t / "missing.log").exists())
+
+    def test_run_tests_script_uses_it_after_the_copy(self):
+        text = (REPO / "scripts" / "run-tests-qnx.sh").read_text()
+        copy = text.index("could not copy the test output back")
+        self.assertLess(copy, text.index('qnx_prepend_header "$out/header.txt" "$out"/*.log'))
+
+
 class HostScriptsTest(unittest.TestCase):
     SCRIPTS = ("build-qnx.sh", "run-tests-qnx.sh", "soak.sh", "g0-inventory.sh", "target-keyonly-ssh.sh")
 

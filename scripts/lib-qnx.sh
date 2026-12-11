@@ -51,6 +51,20 @@ qnx_log_header() {
   echo "# utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 }
 
+# qnx_prepend_header HEADER FILE...: put the header lines (qnx_log_header output, kept in a file) on
+# top of raw logs copied back from the target, so every results/qnx log starts with them. A file that
+# already starts with the header is left alone.
+qnx_prepend_header() {
+  local hdr=$1 f tmp
+  shift
+  for f in "$@"; do
+    [ -f "$f" ] || continue
+    head -n 1 "$f" | grep -q '^# uname -a: ' && continue
+    tmp=$(mktemp "$f.XXXXXX")
+    cat "$hdr" "$f" > "$tmp" && mv "$tmp" "$f"
+  done
+}
+
 # qnx_push_repo: replace OPENPLC_PORT_DIR on the target with the committed tree (git archive
 # HEAD). The directory is under /opt, which only root may write, so tar runs through sudo.
 qnx_push_repo() {
