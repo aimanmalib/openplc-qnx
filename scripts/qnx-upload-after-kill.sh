@@ -6,9 +6,11 @@
 #
 #   scripts/qnx-upload-after-kill.sh
 #
-# Installs the committed tree on the target, restarts the runtime, uploads the tank program, kills the
-# REST server with -9 and checks that slm restarts it on the same PLC core. Then, on that core: an upload
-# of the tank program reaches RUNNING, and a REST stop and start reach STOPPED and RUNNING. Writes
+# Installs the committed tree on the target, restarts the runtime, uploads the tank program, and checks
+# that a REST stop and start reach STOPPED and RUNNING. Then it kills the REST server with -9 and checks
+# that slm restarts it on the same PLC core. On that core: an upload of the tank program reaches RUNNING,
+# and a REST stop and start reach STOPPED and RUNNING. Last, the scan watchdog's trip count is the same
+# as at the start: a stop on purpose is not a fault (ADR 0046: qnx_resmgr stops first and disarms it). Writes
 # results/qnx/upload-selepas-kill.log: the standard header, one PASS or FAIL line per check and a count.
 # States only; no times are measured or printed (QDL 4.6(i)). The lab admin comes from
 # OPENPLC_QNX_ADMIN_FILE, as in scripts/qnx-t3.sh. See scripts/lib-qnx.sh.
@@ -33,8 +35,8 @@ upload() { # upload NAME: the tank program through the REST API; PASS when every
   else echo "FAIL $1: $(grep -E "all RUNNING|FAIL|[Ee]rror|TRANSITIONING" "$work/upload.log" | tail -n 1 | sed 's/^\[[^]]*\] //')"; fi
 }
 
-rest() { # rest stop|start: the REST server stops or starts the PLC (as an operator would)
-  python3 - "$QNX_HTTPS_URL" "$ADMIN_FILE" "$1" <<'PY'
+rest() { # rest stop|start WHERE: the REST server stops or starts the PLC (as an operator would)
+  python3 - "$QNX_HTTPS_URL" "$ADMIN_FILE" "$1" "$2" <<'PY'
 import os
 import sys
 sys.path.insert(0, os.path.join(os.environ["REPO_ROOT"], "scripts"))
@@ -44,10 +46,17 @@ rt.admin(sys.argv[2])
 word = {"stop": "STOPPED", "start": "RUNNING"}[sys.argv[3]]
 rt.call("GET", f"{sys.argv[3]}-plc")
 got = rt.wait_status(word, 60)
-print(("PASS" if got else "FAIL") + f" REST {sys.argv[3]}-plc on the reattached core: status {got or 'not ' + word}")
+print(("PASS" if got else "FAIL") + f" REST {sys.argv[3]}-plc {sys.argv[4]}: status {got or 'not ' + word}")
 PY
 }
 export REPO_ROOT
+
+trips() { # the scan watchdog's trip count (state.json), or "none" without a watchdog
+  # shellcheck disable=SC2016  # expands in the root shell on the target
+  echo "f='$OPENPLC_WD_STATE_DIR/state.json'"'
+[ -r "$f" ] && sed -n "s/.*\"trips\": *\([0-9]*\).*/\1/p" "$f" | grep . || echo none' \
+    | qnx_root 2>/dev/null | tr -d '\r' | tail -n 1
+}
 
 {
   qnx_log_header
@@ -64,6 +73,9 @@ export REPO_ROOT
   qnx_tank_bundle "" "$work/bundle.zip" || die "could not build the tank bundle"
   qnx_https_tunnel
   upload "before the kill"
+  trips0=$(trips)
+  rest stop "on the first core" || true
+  rest start "on the first core" || true
 
   echo
   echo "## kill -9 of the REST server"
@@ -86,8 +98,11 @@ if [ -n "$core1" ] && [ "$core1" = "$core2" ]; then echo "PASS the new server re
   echo "## on the reattached core: upload, then stop and start through the REST API"
   sleep 5
   upload "upload after the kill"
-  rest stop || true
-  rest start || true
+  rest stop "on the reattached core" || true
+  rest start "on the reattached core" || true
+  trips1=$(trips)
+  if [ "$trips1" = "$trips0" ]; then echo "PASS the scan watchdog did not trip on the stops (trip count $trips1)"
+  else echo "FAIL the scan watchdog tripped: trip count $trips0 -> $trips1"; fi
   echo
   echo "exit=0"
 } 2>&1 | tr -d '\r' | tee "$work/run.log"

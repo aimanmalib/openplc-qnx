@@ -84,6 +84,32 @@ class InstallScriptTest(unittest.TestCase):
         self.assertEqual(resmgr[2:4], ["1", "1"])  # enabled, native
         self.assertTrue(resmgr[1].endswith("/plugins/qnx_resmgr/libqnx_resmgr.so"))
         self.assertTrue(resmgr[4].endswith("/plugins/qnx_resmgr/qnx_resmgr.json"))
+        # ADR 0046: the core stops plugins in file order; qnx_resmgr disarms the watchdog, so it goes first.
+        self.assertEqual(list(rows)[0], "qnx_resmgr")
+
+    def test_plugins_first_moves_qnx_resmgr_in_an_existing_file(self):
+        """ADR 0046 regression: listed after modbus_slave, a REST STOP tripped the scan watchdog."""
+        conf = self.tmp / "plugins.conf"
+        conf.write_text(textwrap.dedent("""\
+            # upstream header
+            modbus_slave,./a.py,1,0,./a.json,./venvs/modbus_slave
+            # a comment stays
+            s7comm,./build/plugins/libs7comm_plugin.so,0,1,./s.json,
+            # QNX port: plugins not in OPENPLC_PLUGINS_ENABLED (openplc-qnx.conf) are disabled.
+            qnx_resmgr,/x/libqnx_resmgr.so,0,1,/x/qnx_resmgr.json,
+            """))
+        r = self.run_install("--plugins-first", str(conf))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = r.stdout.splitlines()
+        rows = [line for line in out if line and not line.startswith("#")]
+        self.assertEqual([row.split(",")[0] for row in rows], ["qnx_resmgr", "modbus_slave", "s7comm"])
+        self.assertEqual(rows[0], "qnx_resmgr,/x/libqnx_resmgr.so,0,1,/x/qnx_resmgr.json,")  # kept as it was
+        self.assertEqual(out[0], "# upstream header")
+        self.assertIn("# a comment stays", out)
+        self.assertEqual(sum(line.startswith("# QNX port:") for line in out), 1)
+        conf.write_text(r.stdout)
+        again = self.run_install("--plugins-first", str(conf))
+        self.assertEqual(again.stdout, r.stdout)  # idempotent: every install runs it
 
     def test_dry_run_lists_steps_and_changes_nothing(self):
         r = self.run_install("--dry-run")

@@ -10,6 +10,8 @@
 #   sh port/qnx/install-qnx.sh --dry-run       print every step, change nothing
 #   sh port/qnx/install-qnx.sh --plugins-conf <plugins_default.conf>
 #                                              print the QNX plugins.conf to stdout
+#   sh port/qnx/install-qnx.sh --plugins-first <plugins.conf>
+#                                              print it with qnx_resmgr as the first plugin row
 #   sh port/qnx/install-qnx.sh --boot-hook add|remove <post_startup.sh>
 #                                              print the boot script with our block added/removed
 #   sh port/qnx/install-qnx.sh --slm-xml       print the slm supervisor configuration
@@ -57,17 +59,35 @@ load_conf() {
 
 # plugins_conf FILE: rewrite upstream plugins_default.conf for QNX. Plugins listed in
 # OPENPLC_PLUGINS_ENABLED get enabled=1, the rest enabled=0, and the native qnx_resmgr
-# plugin is appended (format: name,path,enabled,type,config_path[,venv_path]).
+# plugin is added as the first plugin row (format: name,path,enabled,type,config_path[,venv_path]).
 plugins_conf() {
   [ -r "$1" ] || fail "plugin defaults not found: $1"
   awk -F, -v OFS=, -v on=" ${OPENPLC_PLUGINS_ENABLED:-} " '
     /^[[:space:]]*(#|$)/ { print; next }
-    { $3 = (index(on, " " $1 " ") ? 1 : 0); print }
+    { $3 = (index(on, " " $1 " ") ? 1 : 0); print }' "$1" | resmgr_first
+}
+
+# resmgr_first: print the plugins.conf read from stdin with the qnx_resmgr row as the first plugin
+# row. The core starts and stops plugins in file order, and qnx_resmgr's stop disarms the scan
+# watchdog: listed after modbus_slave, whose stop may wait up to 15 s, a REST STOP tripped the
+# watchdog and the core was killed and restarted RUNNING (ADR 0046). An existing row is kept as it
+# is (an upload may have changed its enabled field); with none, a new one is made. Idempotent.
+RESMGR_NOTE="# QNX port: qnx_resmgr comes first, so it stops first and disarms the scan watchdog (ADR 0046)."
+resmgr_first() {
+  if case " ${OPENPLC_PLUGINS_ENABLED:-} " in *" qnx_resmgr "*) true ;; *) false ;; esac; then en=1; else en=0; fi
+  awk -v note="$RESMGR_NOTE" \
+      -v made="qnx_resmgr,${QNX_RESMGR_SO:-},$en,1,${QNX_RESMGR_JSON:-}," '
+    /^qnx_resmgr,/ { row = $0; next }
+    /^# QNX port:/ { next }
+    { line[++n] = $0 }
     END {
-      if (index(on, " qnx_resmgr ")) en = 1; else en = 0
-      print "# QNX port: plugins not in OPENPLC_PLUGINS_ENABLED (openplc-qnx.conf) are disabled."
-      print "qnx_resmgr," ENVIRON["QNX_RESMGR_SO"] "," en ",1," ENVIRON["QNX_RESMGR_JSON"] ","
-    }' "$1"
+      if (row == "") row = made
+      for (i = 1; i <= n; i++) {
+        if (!done && line[i] !~ /^[[:space:]]*(#|$)/) { print note; print row; done = 1 }
+        print line[i]
+      }
+      if (!done) { print note; print row }
+    }'
 }
 
 HOOK_BEGIN="# >>> openplc-qnx autostart (install-qnx.sh, ADR 0013)"
@@ -272,8 +292,15 @@ step_config() {
   say "data directories, plugins.conf and control script"
   run mkdir -p "$OPENPLC_PERSISTENT_DATA_DIR" "$OPENPLC_STATE_DIR"
   # Only when missing: a program upload rewrites plugins.conf to enable what the program uses.
-  if [ -f "$OPENPLC_PREFIX/plugins.conf" ]; then
-    echo "    plugins.conf already there"
+  # An existing file keeps its rows; only qnx_resmgr moves to the front (ADR 0046). cat > keeps
+  # the file's owner, which the non-root service needs to write it on upload.
+  if [ -f "$OPENPLC_PREFIX/plugins.conf" ] && [ "$DRY" = 0 ]; then
+    resmgr_first < "$OPENPLC_PREFIX/plugins.conf" > "$OPENPLC_PREFIX/plugins.conf.new"
+    cat "$OPENPLC_PREFIX/plugins.conf.new" > "$OPENPLC_PREFIX/plugins.conf"
+    rm -f "$OPENPLC_PREFIX/plugins.conf.new"
+    echo "    plugins.conf already there; qnx_resmgr listed first"
+  elif [ -f "$OPENPLC_PREFIX/plugins.conf" ]; then
+    echo "    [dry-run] list qnx_resmgr first in $OPENPLC_PREFIX/plugins.conf"
   elif [ "$DRY" = 0 ]; then
     plugins_conf "$OPENPLC_PREFIX/plugins_default.conf" > "$OPENPLC_PREFIX/plugins.conf"
   else
@@ -320,6 +347,10 @@ main() {
       [ $# -eq 2 ] || fail "usage: $0 --plugins-conf <plugins_default.conf>"
       load_conf
       plugins_conf "$2"; return 0 ;;
+    --plugins-first)
+      [ $# -eq 2 ] || fail "usage: $0 --plugins-first <plugins.conf>"
+      load_conf
+      resmgr_first < "$2"; return 0 ;;
     --boot-hook)
       case "$#:${2:-}" in 3:add|3:remove) ;; *) fail "usage: $0 --boot-hook add|remove <post_startup.sh>" ;; esac
       boot_hook "$2" "$3"; return 0 ;;
@@ -327,7 +358,7 @@ main() {
     --patches) load_conf; step_patches; return 0 ;;
     --dry-run) DRY=1 ;;
     "") ;;
-    *) fail "unknown option $1 (use --dry-run, --plugins-conf, --boot-hook, --slm-xml or --patches)" ;;
+    *) fail "unknown option $1 (use --dry-run, --plugins-conf, --plugins-first, --boot-hook, --slm-xml or --patches)" ;;
   esac
   load_conf
   [ "$DRY" = 1 ] || need_target
