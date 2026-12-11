@@ -100,10 +100,10 @@
         "A codelab in English and in Bahasa Melayu, with \"what you should see\" after each step.",
         "The English codelab's commands were run in order on a fresh image and ended with the tank running (T5).",
         "One settings file; an idempotent installer with a dry run; a service that starts at boot.",
-        "A tank page with no outside assets, in English and Malay."
+        "A tank page in the ISA-101 manner: alarm list with acknowledgement, level trend, watchdog state. English and Malay, no outside assets."
       ],
-      "gambar": "../docs/img/tank-390.png",
-      "kapsyen": "The tank page on a phone-sized screen"
+      "gambar": "../docs/img/tank-1280.png",
+      "kapsyen": "The tank page served by the QNX target, watchdog armed"
     },
     {
       "id": "status",
