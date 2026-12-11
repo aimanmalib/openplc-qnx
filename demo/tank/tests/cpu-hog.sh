@@ -1,11 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
 # A CPU hog above the web server, on the QNX target (ADR 0045). One busy process per CPU at
-# HOG_PRIO: above the REST server and the core's helper threads, below io-sock and the PLC's
-# SCHED_FIFO scan and watchdog threads. While it runs, the web server gets no CPU and does not
-# answer; the tank must still regulate through /dev/openplc, the scan count must grow and the
-# heartbeat watchdog must stay armed with no trip. scripts/qnx-cpuhog.sh runs this as root,
-# with the tank program RUNNING and the qnx_resmgr plugin on.
+# HOG_PRIO: above the REST server (10), below the /dev/openplc service thread (service_priority in
+# qnx_resmgr.json), the disk driver's workers (15), io-sock (21) and the PLC's SCHED_FIFO task and
+# watchdog threads. While it runs, the web server gets no CPU and does not answer; the tank must
+# still regulate through /dev/openplc, the scan count must grow and the heartbeat watchdog must
+# stay armed with no trip. scripts/qnx-cpuhog.sh runs this as root, with the tank program RUNNING
+# and the qnx_resmgr plugin on.
 #
 # This script and plant.py (the simulated tank, standing in for the physical process) run at
 # OBS_PRIO, above the hog: the plant and the observer are not what is under test.
@@ -13,15 +14,16 @@
 # writes its own pid: on the QSTI, $! after `on -p ... &` is not always the pid of the program.
 #
 # Settings by env (scenario-lib.sh has the rest): HOG_PRIO, HOG_N (default: one per CPU), HOG_S,
-# OBS_PRIO, NORMAL_S, SAMPLE_S, WEB_WAIT_S. Prints PASS/FAIL/INFO lines, states only, no times
+# OBS_PRIO, NORMAL_S, SAMPLE_S, WEB_WAIT_S, RESMGR_CONF. Prints PASS/FAIL/INFO lines, states only, no times
 # (QDL 4.6(i)); exits 1 on any FAIL.
 # Educational prototype, not for controlling real machinery.
-HOG_PRIO=${HOG_PRIO:-15}; HOG_S=${HOG_S:-60}; OBS_PRIO=${OBS_PRIO:-30}
+HOG_PRIO=${HOG_PRIO:-12}; HOG_S=${HOG_S:-60}; OBS_PRIO=${OBS_PRIO:-30}
 NORMAL_S=${NORMAL_S:-30}; SAMPLE_S=${SAMPLE_S:-40}; WEB_WAIT_S=${WEB_WAIT_S:-5}
 # shellcheck source=demo/tank/tests/scenario-lib.sh
 . "${0%/*}/scenario-lib.sh"
 HOG_N=${HOG_N:-$(pidin info | grep -c '^Processor')}
 st=$OPENPLC_WD_STATE_DIR/state.json
+RESMGR_CONF=${RESMGR_CONF:-${TANK_DIR%/demo/tank}/plugins/qnx_resmgr/qnx_resmgr.json}
 
 # prio PID: the priority of the first thread of PID, digits only
 prio() { pidin -p "$1" -f p 2>/dev/null | sed -n '2s/[^0-9]//gp'; }
@@ -58,9 +60,14 @@ echo "## before the hog"
 ws=$(cat "$OPENPLC_STATE_DIR/webserver.pid" 2>/dev/null)
 wsp=$(prio "$ws")
 echo "INFO REST server pid $ws at priority $wsp; this observer at priority $(prio $$); $HOG_N CPU(s)"
-if [ -n "$wsp" ] && [ "$HOG_PRIO" -gt "$wsp" ] && [ "$OBS_PRIO" -gt "$HOG_PRIO" ]; then
-  ok "hog priority $HOG_PRIO is above the REST server ($wsp) and below the observer and plant ($OBS_PRIO)"
-else bad "priorities: REST server '$wsp', hog $HOG_PRIO, observer $OBS_PRIO"; fi
+svc=$("$PYTHON" -c 'import json, sys; print(json.load(open(sys.argv[1]))["service_priority"])' "$RESMGR_CONF" 2>/dev/null)
+c=$(core); c=${c%% *}
+if [ -n "$svc" ] && pidin -p "$c" -f p 2>/dev/null | grep -q "^ *${svc}r"; then
+  ok "plc_main runs the /dev/openplc service thread at its fixed priority $svc"
+else bad "no plc_main thread at service_priority '$svc'"; fi
+if [ -n "$wsp" ] && [ -n "$svc" ] && [ "$HOG_PRIO" -gt "$wsp" ] && [ "$HOG_PRIO" -lt "$svc" ] && [ "$OBS_PRIO" -gt "$HOG_PRIO" ]; then
+  ok "hog priority $HOG_PRIO is above the REST server ($wsp), below the /dev/openplc service ($svc), the observer and plant ($OBS_PRIO)"
+else bad "priorities: REST server '$wsp', service '$svc', hog $HOG_PRIO, observer $OBS_PRIO"; fi
 if [ "$(web)" = answer ]; then ok "the REST server answers HTTPS"; else bad "the REST server does not answer before the hog"; fi
 t1=$(field trips)
 if [ "$(field state)" = armed ]; then ok "watchdog armed"; else bad "watchdog state '$(field state)' before the hog"; fi

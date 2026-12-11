@@ -16,7 +16,7 @@ void qnx_conf_defaults(qnx_conf_t *c)
     c->mode = 0660;
     snprintf(c->owner, sizeof(c->owner), "root");
     c->ix_bytes = c->iw_words = c->qx_bytes = c->qw_words = 8;
-    c->service_priority = 10;
+    c->service_priority = 20;
     snprintf(c->watchdog, sizeof(c->watchdog), "openplc-wd");
 }
 

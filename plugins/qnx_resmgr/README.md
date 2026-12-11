@@ -53,8 +53,10 @@ python3 scripts/payload.py variant demo/tank/payload/program.zip /tmp/program.zi
 - **Lifecycle.** The service thread starts in `start_loop` and is stopped and joined in
   `stop_loop`; `cleanup` stops it too. The runtime calls `cleanup`, `dlclose`, `dlopen` and
   `init` on every PLC start, so no thread may outlive `cleanup`.
-- **Priority.** The resource manager thread runs at a fixed low priority (`SCHED_RR`,
-  `service_priority`) below the PLC task threads, on a channel created with
+- **Priority.** The resource manager thread runs at a fixed priority (`SCHED_RR`,
+  `service_priority`, default 20) below the PLC task threads and io-sock, and above ordinary
+  processes such as the web server, so a CPU hog above the web server cannot cut the tank's I/O
+  (ADR 0045). The channel is created with
   `_NTO_CHF_FIXED_PRIORITY`. Normally a QNX server thread takes on the priority of the client that
   sends to it; here it does not, so a high-priority client cannot raise it above the scan threads.
   With the shadow lock (priority inheritance, fixed-size copies only), the delay a client can add
