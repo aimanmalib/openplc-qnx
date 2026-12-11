@@ -1,8 +1,9 @@
 # Jadual istilah codelab BM
 
-Codelab BM (`run-openplc-on-qnx.md`) mengekalkan istilah teknikal dalam bahasa Inggeris pada sebutan pertama,
-bercetak condong, dengan padanan BM dalam kurungan. Selepas itu teks memakai padanan BM, kecuali istilah yang
-pelajar akan jumpa sebagai nama dalam dokumen, arahan atau output (lajur "Dalam teks").
+Codelab BM (`run-openplc-on-qnx.md`) menyebut setiap istilah teknikal dalam dua bahasa pada sebutan pertama:
+istilah Inggeris bercetak condong, dengan padanan BM. Susunannya ikut ayat: BM dahulu bila padanan BM ialah kata
+yang dipakai selepas itu (`tampalan (*patch*)`), Inggeris dahulu bila pelajar akan jumpa istilah Inggeris itu
+sebagai nama (`*resource manager* (pengurus sumber)`). Selepas itu teks memakai lajur "Dalam teks".
 
 Arahan, output, nama fail dan nama API tidak diterjemah: pembaca menyalinnya ke shell dan melihatnya di skrin.
 

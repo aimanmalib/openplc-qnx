@@ -25,8 +25,8 @@ Change a command in the English page first, then copy it here. The term table is
 
 Anda akan memasang OpenPLC Runtime v4 atas QNX 8.0 yang berjalan dalam QEMU, memuatkan program
 tangki air yang kecil, dan melihat PLC mengawal pam simulasi. Selepas itu anda akan membaca dan
-menulis input PLC sebagai fail biasa di bawah `/dev/openplc`. Fail ini dihidangkan oleh sebuah
-*resource manager* (pengurus sumber) QNX, dan anda akan mengubah cara ia membaca satu nilai.
+menulis input PLC sebagai fail biasa di bawah `/dev/openplc`. Fail ini disediakan oleh sebuah
+*resource manager* (pengurus sumber) QNX, dan anda akan mengubah cara pengurus sumber itu menerima satu nilai.
 
 Ini prototaip pendidikan, bukan untuk mengawal jentera sebenar.
 
@@ -48,19 +48,19 @@ ada dalam folder `codelab/ms/` repositori ini.
   [WSL](https://qnx.github.io/codelabs/qsti-qemu-on-wsl/).
 - Sesi SSH ke mesin tetamu sebagai `qnxuser`, dan kata laluan pengguna itu (kata laluan lalai imej
   dalam codelab QSTI). Imej ini menolak log masuk SSH sebagai root; biarkan begitu.
-- Kira-kira sejam. Tiada perkakasan PLC.
+- Kira-kira sejam. Perkakasan PLC tidak diperlukan.
 - Pilihan: [OpenPLC Editor](https://github.com/Autonomy-Logic/openplc-editor/releases) di komputer anda.
   Setiap langkah juga boleh dibuat tanpanya.
 
-Buka *shell* root sekali dengan `sudo -i` dan jalankan setiap arahan dalam codelab ini di situ,
-kecuali jika langkah itu menyatakan sebaliknya.
+Buka satu *shell* root dengan `sudo -i` (sekali sahaja) dan jalankan setiap arahan dalam codelab ini
+di situ, kecuali jika langkah itu menyatakan sebaliknya.
 
 ## Pasang OpenPLC Runtime dengan satu arahan
 Duration: 8:00
 
 *Installer* (pemasang) membaca semua tetapannya daripada `port/qnx/openplc-qnx.conf`: laluan
 pemasangan, pakej `apk`, pengkompil, *plugin* yang dihidupkan dan port. Ia memasang pakej, mengambil
-teg huluan OpenPLC Runtime yang dipin, menggunakan tampalan (*patch*) dalam `patches/` dan membina
+teg huluan OpenPLC Runtime yang versinya ditetapkan, menggunakan tampalan (*patch*) dalam `patches/` dan membina
 teras PLC secara natif dengan clang di mesin tetamu. Tiada apa-apa yang dikompil silang
 (*cross-compile*).
 
@@ -71,7 +71,7 @@ apk add git
 git clone https://github.com/aimanmalib/openplc-qnx.git ~/openplc-qnx
 ```
 
-Lihat dahulu apa yang akan dibuat oleh pemasang sebelum ia membuatnya:
+Lihat apa yang akan dibuat oleh pemasang sebelum ia membuatnya:
 
 ```sh
 cd ~/openplc-qnx
@@ -90,8 +90,8 @@ sh port/qnx/install-qnx.sh
 Satu baris `==>` bagi setiap langkah: pakej `apk`, salinan repositori ini di `/opt/openplc-qnx`, teg
 huluan, tampalan, binaan natif, venv Python, psutil, sijil HTTPS, kemudian folder data,
 `plugins.conf` dan skrip kawalan. Baris terakhir menamakan arahan seterusnya.
-Jalankan pemasang sekali lagi: setiap langkah melaporkan bahawa hasilnya sudah ada, kecuali salinan
-repositori, yang dikemas kini supaya `git pull` membawa masuk tampalan baharu.
+Jika pemasang dijalankan sekali lagi, setiap langkah melaporkan bahawa hasilnya sudah ada. Yang
+berbeza hanya salinan repositori: ia dikemas kini supaya `git pull` membawa masuk tampalan baharu.
 
 ## Mulakan servis
 Duration: 3:00
@@ -140,8 +140,8 @@ setiap klik. Runtime hanya menghidupkan *plugin* yang fail tetapannya ada di dal
 guna laluan curl di bawah.
 
 **Dengan curl (tanpa Editor).** Repositori ini membawa muatan (*payload*) yang dibina oleh Editor
-untuk projek ini, `demo/tank/payload/program.zip`. Salin muatan itu dengan fail tetapan *plugin*
-`/dev/openplc` ditambah, dan tanpa tetapan Modbus master (dalam codelab ini tangki simulasi bercakap
+untuk projek ini, `demo/tank/payload/program.zip`. Arahan di bawah menyalin muatan itu, menambah
+fail tetapan *plugin* `/dev/openplc` dan membuang tetapan Modbus master (dalam codelab ini tangki simulasi bercakap
 dengan PLC melalui `/dev/openplc`, bukan Modbus). Kemudian cipta pengguna pertama, log masuk dan
 muat naik:
 
@@ -184,8 +184,8 @@ memakai `$TOKEN`, `$OPENPLC_USER` dan `$OPENPLC_PASSWORD`.
 Duration: 4:00
 
 Tiada tangki sebenar. `demo/tank/plant.py` mensimulasikannya: air sentiasa mengalir keluar, dan
-mengalir masuk selagi output pam hidup. Ia bercakap dengan PLC melalui `/dev/openplc`, fail yang
-sama yang akan anda guna dari *shell*. `demo/tank/web.py` menghidangkan satu halaman yang melukis
+mengalir masuk selagi output pam hidup. Ia bercakap dengan PLC melalui `/dev/openplc`, iaitu fail
+yang juga akan anda guna dari *shell*. `demo/tank/web.py` menyediakan satu halaman yang melukis
 tangki. Kedua-duanya membaca tetapan daripada `demo/tank/tank.toml` dan hanya memakai pustaka
 piawai Python.
 
@@ -201,9 +201,9 @@ cat /dev/openplc/iw/0
 
 Buka `http://<guest>:8080` dalam pelayar di komputer anda. Jika QEMU anda memakai rangkaian
 pengguna (*user networking*), majukan (*forward*) port 8080 mesin tetamu ke satu port di komputer
-anda dahulu. Halaman itu ada suis bahasa Inggeris dan Bahasa Melayu.
+anda dahulu. Bahasa halaman itu boleh ditukar antara bahasa Inggeris dan bahasa Melayu.
 
-![Halaman tangki, dihidangkan oleh web.py di mesin tetamu QNX, semasa program PLC berjalan](../en/img/tank-on-qnx.png)
+![Halaman tangki, disediakan oleh web.py di mesin tetamu QNX, semasa program PLC berjalan](../en/img/tank-on-qnx.png)
 
 ### Apa yang patut anda lihat
 
@@ -250,12 +250,12 @@ kebenaran (*permission error*). Selepas anda menulis `0`, pam kembali mengikut p
 ## Di dalam resource manager
 Duration: 8:00
 
-`/dev/openplc` bukan pemacu (*driver*) dan bukan sistem fail sebenar. Ia dihidangkan oleh *plugin*
+`/dev/openplc` bukan pemacu (*driver*) dan bukan sistem fail sebenar. Ia disediakan oleh *plugin*
 `qnx_resmgr` dalam `plugins/qnx_resmgr/`, iaitu pustaka kongsi (*shared library*) yang dimuatkan
 oleh teras PLC. Atas QNX, sesuatu proses mendaftarkan satu laluan dengan `resmgr_attach()`. Mulai
 saat itu, apabila mana-mana program memanggil `open`, `read` atau `write` pada laluan itu, kernel
 menghantar mesej kepada proses yang mendaftar, dan pengendali (*handler*) proses itu membalas. Itu
-sahaja helahnya: `cat` dan `echo` berfungsi tanpa tahu apa-apa tentang PLC.
+sahaja rahsianya: `cat` dan `echo` berfungsi tanpa tahu apa-apa tentang PLC.
 
 Buka `plugins/qnx_resmgr/qnx_resmgr.c` dan ikuti satu tulisan:
 
@@ -263,7 +263,7 @@ Buka `plugins/qnx_resmgr/qnx_resmgr.c` dan ikuti satu tulisan:
    memecahkan laluan kepada kawasan (`ix`), bait (`0`) dan bit (`3`), dan menolak alamat di luar
    julat yang ditetapkan dalam `qnx_resmgr.json` dengan `ENOENT`.
 2. Mesej *write* sampai ke pengendali tulis, yang menyemaknya dengan pembantu `iofunc` lalai,
-   membaca bait yang dihantar klien dan menghurai `0` atau `1`. Selain itu ialah `EINVAL`.
+   membaca bait yang dihantar klien dan menghurai `0` atau `1`. Nilai lain ditolak dengan `EINVAL`.
 3. Nilai itu masuk ke imej bayangan (*shadow image*; `qnx_shadow_set_in_bit` dalam
    `qnx_resmgr_shadow.c`), di bawah kunci warisan keutamaan (*priority inheritance*) yang singkat.
    Pengendali tidak pernah menyentuh penimbal runtime.
@@ -274,7 +274,7 @@ Buka `plugins/qnx_resmgr/qnx_resmgr.c` dan ikuti satu tulisan:
 Klien yang perlahan atau tersangkut hanya boleh memegang kunci bayangan selama satu salinan bersaiz
 tetap, tidak sekali-kali selama satu imbasan.
 
-Sekarang ubah ia. Jadikan fail `ix` juga menerima perkataan `on` dan `off`. Cari tempat pengendali
+Sekarang ubah kodnya. Jadikan fail `ix` juga menerima perkataan `on` dan `off`. Cari tempat pengendali
 tulis menukar teks klien kepada nombor, dan tambah:
 
 ```c
@@ -299,7 +299,7 @@ echo off > /dev/openplc/ix/0.3
 
 ### Apa yang patut anda lihat
 
-Anda boleh menunjuk baris tempat tulisan ke `ix/0.3` mendarat dalam imej bayangan. Selepas binaan
+Anda boleh menunjukkan baris tempat tulisan ke `ix/0.3` masuk ke imej bayangan. Selepas binaan
 semula, `echo on` menghentikan pam sama seperti `echo 1` tadi.
 
 ## Hentikan pelayan web, PLC terus berjalan
@@ -319,23 +319,23 @@ openplc-ctl start
 
 Paras terus bergerak dan pam terus bertukar walaupun pelayan sudah tiada: kitaran imbasan tidak
 bergantung padanya, dan `pidin` masih menyenaraikan `plc_main`. Halaman tangki menunjukkan keadaan
-PLC sebagai tidak diketahui sehingga `openplc-ctl start` membawa pelayan REST baharu, yang menemui
-teras yang sedang berjalan lalu mengambil alih.
+PLC sebagai tidak diketahui sehingga `openplc-ctl start` menghidupkan pelayan REST baharu. Pelayan itu
+menemui teras yang sedang berjalan lalu mengambil alih.
 
 ## Kenapa ini perlukan OS masa nyata
 Duration: 4:00
 
 OpenPLC Runtime v4 huluan ditulis untuk penjadual (*scheduler*) masa nyata. *Thread* kitaran
-imbasannya berjalan dengan keutamaan `SCHED_FIFO`, *watchdog*nya berjalan satu aras di atasnya, dan
+imbasannya berjalan dengan keutamaan `SCHED_FIFO`, *watchdog*nya berjalan satu tahap keutamaan lebih tinggi, dan
 kunci kongsinya memakai warisan keutamaan (`PTHREAD_PRIO_INHERIT`). Lihat `docs/ARCHITECTURE.md`
 dalam [repositori huluan](https://github.com/Autonomy-Logic/openplc-runtime).
 
-QNX menyediakan semua ini sebagai sifat asas *microkernel* (mikrokernel)nya: penjadualan
+QNX menyediakan semua ini sebagai sifat asas mikrokernelnya (*microkernel*): penjadualan
 *preemptive* berkeutamaan tetap, warisan keutamaan pada *mutex*, dan penghantaran mesej
-(*message passing*) di mana pelayan boleh berjalan pada keutamaan klien atau pada keutamaannya
+(*message passing*) yang membolehkan pelayan berjalan pada keutamaan klien atau pada keutamaannya
 sendiri. *Thread* servis `qnx_resmgr` berjalan pada keutamaan rendah yang tetap, atas saluran yang
-tidak mengambil keutamaan klien, jadi skrip *shell* yang sibuk tidak boleh menolaknya ke atas
-*thread* PLC. Baca panduan *System Architecture* dalam
+tidak mengambil keutamaan klien, jadi skrip *shell* yang sibuk tidak boleh menaikkan keutamaannya
+melebihi *thread* PLC. Baca panduan *System Architecture* dalam
 [dokumentasi QNX 8.0](https://www.qnx.com/developers/docs/8.0/) tentang warisan keutamaan dan
 penghantaran mesej.
 
@@ -365,14 +365,15 @@ for level in 100 250 400 600 850 900; do
 done
 ```
 
-Kemudian pergi selangkah lagi: tulis program C kecil yang mendaftarkan laluannya sendiri, contohnya
-`/dev/mysensor/level`, dengan `resmgr_attach()`, dan menghidangkan satu nilai daripada pengendali
+Kemudian cuba selangkah lebih jauh: tulis program C kecil yang mendaftarkan laluannya sendiri, contohnya
+`/dev/mysensor/level`, dengan `resmgr_attach()`, dan menyediakan satu nilai daripada pengendali
 bacanya. Baca nilai itu dengan `cat`, dan salin ke `/dev/openplc/iw/0` dari gelung *shell*. Guna
 `plugins/qnx_resmgr/qnx_resmgr.c` sebagai contoh.
 
 ### Apa yang patut anda lihat
 
-Dalam latihan 3, pam membaca `1` pada paras rendah dan bertukar `0` sebaik sahaja anda melepasi 800.
+Dalam latihan 3, output pam bernilai `1` pada paras rendah dan bertukar kepada `0` sebaik sahaja
+paras melepasi 800.
 
 ## Penyelesaian masalah
 Duration: 3:00

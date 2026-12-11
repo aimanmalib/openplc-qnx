@@ -145,24 +145,24 @@ figcaption { font-size: .9rem; color: var(--quiet); margin-top: var(--s2); max-w
 <div class="step-head"><span class="n" aria-hidden="true">1</span><h2 id="step-1-t">Gambaran keseluruhan</h2><span class="d">3 min</span></div>
 <div class="prose">
 <p>English summary: this is the Malay version of the <a href="https://github.com/aimanmalib/openplc-qnx/blob/main/codelab/en/run-openplc-on-qnx.md">English codelab</a>. It has the same steps and the same commands, so you can follow it with the English page open next to it.</p>
-<p>Anda akan memasang OpenPLC Runtime v4 atas QNX 8.0 yang berjalan dalam QEMU, memuatkan program tangki air yang kecil, dan melihat PLC mengawal pam simulasi. Selepas itu anda akan membaca dan menulis input PLC sebagai fail biasa di bawah <code>/dev/openplc</code>. Fail ini dihidangkan oleh sebuah <em>resource manager</em> (pengurus sumber) QNX, dan anda akan mengubah cara ia membaca satu nilai.</p>
+<p>Anda akan memasang OpenPLC Runtime v4 atas QNX 8.0 yang berjalan dalam QEMU, memuatkan program tangki air yang kecil, dan melihat PLC mengawal pam simulasi. Selepas itu anda akan membaca dan menulis input PLC sebagai fail biasa di bawah <code>/dev/openplc</code>. Fail ini disediakan oleh sebuah <em>resource manager</em> (pengurus sumber) QNX, dan anda akan mengubah cara pengurus sumber itu menerima satu nilai.</p>
 <p>Ini prototaip pendidikan, bukan untuk mengawal jentera sebenar.</p>
 <p>Arahan, output dan nama fail kekal dalam bahasa Inggeris, sama seperti di skrin anda. Jadual istilah ada dalam folder <code>codelab/ms/</code> repositori ini.</p>
 <h3>Apa yang akan anda pelajari</h3>
 <ul><li>Bagaimana <em>scan cycle</em> (kitaran imbasan) PLC berjalan sebagai <em>thread</em> (bebenang) masa nyata atas QNX</li><li>Bagaimana <em>resource manager</em> QNX menukar <code>open</code>, <code>read</code> dan <code>write</code> pada satu laluan kepada mesej</li><li>Bagaimana mengubah pengendali tulis (<em>write handler</em>) untuk satu input PLC, membina semula <em>plugin</em> (pemalam) dan melihat hasilnya</li><li>Bagaimana menulis sensor anda sendiri sebagai proses yang menyuap data kepada PLC</li></ul>
 <h3>Apa yang anda perlukan</h3>
-<ul><li>QNX 8.0 Quick Start Target Image (QSTI) yang berjalan dalam QEMU, dan <em>guest</em> (mesin tetamu) itu boleh mencapai rangkaian. Ikut dahulu codelab rasmi (dalam bahasa Inggeris) untuk <a href="https://qnx.github.io/codelabs/setup-qsti-qemu-on-ubuntu/">Ubuntu</a> atau <a href="https://qnx.github.io/codelabs/qsti-qemu-on-wsl/">WSL</a>.</li><li>Sesi SSH ke mesin tetamu sebagai <code>qnxuser</code>, dan kata laluan pengguna itu (kata laluan lalai imej dalam codelab QSTI). Imej ini menolak log masuk SSH sebagai root; biarkan begitu.</li><li>Kira-kira sejam. Tiada perkakasan PLC.</li><li>Pilihan: <a href="https://github.com/Autonomy-Logic/openplc-editor/releases">OpenPLC Editor</a> di komputer anda. Setiap langkah juga boleh dibuat tanpanya.</li></ul>
-<p>Buka <em>shell</em> root sekali dengan <code>sudo -i</code> dan jalankan setiap arahan dalam codelab ini di situ, kecuali jika langkah itu menyatakan sebaliknya.</p>
+<ul><li>QNX 8.0 Quick Start Target Image (QSTI) yang berjalan dalam QEMU, dan <em>guest</em> (mesin tetamu) itu boleh mencapai rangkaian. Ikut dahulu codelab rasmi (dalam bahasa Inggeris) untuk <a href="https://qnx.github.io/codelabs/setup-qsti-qemu-on-ubuntu/">Ubuntu</a> atau <a href="https://qnx.github.io/codelabs/qsti-qemu-on-wsl/">WSL</a>.</li><li>Sesi SSH ke mesin tetamu sebagai <code>qnxuser</code>, dan kata laluan pengguna itu (kata laluan lalai imej dalam codelab QSTI). Imej ini menolak log masuk SSH sebagai root; biarkan begitu.</li><li>Kira-kira sejam. Perkakasan PLC tidak diperlukan.</li><li>Pilihan: <a href="https://github.com/Autonomy-Logic/openplc-editor/releases">OpenPLC Editor</a> di komputer anda. Setiap langkah juga boleh dibuat tanpanya.</li></ul>
+<p>Buka satu <em>shell</em> root dengan <code>sudo -i</code> (sekali sahaja) dan jalankan setiap arahan dalam codelab ini di situ, kecuali jika langkah itu menyatakan sebaliknya.</p>
 </div>
 </section>
 <section class="step" id="step-2" aria-labelledby="step-2-t">
 <div class="step-head"><span class="n" aria-hidden="true">2</span><h2 id="step-2-t">Pasang OpenPLC Runtime dengan satu arahan</h2><span class="d">8 min</span></div>
 <div class="prose">
-<p><em>Installer</em> (pemasang) membaca semua tetapannya daripada <code>port/qnx/openplc-qnx.conf</code>: laluan pemasangan, pakej <code>apk</code>, pengkompil, <em>plugin</em> yang dihidupkan dan port. Ia memasang pakej, mengambil teg huluan OpenPLC Runtime yang dipin, menggunakan tampalan (<em>patch</em>) dalam <code>patches/</code> dan membina teras PLC secara natif dengan clang di mesin tetamu. Tiada apa-apa yang dikompil silang (<em>cross-compile</em>).</p>
+<p><em>Installer</em> (pemasang) membaca semua tetapannya daripada <code>port/qnx/openplc-qnx.conf</code>: laluan pemasangan, pakej <code>apk</code>, pengkompil, <em>plugin</em> yang dihidupkan dan port. Ia memasang pakej, mengambil teg huluan OpenPLC Runtime yang versinya ditetapkan, menggunakan tampalan (<em>patch</em>) dalam <code>patches/</code> dan membina teras PLC secara natif dengan clang di mesin tetamu. Tiada apa-apa yang dikompil silang (<em>cross-compile</em>).</p>
 <p>Mula-mula, bawa repositori ini ke mesin tetamu:</p>
 <div class="code has-copy"><pre data-lang="sh"><code>apk add git
 git clone https://github.com/aimanmalib/openplc-qnx.git ~/openplc-qnx</code></pre></div>
-<p>Lihat dahulu apa yang akan dibuat oleh pemasang sebelum ia membuatnya:</p>
+<p>Lihat apa yang akan dibuat oleh pemasang sebelum ia membuatnya:</p>
 <div class="code has-copy"><pre data-lang="sh"><code>cd ~/openplc-qnx
 sh port/qnx/install-qnx.sh --dry-run</code></pre></div>
 <p>Kemudian pasang:</p>
@@ -170,7 +170,7 @@ sh port/qnx/install-qnx.sh --dry-run</code></pre></div>
 sh port/qnx/install-qnx.sh</code></pre></div>
 <section class="see">
 <h3>Apa yang patut anda lihat</h3>
-<p>Satu baris <code>==&gt;</code> bagi setiap langkah: pakej <code>apk</code>, salinan repositori ini di <code>/opt/openplc-qnx</code>, teg huluan, tampalan, binaan natif, venv Python, psutil, sijil HTTPS, kemudian folder data, <code>plugins.conf</code> dan skrip kawalan. Baris terakhir menamakan arahan seterusnya. Jalankan pemasang sekali lagi: setiap langkah melaporkan bahawa hasilnya sudah ada, kecuali salinan repositori, yang dikemas kini supaya <code>git pull</code> membawa masuk tampalan baharu.</p>
+<p>Satu baris <code>==&gt;</code> bagi setiap langkah: pakej <code>apk</code>, salinan repositori ini di <code>/opt/openplc-qnx</code>, teg huluan, tampalan, binaan natif, venv Python, psutil, sijil HTTPS, kemudian folder data, <code>plugins.conf</code> dan skrip kawalan. Baris terakhir menamakan arahan seterusnya. Jika pemasang dijalankan sekali lagi, setiap langkah melaporkan bahawa hasilnya sudah ada. Yang berbeza hanya salinan repositori: ia dikemas kini supaya <code>git pull</code> membawa masuk tampalan baharu.</p>
 </section>
 </div>
 </section>
@@ -197,7 +197,7 @@ echo</code></pre></div>
 <p>Program tangki ada dalam <code>demo/tank/st/tank.st</code>. Ia membaca paras tangki daripada <code>%IW0</code> dan satu input henti (simulasi) daripada <code>%IX0.3</code>, lalu memacu pam pada <code>%QX0.0</code> dan penggera paras tinggi pada <code>%QX0.1</code>. Pam hidup apabila paras di bawah 300 dan mati apabila di atas 800. Penggera hidup apabila paras melebihi 950.</p>
 <p>Ada dua cara untuk memuatkannya.</p>
 <p><strong>Dengan OpenPLC Editor (pilihan).</strong> Buka projek dalam <code>demo/tank/editor/</code>, pilih runtime jauh di <code>https://&lt;guest&gt;:8443</code> dan tekan muat naik (<em>upload</em>). <code>docs/hantar/RAKAM-EDITOR.md</code> menyenaraikan setiap klik. Runtime hanya menghidupkan <em>plugin</em> yang fail tetapannya ada di dalam berkas (<em>bundle</em>) yang dimuat naik. Berkas Editor tidak mengandungi <code>conf/qnx_resmgr.json</code>, jadi <code>/dev/openplc</code> kekal mati selepas muat naik dari Editor. Untuk langkah yang memakai <code>/dev/openplc</code>, guna laluan curl di bawah.</p>
-<p><strong>Dengan curl (tanpa Editor).</strong> Repositori ini membawa muatan (<em>payload</em>) yang dibina oleh Editor untuk projek ini, <code>demo/tank/payload/program.zip</code>. Salin muatan itu dengan fail tetapan <em>plugin</em> <code>/dev/openplc</code> ditambah, dan tanpa tetapan Modbus master (dalam codelab ini tangki simulasi bercakap dengan PLC melalui <code>/dev/openplc</code>, bukan Modbus). Kemudian cipta pengguna pertama, log masuk dan muat naik:</p>
+<p><strong>Dengan curl (tanpa Editor).</strong> Repositori ini membawa muatan (<em>payload</em>) yang dibina oleh Editor untuk projek ini, <code>demo/tank/payload/program.zip</code>. Arahan di bawah menyalin muatan itu, menambah fail tetapan <em>plugin</em> <code>/dev/openplc</code> dan membuang tetapan Modbus master (dalam codelab ini tangki simulasi bercakap dengan PLC melalui <code>/dev/openplc</code>, bukan Modbus). Kemudian cipta pengguna pertama, log masuk dan muat naik:</p>
 <div class="code has-copy"><pre data-lang="sh"><code>cd ~/openplc-qnx
 python3 scripts/payload.py variant demo/tank/payload/program.zip /tmp/tank-devfs.zip \
   --add conf/qnx_resmgr.json=plugins/qnx_resmgr/qnx_resmgr.json --drop conf/modbus_master.json
@@ -229,7 +229,7 @@ echo</code></pre></div>
 <section class="step" id="step-5" aria-labelledby="step-5-t">
 <div class="step-head"><span class="n" aria-hidden="true">5</span><h2 id="step-5-t">Perhatikan tangki</h2><span class="d">4 min</span></div>
 <div class="prose">
-<p>Tiada tangki sebenar. <code>demo/tank/plant.py</code> mensimulasikannya: air sentiasa mengalir keluar, dan mengalir masuk selagi output pam hidup. Ia bercakap dengan PLC melalui <code>/dev/openplc</code>, fail yang sama yang akan anda guna dari <em>shell</em>. <code>demo/tank/web.py</code> menghidangkan satu halaman yang melukis tangki. Kedua-duanya membaca tetapan daripada <code>demo/tank/tank.toml</code> dan hanya memakai pustaka piawai Python.</p>
+<p>Tiada tangki sebenar. <code>demo/tank/plant.py</code> mensimulasikannya: air sentiasa mengalir keluar, dan mengalir masuk selagi output pam hidup. Ia bercakap dengan PLC melalui <code>/dev/openplc</code>, iaitu fail yang juga akan anda guna dari <em>shell</em>. <code>demo/tank/web.py</code> menyediakan satu halaman yang melukis tangki. Kedua-duanya membaca tetapan daripada <code>demo/tank/tank.toml</code> dan hanya memakai pustaka piawai Python.</p>
 <div class="code has-copy"><pre data-lang="sh"><code>cd ~/openplc-qnx
 python3 demo/tank/plant.py --io devfs &gt; /tmp/plant.log 2&gt;&amp;1 &amp;
 PLANT_PID=$!
@@ -237,8 +237,8 @@ python3 demo/tank/web.py --io devfs &gt; /tmp/web.log 2&gt;&amp;1 &amp;
 WEB_PID=$!
 sleep 5
 cat /dev/openplc/iw/0</code></pre></div>
-<p>Buka <code>http://&lt;guest&gt;:8080</code> dalam pelayar di komputer anda. Jika QEMU anda memakai rangkaian pengguna (<em>user networking</em>), majukan (<em>forward</em>) port 8080 mesin tetamu ke satu port di komputer anda dahulu. Halaman itu ada suis bahasa Inggeris dan Bahasa Melayu.</p>
-<figure><img src="../en/img/tank-on-qnx.png" alt="Halaman tangki, dihidangkan oleh web.py di mesin tetamu QNX, semasa program PLC berjalan" loading="lazy"><figcaption>Halaman tangki, dihidangkan oleh web.py di mesin tetamu QNX, semasa program PLC berjalan</figcaption></figure>
+<p>Buka <code>http://&lt;guest&gt;:8080</code> dalam pelayar di komputer anda. Jika QEMU anda memakai rangkaian pengguna (<em>user networking</em>), majukan (<em>forward</em>) port 8080 mesin tetamu ke satu port di komputer anda dahulu. Bahasa halaman itu boleh ditukar antara bahasa Inggeris dan bahasa Melayu.</p>
+<figure><img src="../en/img/tank-on-qnx.png" alt="Halaman tangki, disediakan oleh web.py di mesin tetamu QNX, semasa program PLC berjalan" loading="lazy"><figcaption>Halaman tangki, disediakan oleh web.py di mesin tetamu QNX, semasa program PLC berjalan</figcaption></figure>
 <section class="see">
 <h3>Apa yang patut anda lihat</h3>
 <p>Nombor paras berubah setiap beberapa saat. Paras turun, pam hidup di bawah 300, paras naik dan pam mati di atas 800. Halaman menunjukkan keadaan PLC sebagai <code>RUNNING</code>.</p>
@@ -269,11 +269,11 @@ cat /dev/openplc/qx/0.0</code></pre></div>
 <section class="step" id="step-7" aria-labelledby="step-7-t">
 <div class="step-head"><span class="n" aria-hidden="true">7</span><h2 id="step-7-t">Di dalam resource manager</h2><span class="d">8 min</span></div>
 <div class="prose">
-<p><code>/dev/openplc</code> bukan pemacu (<em>driver</em>) dan bukan sistem fail sebenar. Ia dihidangkan oleh <em>plugin</em> <code>qnx_resmgr</code> dalam <code>plugins/qnx_resmgr/</code>, iaitu pustaka kongsi (<em>shared library</em>) yang dimuatkan oleh teras PLC. Atas QNX, sesuatu proses mendaftarkan satu laluan dengan <code>resmgr_attach()</code>. Mulai saat itu, apabila mana-mana program memanggil <code>open</code>, <code>read</code> atau <code>write</code> pada laluan itu, kernel menghantar mesej kepada proses yang mendaftar, dan pengendali (<em>handler</em>) proses itu membalas. Itu sahaja helahnya: <code>cat</code> dan <code>echo</code> berfungsi tanpa tahu apa-apa tentang PLC.</p>
+<p><code>/dev/openplc</code> bukan pemacu (<em>driver</em>) dan bukan sistem fail sebenar. Ia disediakan oleh <em>plugin</em> <code>qnx_resmgr</code> dalam <code>plugins/qnx_resmgr/</code>, iaitu pustaka kongsi (<em>shared library</em>) yang dimuatkan oleh teras PLC. Atas QNX, sesuatu proses mendaftarkan satu laluan dengan <code>resmgr_attach()</code>. Mulai saat itu, apabila mana-mana program memanggil <code>open</code>, <code>read</code> atau <code>write</code> pada laluan itu, kernel menghantar mesej kepada proses yang mendaftar, dan pengendali (<em>handler</em>) proses itu membalas. Itu sahaja rahsianya: <code>cat</code> dan <code>echo</code> berfungsi tanpa tahu apa-apa tentang PLC.</p>
 <p>Buka <code>plugins/qnx_resmgr/qnx_resmgr.c</code> dan ikuti satu tulisan:</p>
-<ol><li><code>echo 1 &gt; /dev/openplc/ix/0.3</code> menghantar mesej <em>open</em> untuk <code>ix/0.3</code>. Pengendali <em>open</em> memecahkan laluan kepada kawasan (<code>ix</code>), bait (<code>0</code>) dan bit (<code>3</code>), dan menolak alamat di luar julat yang ditetapkan dalam <code>qnx_resmgr.json</code> dengan <code>ENOENT</code>.</li><li>Mesej <em>write</em> sampai ke pengendali tulis, yang menyemaknya dengan pembantu <code>iofunc</code> lalai, membaca bait yang dihantar klien dan menghurai <code>0</code> atau <code>1</code>. Selain itu ialah <code>EINVAL</code>.</li><li>Nilai itu masuk ke imej bayangan (<em>shadow image</em>; <code>qnx_shadow_set_in_bit</code> dalam <code>qnx_resmgr_shadow.c</code>), di bawah kunci warisan keutamaan (<em>priority inheritance</em>) yang singkat. Pengendali tidak pernah menyentuh penimbal runtime.</li><li>Pada permulaan imbasan seterusnya, cangkuk (<em>hook</em>) <code>cycle_start</code> menyalin input yang telah ditulis klien ke dalam penimbal PLC. Pada hujung imbasan, <code>cycle_end</code> menyalin output keluar semula untuk pengendali baca.</li></ol>
+<ol><li><code>echo 1 &gt; /dev/openplc/ix/0.3</code> menghantar mesej <em>open</em> untuk <code>ix/0.3</code>. Pengendali <em>open</em> memecahkan laluan kepada kawasan (<code>ix</code>), bait (<code>0</code>) dan bit (<code>3</code>), dan menolak alamat di luar julat yang ditetapkan dalam <code>qnx_resmgr.json</code> dengan <code>ENOENT</code>.</li><li>Mesej <em>write</em> sampai ke pengendali tulis, yang menyemaknya dengan pembantu <code>iofunc</code> lalai, membaca bait yang dihantar klien dan menghurai <code>0</code> atau <code>1</code>. Nilai lain ditolak dengan <code>EINVAL</code>.</li><li>Nilai itu masuk ke imej bayangan (<em>shadow image</em>; <code>qnx_shadow_set_in_bit</code> dalam <code>qnx_resmgr_shadow.c</code>), di bawah kunci warisan keutamaan (<em>priority inheritance</em>) yang singkat. Pengendali tidak pernah menyentuh penimbal runtime.</li><li>Pada permulaan imbasan seterusnya, cangkuk (<em>hook</em>) <code>cycle_start</code> menyalin input yang telah ditulis klien ke dalam penimbal PLC. Pada hujung imbasan, <code>cycle_end</code> menyalin output keluar semula untuk pengendali baca.</li></ol>
 <p>Klien yang perlahan atau tersangkut hanya boleh memegang kunci bayangan selama satu salinan bersaiz tetap, tidak sekali-kali selama satu imbasan.</p>
-<p>Sekarang ubah ia. Jadikan fail <code>ix</code> juga menerima perkataan <code>on</code> dan <code>off</code>. Cari tempat pengendali tulis menukar teks klien kepada nombor, dan tambah:</p>
+<p>Sekarang ubah kodnya. Jadikan fail <code>ix</code> juga menerima perkataan <code>on</code> dan <code>off</code>. Cari tempat pengendali tulis menukar teks klien kepada nombor, dan tambah:</p>
 <div class="code"><pre data-lang="c"><code>if (strncmp(text, "on", 2) == 0) value = 1;
 else if (strncmp(text, "off", 3) == 0) value = 0;</code></pre></div>
 <p>Salin fail yang telah disunting ke <em>plugin</em> yang dipasang, bina semula di mesin tetamu, kemudian hentikan dan mulakan PLC. Teras memuatkan <em>plugin</em> semula setiap kali PLC dimulakan, jadi servis tidak perlu dimulakan semula:</p>
@@ -287,7 +287,7 @@ cat /dev/openplc/qx/0.0
 echo off &gt; /dev/openplc/ix/0.3</code></pre></div>
 <section class="see">
 <h3>Apa yang patut anda lihat</h3>
-<p>Anda boleh menunjuk baris tempat tulisan ke <code>ix/0.3</code> mendarat dalam imej bayangan. Selepas binaan semula, <code>echo on</code> menghentikan pam sama seperti <code>echo 1</code> tadi.</p>
+<p>Anda boleh menunjukkan baris tempat tulisan ke <code>ix/0.3</code> masuk ke imej bayangan. Selepas binaan semula, <code>echo on</code> menghentikan pam sama seperti <code>echo 1</code> tadi.</p>
 </section>
 </div>
 </section>
@@ -301,15 +301,15 @@ pidin -F '%a %N' | grep -E 'python3|plc_main'
 openplc-ctl start</code></pre></div>
 <section class="see">
 <h3>Apa yang patut anda lihat</h3>
-<p>Paras terus bergerak dan pam terus bertukar walaupun pelayan sudah tiada: kitaran imbasan tidak bergantung padanya, dan <code>pidin</code> masih menyenaraikan <code>plc_main</code>. Halaman tangki menunjukkan keadaan PLC sebagai tidak diketahui sehingga <code>openplc-ctl start</code> membawa pelayan REST baharu, yang menemui teras yang sedang berjalan lalu mengambil alih.</p>
+<p>Paras terus bergerak dan pam terus bertukar walaupun pelayan sudah tiada: kitaran imbasan tidak bergantung padanya, dan <code>pidin</code> masih menyenaraikan <code>plc_main</code>. Halaman tangki menunjukkan keadaan PLC sebagai tidak diketahui sehingga <code>openplc-ctl start</code> menghidupkan pelayan REST baharu. Pelayan itu menemui teras yang sedang berjalan lalu mengambil alih.</p>
 </section>
 </div>
 </section>
 <section class="step" id="step-9" aria-labelledby="step-9-t">
 <div class="step-head"><span class="n" aria-hidden="true">9</span><h2 id="step-9-t">Kenapa ini perlukan OS masa nyata</h2><span class="d">4 min</span></div>
 <div class="prose">
-<p>OpenPLC Runtime v4 huluan ditulis untuk penjadual (<em>scheduler</em>) masa nyata. <em>Thread</em> kitaran imbasannya berjalan dengan keutamaan <code>SCHED_FIFO</code>, <em>watchdog</em>nya berjalan satu aras di atasnya, dan kunci kongsinya memakai warisan keutamaan (<code>PTHREAD_PRIO_INHERIT</code>). Lihat <code>docs/ARCHITECTURE.md</code> dalam <a href="https://github.com/Autonomy-Logic/openplc-runtime">repositori huluan</a>.</p>
-<p>QNX menyediakan semua ini sebagai sifat asas <em>microkernel</em> (mikrokernel)nya: penjadualan <em>preemptive</em> berkeutamaan tetap, warisan keutamaan pada <em>mutex</em>, dan penghantaran mesej (<em>message passing</em>) di mana pelayan boleh berjalan pada keutamaan klien atau pada keutamaannya sendiri. <em>Thread</em> servis <code>qnx_resmgr</code> berjalan pada keutamaan rendah yang tetap, atas saluran yang tidak mengambil keutamaan klien, jadi skrip <em>shell</em> yang sibuk tidak boleh menolaknya ke atas <em>thread</em> PLC. Baca panduan <em>System Architecture</em> dalam <a href="https://www.qnx.com/developers/docs/8.0/">dokumentasi QNX 8.0</a> tentang warisan keutamaan dan penghantaran mesej.</p>
+<p>OpenPLC Runtime v4 huluan ditulis untuk penjadual (<em>scheduler</em>) masa nyata. <em>Thread</em> kitaran imbasannya berjalan dengan keutamaan <code>SCHED_FIFO</code>, <em>watchdog</em>nya berjalan satu tahap keutamaan lebih tinggi, dan kunci kongsinya memakai warisan keutamaan (<code>PTHREAD_PRIO_INHERIT</code>). Lihat <code>docs/ARCHITECTURE.md</code> dalam <a href="https://github.com/Autonomy-Logic/openplc-runtime">repositori huluan</a>.</p>
+<p>QNX menyediakan semua ini sebagai sifat asas mikrokernelnya (<em>microkernel</em>): penjadualan <em>preemptive</em> berkeutamaan tetap, warisan keutamaan pada <em>mutex</em>, dan penghantaran mesej (<em>message passing</em>) yang membolehkan pelayan berjalan pada keutamaan klien atau pada keutamaannya sendiri. <em>Thread</em> servis <code>qnx_resmgr</code> berjalan pada keutamaan rendah yang tetap, atas saluran yang tidak mengambil keutamaan klien, jadi skrip <em>shell</em> yang sibuk tidak boleh menaikkan keutamaannya melebihi <em>thread</em> PLC. Baca panduan <em>System Architecture</em> dalam <a href="https://www.qnx.com/developers/docs/8.0/">dokumentasi QNX 8.0</a> tentang warisan keutamaan dan penghantaran mesej.</p>
 <p>Codelab ini tidak mengukur apa-apa. Ia menunjukkan mekanismenya, bukan pemasaannya.</p>
 </div>
 </section>
@@ -325,10 +325,10 @@ for level in 100 250 400 600 850 900; do
   sleep 1
   echo "level $level pump $(cat /dev/openplc/qx/0.0)"
 done</code></pre></div>
-<p>Kemudian pergi selangkah lagi: tulis program C kecil yang mendaftarkan laluannya sendiri, contohnya <code>/dev/mysensor/level</code>, dengan <code>resmgr_attach()</code>, dan menghidangkan satu nilai daripada pengendali bacanya. Baca nilai itu dengan <code>cat</code>, dan salin ke <code>/dev/openplc/iw/0</code> dari gelung <em>shell</em>. Guna <code>plugins/qnx_resmgr/qnx_resmgr.c</code> sebagai contoh.</p>
+<p>Kemudian cuba selangkah lebih jauh: tulis program C kecil yang mendaftarkan laluannya sendiri, contohnya <code>/dev/mysensor/level</code>, dengan <code>resmgr_attach()</code>, dan menyediakan satu nilai daripada pengendali bacanya. Baca nilai itu dengan <code>cat</code>, dan salin ke <code>/dev/openplc/iw/0</code> dari gelung <em>shell</em>. Guna <code>plugins/qnx_resmgr/qnx_resmgr.c</code> sebagai contoh.</p>
 <section class="see">
 <h3>Apa yang patut anda lihat</h3>
-<p>Dalam latihan 3, pam membaca <code>1</code> pada paras rendah dan bertukar <code>0</code> sebaik sahaja anda melepasi 800.</p>
+<p>Dalam latihan 3, output pam bernilai <code>1</code> pada paras rendah dan bertukar kepada <code>0</code> sebaik sahaja paras melepasi 800.</p>
 </section>
 </div>
 </section>
