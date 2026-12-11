@@ -18,6 +18,7 @@ typedef struct
     int qx_bytes;
     int qw_words;
     int service_priority; /* SCHED_RR priority of the resource manager thread */
+    char watchdog[48];    /* name of the openplc-wd watchdog (ADR 0040), "" = no heartbeat */
 } qnx_conf_t;
 
 void qnx_conf_defaults(qnx_conf_t *c);

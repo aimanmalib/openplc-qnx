@@ -17,6 +17,7 @@ void qnx_conf_defaults(qnx_conf_t *c)
     snprintf(c->owner, sizeof(c->owner), "root");
     c->ix_bytes = c->iw_words = c->qx_bytes = c->qw_words = 8;
     c->service_priority = 10;
+    snprintf(c->watchdog, sizeof(c->watchdog), "openplc-wd");
 }
 
 static const char *skip_ws(const char *p)
@@ -61,6 +62,10 @@ static int apply(qnx_conf_t *c, const char *key, const char *sval, long ival, in
     if (strcmp(key, "owner") == 0 && is_str)
         return (sval[0] && strlen(sval) < sizeof(c->owner))
                    ? (snprintf(c->owner, sizeof(c->owner), "%s", sval), 0)
+                   : -1;
+    if (strcmp(key, "watchdog") == 0 && is_str)
+        return (strlen(sval) < sizeof(c->watchdog) && !strchr(sval, '/'))
+                   ? (snprintf(c->watchdog, sizeof(c->watchdog), "%s", sval), 0)
                    : -1;
     if (strcmp(key, "mode") == 0 && is_str)
     {

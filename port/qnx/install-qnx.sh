@@ -95,8 +95,9 @@ boot_hook() {
     }' "$2"
 }
 
-# slm_xml: configuration for our own slm instance. One component, the REST server in the
-# foreground (openplc-ctl run); slm restarts it when it dies (OPENPLC_SLM_OPTS).
+# slm_xml: configuration for our own slm instance. The REST server in the foreground (openplc-ctl
+# run) and, with OPENPLC_WATCHDOG=yes, the heartbeat watchdog (openplc-ctl watchdog, ADR 0040); slm
+# restarts either when it dies (OPENPLC_SLM_OPTS).
 slm_xml() {
   cat <<XML
 <SLM:system>
@@ -105,8 +106,14 @@ slm_xml() {
     <SLM:command>/usr/bin/openplc-ctl</SLM:command>
     <SLM:args>run</SLM:args>
   </SLM:component>
-</SLM:system>
 XML
+  [ "${OPENPLC_WATCHDOG:-no}" = yes ] && cat <<XML
+  <SLM:component name="$OPENPLC_WD_NAME">
+    <SLM:command>/usr/bin/openplc-ctl</SLM:command>
+    <SLM:args>watchdog</SLM:args>
+  </SLM:component>
+XML
+  echo "</SLM:system>"
 }
 
 need_target() {
@@ -195,6 +202,7 @@ step_build() {
   run cmake --build "$OPENPLC_PREFIX/build" -j "$(nproc)" || fail "the core build failed; see the output above"
   run make -C "$OPENPLC_PORT_DIR/plugins/qnx_resmgr" OPENPLC_SRC="$OPENPLC_PREFIX" CC="$OPENPLC_CC" \
     || fail "the qnx_resmgr plugin build failed"
+  run make -C "$OPENPLC_PORT_DIR/port/qnx/watchdog" CC="$OPENPLC_CC" || fail "the openplc-wd watchdog build failed"
 }
 
 step_venv() {
@@ -283,7 +291,16 @@ step_autostart() {
   say "start at boot: $mode the slm supervisor block in $hook"
   if [ "$DRY" = 1 ]; then echo "    [dry-run] write $OPENPLC_SLM_CFG and $hook"; return 0; fi
   [ -f "$hook" ] || fail "boot script not found: $hook (set OPENPLC_BOOT_HOOK in openplc-qnx.conf)"
-  if [ "$mode" = add ]; then slm_xml > "$OPENPLC_SLM_CFG"; else rm -f "$OPENPLC_SLM_CFG"; fi
+  if [ "$mode" = add ]; then
+    before=$(cat "$OPENPLC_SLM_CFG" 2>/dev/null || true)
+    slm_xml > "$OPENPLC_SLM_CFG"
+    # A running slm keeps the components it read at start (ADR 0040).
+    if [ -e "$OPENPLC_SLM_DEV" ] && [ "$before" != "$(cat "$OPENPLC_SLM_CFG")" ]; then
+      echo "    supervisor configuration changed: openplc-ctl reload applies it"
+    fi
+  else
+    rm -f "$OPENPLC_SLM_CFG"
+  fi
   boot_hook "$mode" "$hook" > "$hook.openplc-new"
   if [ "$(cat "$hook")" = "$(cat "$hook.openplc-new")" ]; then
     rm -f "$hook.openplc-new"; echo "    boot script already up to date"; return 0

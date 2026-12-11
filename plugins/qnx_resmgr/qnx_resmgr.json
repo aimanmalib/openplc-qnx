@@ -6,5 +6,6 @@
   "iw_words": 8,
   "qx_bytes": 8,
   "qw_words": 8,
-  "service_priority": 10
+  "service_priority": 10,
+  "watchdog": "openplc-wd"
 }

@@ -106,15 +106,20 @@ def advisor_state(conf, now=None):
         return None
 
 
-def tank_state(io, runtime, advisor_conf=None):
-    outputs = io.read_outputs() or {}
+def tank_state(io, runtime, advisor_conf=None, settings=None):
+    """settings (tank.toml): when given, the outputs go through the watchdog (tankio.read_outputs)
+    and "watchdog" carries its state file; without it the PLC's outputs are shown as read."""
+    outputs = (tankio.read_outputs(io, settings) if settings else io.read_outputs()) or {}
     status = io.runtime_status() if hasattr(io, "runtime_status") else runtime.value if runtime else None
+    wd = tankio.watchdog_state(settings) if settings else None
     return {"level": io.read_level(), "stop": io.read_stop(), "pump": outputs.get("pump"),
             "alarm": outputs.get("alarm"), "runtime": status,
-            "advisor": advisor_state(advisor_conf) if advisor_conf else None}
+            "advisor": advisor_state(advisor_conf) if advisor_conf else None,
+            "watchdog": {"state": str(wd.get("state")), "safe": wd.get("safe") is True,
+                         "trips": wd.get("trips")} if wd else None}
 
 
-def make_handler(io, page, runtime=None, advisor_conf=None):
+def make_handler(io, page, runtime=None, advisor_conf=None, settings=None):
     class Handler(BaseHTTPRequestHandler):
         server_version = "tank-web"
 
@@ -135,7 +140,7 @@ def make_handler(io, page, runtime=None, advisor_conf=None):
             if self.path in ("/", "/index.html"):
                 self._send(200, page, "text/html; charset=utf-8")
             elif self.path == "/api/tank":
-                self._json(200, tank_state(io, runtime, advisor_conf))
+                self._json(200, tank_state(io, runtime, advisor_conf, settings))
             else:
                 self._json(404, {"error": "not found"})
 
@@ -191,7 +196,7 @@ def main(argv=None):
                                 os.environ.get("OPENPLC_PASSWORD"), web["status_every_s"])
         threading.Thread(target=runtime.loop, daemon=True).start()
     server = ThreadingHTTPServer((web["host"], web["port"]), make_handler(io, render_page(settings), runtime,
-                                                                      settings["advisor"]))
+                                                                      settings["advisor"], settings))
     print(f"web: http://{web['host']}:{web['port']}/ io={args.io}", flush=True)
     try:
         server.serve_forever()

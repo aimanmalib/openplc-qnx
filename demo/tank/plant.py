@@ -22,7 +22,10 @@ def step(level, pump_on, dt_s, cfg):
     return max(0.0, min(float(cfg["max_level"]), level + rate * dt_s))
 
 
-def run(io, cfg, ticks=None, clock=time.monotonic, sleep=time.sleep):
+def run(io, cfg, ticks=None, clock=time.monotonic, sleep=time.sleep, outputs=None):
+    """outputs: callable giving the outputs each tick (default io.read_outputs; main() passes
+    tankio.read_outputs, which holds them safe while the watchdog has tripped)."""
+    outputs = outputs or io.read_outputs
     level = float(cfg["start_level"])
     dt = cfg["tick_ms"] / 1000
     io.write_level(round(level))
@@ -30,8 +33,8 @@ def run(io, cfg, ticks=None, clock=time.monotonic, sleep=time.sleep):
     while ticks is None or n < ticks:
         sleep(dt)
         now = clock()
-        outputs = io.read_outputs() or {}
-        level = step(level, outputs.get("pump", False), now - last, cfg)
+        out = outputs() or {}
+        level = step(level, out.get("pump", False), now - last, cfg)
         io.write_level(round(level))
         last, n = now, n + 1
     return level
@@ -54,7 +57,7 @@ def main(argv=None):
         print(f"plant: Modbus server on {cfg['plant_host']}:{cfg['plant_port']}", flush=True)
     print(f"plant: running, io={args.io}", flush=True)
     try:
-        run(io, settings["plant"])
+        run(io, settings["plant"], outputs=lambda: tankio.read_outputs(io, settings))
     except KeyboardInterrupt:
         pass
 

@@ -8,6 +8,8 @@
  *   - start_loop() starts the service thread; stop_loop() stops and joins it; cleanup()
  *     calls stop_loop() again, so no thread is alive when the runtime dlclose()s the .so
  *     (upstream calls cleanup() + dlclose() + dlopen() + init() on every PLC start).
+ *   - start_loop() also starts the link to the openplc-wd watchdog process (qnx_resmgr_wd.c,
+ *     ADR 0040); cycle_end() sends it one pulse per scan cycle; stop_loop() disarms it first.
  *   - cycle_start()/cycle_end() copy between the runtime buffers and a shadow image. The
  *     runtime holds its buffer mutex around these hooks (core/src/drivers/README.md), so
  *     the only lock taken here is the shadow lock, a priority-inheritance mutex whose
@@ -30,6 +32,7 @@
 #include "qnx_resmgr_conf.h"
 #include "qnx_resmgr_dev.h"
 #include "qnx_resmgr_shadow.h"
+#include "qnx_resmgr_wd.h"
 
 #define QNX_RESMGR_VERSION "0.1.0"
 
@@ -127,6 +130,8 @@ int start_loop(void)
         return -1;
     g_thread_alive = true;
     plugin_logger_info(&g_log, "service thread started");
+    /* The watchdog link is best effort: the PLC runs without it (ADR 0040). */
+    qnx_wd_start(g_conf.watchdog, &g_log);
     return 0;
 }
 
@@ -134,6 +139,7 @@ void stop_loop(void)
 {
     if (!g_thread_alive)
         return;
+    qnx_wd_stop(); /* DISARM first: a PLC stopped on purpose is not a fault */
     service_stop();
     g_thread_alive = false;
     plugin_logger_info(&g_log, "service thread stopped");
@@ -156,5 +162,8 @@ void cycle_start(void)
 void cycle_end(void)
 {
     if (g_have_args)
+    {
         qnx_shadow_from_runtime(&g_shadow, &g_args);
+        qnx_wd_beat(); /* one pulse per scan cycle; never blocks */
+    }
 }

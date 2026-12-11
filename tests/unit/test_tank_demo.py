@@ -221,7 +221,7 @@ class Servers(unittest.TestCase):
         try:
             with urllib.request.urlopen(base + "/api/tank") as r:
                 self.assertEqual(json.load(r), {"level": 812, "stop": False, "pump": False, "alarm": False, "runtime": None,
-                                                  "advisor": None})
+                                                  "advisor": None, "watchdog": None})
             req = urllib.request.Request(base + "/api/stop", data=b'{"on": true}', method="POST")
             with urllib.request.urlopen(req) as r:
                 self.assertEqual(json.load(r), {"stop": True})

@@ -43,3 +43,11 @@ state_file = "/tmp/openplc-advisor.json"
 stale_s = 12             # a look older than this reads as "advisor not running"
 check_keys = ["anomaly_stop_pump", "anomaly_low_pump_off", "anomaly_high_pump_on", "plc_not_running", "no_values", "no_device"]
 alarm_keys = ["alarm"]   # advisor message keys (demo/advisor/teks.json) shown in the alarm colour
+
+[watchdog]
+# openplc-wd (ADR 0040) writes this file; port/qnx/openplc-qnx.conf OPENPLC_WD_STATE_DIR names its
+# directory. While it reads "safe": true the plant and the page use safe_outputs instead of the PLC's
+# outputs, and the plant does not read the device (a stopped core would hold that read).
+# Empty state_file = no watchdog.
+state_file = "/var/run/openplc-wd/state.json"
+safe_outputs = { pump = false, alarm = true }

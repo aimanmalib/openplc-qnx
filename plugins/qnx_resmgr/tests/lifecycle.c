@@ -351,6 +351,11 @@ int main(int argc, char **argv)
     CHECK(qnx_conf_parse("{\"mode\": \"999\"}", &c, err, sizeof(err)) == -1, "mode that is not octal refused");
     CHECK(qnx_conf_parse("{\"mount_point\": \"dev\"}", &c, err, sizeof(err)) == -1, "relative mount point refused");
     CHECK(qnx_conf_parse("[1]", &c, err, sizeof(err)) == -1, "not an object refused");
+    CHECK(qnx_conf_parse("{}", &c, err, sizeof(err)) == 0 && strcmp(c.watchdog, "openplc-wd") == 0,
+          "watchdog link on by default (openplc-wd)");
+    CHECK(qnx_conf_parse("{\"watchdog\": \"\"}", &c, err, sizeof(err)) == 0 && c.watchdog[0] == '\0',
+          "empty watchdog name turns the heartbeat off");
+    CHECK(qnx_conf_parse("{\"watchdog\": \"a/b\"}", &c, err, sizeof(err)) == -1, "watchdog name with '/' refused");
 
     printf("%s: %d failure(s)\n", failures ? "FAILED" : "OK", failures);
     return failures ? 1 : 0;

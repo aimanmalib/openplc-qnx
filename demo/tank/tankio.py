@@ -5,6 +5,7 @@ ModbusIo: the plant's own Modbus server holds the inputs (level, stop input), th
 server publishes the outputs (pump, alarm). DevfsIo: everything through `/dev/openplc` files.
 Both offer the same five calls, so plant.py and web.py do not care which one runs.
 """
+import json
 import threading
 import tomllib
 from pathlib import Path
@@ -17,6 +18,28 @@ HERE = Path(__file__).resolve().parent
 def load_settings(path=None):
     with open(path or HERE / "tank.toml", "rb") as fh:
         return tomllib.load(fh)
+
+
+def watchdog_state(settings):
+    """The openplc-wd state file (tank.toml [watchdog], ADR 0040) as a dict; None when there is no
+    watchdog, no file yet, or the file cannot be read."""
+    path = (settings.get("watchdog") or {}).get("state_file")
+    if not path:
+        return None
+    try:
+        rec = json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return None
+    return rec if isinstance(rec, dict) else None
+
+
+def read_outputs(io, settings):
+    """The outputs the plant must act on: the watchdog's safe_outputs while it has tripped (the
+    device is then not read at all), otherwise what the PLC publishes."""
+    wd = watchdog_state(settings)
+    if wd is not None and wd.get("safe") is True:
+        return {k: bool(v) for k, v in settings["watchdog"]["safe_outputs"].items()}
+    return io.read_outputs()
 
 
 class ModbusIo:

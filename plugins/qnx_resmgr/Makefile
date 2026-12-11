@@ -10,8 +10,8 @@ DRV := $(OPENPLC_SRC)/core/src/drivers
 CFLAGS ?= -O2
 CFLAGS += -std=c11 -Wall -Wextra -fPIC -D_POSIX_C_SOURCE=200809L -I$(DRV) -I$(DRV)/plugins/native -I.
 # -Werror applies to this plugin's own files; upstream's plugin_logger.c is built as upstream ships it.
-SRCS := qnx_resmgr.c qnx_resmgr_shadow.c qnx_resmgr_conf.c qnx_resmgr_dev.c
-HDRS := qnx_resmgr_shadow.h qnx_resmgr_conf.h qnx_resmgr_dev.h
+SRCS := qnx_resmgr.c qnx_resmgr_shadow.c qnx_resmgr_conf.c qnx_resmgr_dev.c qnx_resmgr_wd.c
+HDRS := qnx_resmgr_shadow.h qnx_resmgr_conf.h qnx_resmgr_dev.h qnx_resmgr_wd.h qnx_wd_proto.h
 
 libqnx_resmgr.so: $(SRCS) $(HDRS) plugin_logger.o
 	$(CC) $(CFLAGS) -Werror -shared -o $@ $(SRCS) plugin_logger.o -lpthread

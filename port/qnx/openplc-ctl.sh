@@ -9,6 +9,8 @@
 #   openplc-ctl.sh status    exit 0 when the server process is alive and answers /api/version
 #   openplc-ctl.sh boot      start the slm supervisor and return (the boot script calls this)
 #   openplc-ctl.sh run       run the server in the foreground (what the supervisor starts)
+#   openplc-ctl.sh watchdog  run the heartbeat watchdog openplc-wd in the foreground (slm, ADR 0040)
+#   openplc-ctl.sh reload    stop the server and our slm, then start slm again with its current file
 #
 # The QSTI has no OpenRC or systemd; QNX's own launcher (slm) starts the image's services
 # from a boot file that cannot be changed at run time. When install-qnx.sh has written the
@@ -92,10 +94,50 @@ ctl_run() {
     "$PIDFILE" "$OPENPLC_VENV/bin/python3" -m webserver.app >> "$LOG" 2>&1 < /dev/null
 }
 
-# ability_opts: one `-A nonroot,allow,inherit,<ability>` per ability (the QSTI's `on` refuses two
-# ability names in one list, ADR 0025).
+# ability_opts [LIST]: one `-A nonroot,allow,inherit,<ability>` per ability (the QSTI's `on` refuses two
+# ability names in one list, ADR 0025). Default list: OPENPLC_NONROOT_ABILITIES.
 ability_opts() {
-  for a in $OPENPLC_NONROOT_ABILITIES; do printf -- '-A nonroot,allow,inherit,%s ' "$a"; done
+  for a in ${1-$OPENPLC_NONROOT_ABILITIES}; do printf -- '-A nonroot,allow,inherit,%s ' "$a"; done
+}
+
+# The watchdog in the foreground, as the same user as the server so that its SIGKILL reaches plc_main
+# (ADR 0040). Its state file directory belongs to that user; the plant reads the file.
+ctl_watchdog() {
+  need_root
+  [ "${OPENPLC_WATCHDOG:-no}" = yes ] || fail "the watchdog is off (OPENPLC_WATCHDOG in $CONF)"
+  bin=$OPENPLC_PORT_DIR/port/qnx/watchdog/openplc-wd
+  [ -x "$bin" ] || fail "$bin not built; run install-qnx.sh"
+  mkdir -p "$OPENPLC_WD_STATE_DIR" || fail "could not create $OPENPLC_WD_STATE_DIR"
+  set -- -n "$OPENPLC_WD_NAME" -t "$OPENPLC_WD_TICK_MS" -m "$OPENPLC_WD_MISSES" \
+    -s "$OPENPLC_WD_STATE_DIR/state.json" -p "$OPENPLC_WD_PRIORITY"
+  [ "${OPENPLC_WD_KILL:-no}" = yes ] && set -- "$@" -k
+  case "${OPENPLC_SERVICE_USER:-root}" in
+    root) exec "$bin" "$@" >> "$LOG" 2>&1 < /dev/null ;;
+    nonroot) chown "$OPENPLC_NONROOT_ID" "$OPENPLC_WD_STATE_DIR" || fail "could not chown $OPENPLC_WD_STATE_DIR"
+      touch "$LOG" && chown "$OPENPLC_NONROOT_ID" "$LOG" || fail "could not chown $LOG"
+      # shellcheck disable=SC2046  # one -A option per ability
+      exec on $(ability_opts "$OPENPLC_WD_ABILITIES") -u "$OPENPLC_NONROOT_ID" "$bin" "$@" >> "$LOG" 2>&1 < /dev/null ;;
+    *) fail "OPENPLC_SERVICE_USER must be root or nonroot, not $OPENPLC_SERVICE_USER" ;;
+  esac
+}
+
+# Restart our slm so it reads OPENPLC_SLM_CFG again (a running slm keeps the components it started
+# with): stop the server and the watchdog through it, end it, then boot and wait as start does.
+ctl_reload() {
+  need_root
+  supervised || fail "no supervisor configured (OPENPLC_AUTOSTART=yes and $OPENPLC_SLM_CFG)"
+  ctl_stop
+  if supervisor_up; then
+    slmctl -n "$OPENPLC_SLM_DEV" "stop ${OPENPLC_WD_NAME:-openplc-wd}" > /dev/null 2>&1 || true
+    # Our instance only: the image's own slm runs under another name (/dev/slm-init).
+    for pid in $(pidin -f aA | awk -v dev="$OPENPLC_SLM_DEV" '$2 ~ /slm$/ && index($0, " -n " dev " ") { print $1 }'); do
+      kill -TERM "$pid" 2>/dev/null || true
+    done
+    i=0
+    while supervisor_up && [ "$i" -lt 15 ]; do sleep 1; i=$((i + 1)); done
+    supervisor_up && fail "slm $OPENPLC_SLM_DEV did not end"
+  fi
+  ctl_start
 }
 
 # hand_over: give the service user what the server writes: its pid file, the data directories, the log, and
@@ -176,5 +218,7 @@ case "${1:-}" in
   status) ctl_status ;;
   boot) ctl_boot ;;
   run) ctl_run ;;
-  *) echo "usage: $0 start|stop|restart|status|boot|run" >&2; exit 2 ;;
+  watchdog) ctl_watchdog ;;
+  reload) ctl_reload ;;
+  *) echo "usage: $0 start|stop|restart|status|boot|run|watchdog|reload" >&2; exit 2 ;;
 esac
