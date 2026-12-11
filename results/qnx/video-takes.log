@@ -1,7 +1,7 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 2fce253d2a81ecec6486772a353b5d1d49d82561
-# utc: 2026-12-11T06:21:04Z
+# repo: dea7c754b4ee4d70f7f574acd59102e5462f5303
+# utc: 2026-12-11T15:02:23Z
 # Educational prototype, not for controlling real machinery.
 # Raw takes for the demo video. The files stay outside the repository; their names, lengths and sha256 are below.
 
@@ -9,19 +9,21 @@
 PASS install shows: install-qnx.sh
 
 ## restart the runtime and upload the tank program with /dev/openplc on (mode 0664)
-running (pid 135594017, supervised by slm /dev/slm-openplc)
-[06:21:57Z] runtime version: {"version": "v4.3.2"}
-[06:21:57Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
-[06:21:58Z] log in as the stored admin: HTTP 200
-[06:21:58Z] login: JWT received
-[06:22:00Z] upload program.zip (99674 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
-[06:22:13Z] compilation: SUCCESS exit_code=0
-[06:22:13Z] start-plc: HTTP 200 {"status": "START:OK"}
-[06:22:13Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
-[06:22:18Z] status after   5.2 s: STATUS:RUNNING
-[06:22:18Z] hold: 1 status reads over 5.0 s, all RUNNING: yes
+running (pid 150269985, supervised by slm /dev/slm-openplc)
+[15:03:22Z] runtime version: {"version": "v4.3.2"}
+[15:03:22Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[15:03:23Z] log in as the stored admin: HTTP 200
+[15:03:23Z] login: JWT received
+[15:03:24Z] upload program.zip (99674 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[15:03:41Z] compilation: SUCCESS exit_code=0
+[15:03:41Z] start-plc: HTTP 200 {"status": "START:OK"}
+[15:03:41Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[15:03:46Z] status after   5.2 s: STATUS:RUNNING
+[15:03:46Z] hold: 1 status reads over 5.0 s, all RUNNING: yes
 
-## plant.py and web.py --io devfs on the target for 300 s; the advisor as 1101:1101
+## plant.py and web.py --io devfs on the target for 600 s; the advisor as 1101:1101
+channel 2: open failed: connect failed: Connection refused
+curl: (56) Recv failure: Connection reset by peer
 channel 2: open failed: connect failed: Connection refused
 curl: (56) Recv failure: Connection reset by peer
 channel 2: open failed: connect failed: Connection refused
@@ -41,20 +43,20 @@ PASS advisor-term shows: refused (EACCES)
 PASS advisor-term shows: plc=RUNNING
 PASS after the advisor is killed the page API reads: advisor not running
 plant.py, web.py and the advisor stopped
-sh: line 7: 136077350 kill                       ( cd ../advisor && exec on -u '1101:1101' python3 advisor.py --mode rule --count 0 ) > /tmp/video-advisor.log 2>&1
+sh: line 7: 150753318 kill                       ( cd ../advisor && exec on -u '1101:1101' python3 advisor.py --mode rule --count 0 ) > /tmp/video-advisor.log 2>&1
 
 ## leave the runtime restarted (an upload right after kill -9 can hang; ADR 0015), with the usual 0660 bundle
-running (pid 138031138, supervised by slm /dev/slm-openplc)
-[06:27:35Z] runtime version: {"version": "v4.3.2"}
-[06:27:35Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
-[06:27:36Z] log in as the stored admin: HTTP 200
-[06:27:36Z] login: JWT received
-[06:27:37Z] upload program.zip (99674 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
-[06:27:50Z] compilation: SUCCESS exit_code=0
-[06:27:50Z] start-plc: HTTP 200 {"status": "START:OK"}
-[06:27:50Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
-[06:27:56Z] status after   5.5 s: STATUS:RUNNING
-[06:27:56Z] hold: 1 status reads over 5.0 s, all RUNNING: yes
+running (pid 152789026, supervised by slm /dev/slm-openplc)
+[15:14:04Z] runtime version: {"version": "v4.3.2"}
+[15:14:04Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[15:14:05Z] log in as the stored admin: HTTP 200
+[15:14:05Z] login: JWT received
+[15:14:06Z] upload program.zip (99674 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[15:14:22Z] compilation: SUCCESS exit_code=0
+[15:14:23Z] start-plc: HTTP 200 {"status": "START:OK"}
+[15:14:23Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[15:14:28Z] status after   5.2 s: STATUS:RUNNING
+[15:14:28Z] hold: 1 status reads over 5.0 s, all RUNNING: yes
 
 ## codelab pages (committed HTML), scrolled
 codelab-en.webm: 20 s at 1920x1080
@@ -63,11 +65,11 @@ codelab-ms.webm: 20 s at 1920x1080
 ## terminal takes to mp4
 
 ## takes (folder OPENPLC_QNX_RAKAMAN)
-install.mp4 1346x832 24 s sha256 4fba57df03364e6b
-tank-term.mp4 1346x832 83 s sha256 6add179b88243bf5
-tank-page.webm 1920x1080 101 s sha256 8baf276ad2de84cd
-advisor-term.mp4 1346x832 53 s sha256 2a1f69a50f7dca2e
-tank-page-advisor.webm 1920x1080 91 s sha256 74f30cf0077c0c26
-codelab-en.webm 1920x1080 26 s sha256 de07f13c361a0315
-codelab-ms.webm 1920x1080 27 s sha256 d103581962b6eb91
+install.mp4 1346x832 26 s sha256 7687658eeddf0bba
+tank-term.mp4 1346x832 118 s sha256 0f81fcf14db6316c
+tank-page.webm 1920x1080 101 s sha256 98155373830846ce
+advisor-term.mp4 1346x832 79 s sha256 a4717e40325a16f0
+tank-page-advisor.webm 1920x1080 91 s sha256 98fa89a2ad9bc74e
+codelab-en.webm 1920x1080 26 s sha256 449a227c080c61e3
+codelab-ms.webm 1920x1080 28 s sha256 589af0a57016a0ce
 exit=0
