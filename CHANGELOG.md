@@ -39,6 +39,9 @@ First complete version, built for the QNX Global Hackathon 2026. Upstream: OpenP
 
 ### Fixed
 
+- Target log headers no longer say `(working tree modified)` when the only change is the log being
+  written. The advisor, the compatibility matrix and the T1/T2 suites were run again against the
+  service as user 1100 with the same results (`results/qnx/advisor-nonroot.log`, `compat.log`, `T1.md`, `T2.md`).
 - After a `kill -9` of the REST server, a later program upload no longer stalls until
   `openplc-ctl restart`: patch 0009 keeps the logger from blocking the PLC core on a stalled socket
   (ADR 0032, `results/qnx/T3-after-kill.md`, `tests/host/log-stall.sh`).

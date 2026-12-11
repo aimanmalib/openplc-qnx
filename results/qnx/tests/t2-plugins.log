@@ -6,7 +6,7 @@ The event loop scope for asynchronous fixtures will default to the fixture scope
 =================================== FAILURES ===================================
 ______________________ test_input_registers_out_of_range _______________________
 
-runtime_args = <MagicMock id='381102984896'>
+runtime_args = <MagicMock id='229109583552'>
 
     def test_input_registers_out_of_range(runtime_args):
         with patch("simple_modbus.SafeBufferAccess", new=ObservingSafeBufferAccess):
@@ -21,8 +21,8 @@ E           assert <ExcCodes.ILLEGAL_ADDRESS: 2> == [0, 0, 0]
 core/src/drivers/plugins/python/modbus_slave/test_modbus_slave.py:190: AssertionError
 __________________________ test_datablock_invalid_sba __________________________
 
-runtime_args_invalid = <test_openplc_input_registers_datablock.runtime_args_invalid.<locals>.BadRuntimeArgs object at 0x58bb8212b0>
-capfd = <_pytest.capture.CaptureFixture object at 0x58bb820590>
+runtime_args_invalid = <test_openplc_input_registers_datablock.runtime_args_invalid.<locals>.BadRuntimeArgs object at 0x3557fed2b0>
+capfd = <_pytest.capture.CaptureFixture object at 0x3557fec590>
 
     def test_datablock_invalid_sba(runtime_args_invalid, capfd):
         # constructing with invalid runtime args should produce a warning and mark SBA invalid
@@ -35,7 +35,7 @@ E       AssertionError: assert 'Warning' in ''
 core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py:125: AssertionError
 _______________________ test_datablock_read_out_of_range _______________________
 
-runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x58bb820830>
+runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x3557fec830>
 
     def test_datablock_read_out_of_range(runtime_args):
         with patch(
@@ -53,7 +53,7 @@ E           assert <ExcCodes.ILLEGAL_ADDRESS: 2> == [30, 40, 0]
 core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py:159: AssertionError
 ____________________________ test_read_zero_length _____________________________
 
-runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x58bb820980>
+runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x3557fec980>
 
     def test_read_zero_length(runtime_args):
         db = OpenPLCInputRegistersDataBlock(runtime_args, num_registers=4)
@@ -69,7 +69,7 @@ core/src/drivers/plugins/python/shared/safe_buffer_access_refactored.py:92: in a
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <shared.mutex_manager.MutexManager object at 0x58bb7f3610>
+self = <shared.mutex_manager.MutexManager object at 0x3557f3b610>
 
     def acquire(self) -> bool:
         """
@@ -85,7 +85,7 @@ E       AttributeError: 'FakeRuntimeArgs' object has no attribute 'image_lock'
 core/src/drivers/plugins/python/shared/mutex_manager.py:49: AttributeError
 ___________________________ test_read_negative_index ___________________________
 
-runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x58bb820ad0>
+runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x3557fecad0>
 
     def test_read_negative_index(runtime_args):
         with patch(
@@ -102,7 +102,7 @@ E           assert <ExcCodes.ILLEGAL_ADDRESS: 2> == [0, 0]
 core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py:178: AssertionError
 _______________________ test_read_past_modbus_block_size _______________________
 
-runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x58bb821d30>
+runtime_args = <test_openplc_input_registers_datablock.runtime_args.<locals>.FakeRuntimeArgs object at 0x3557fedd30>
 
     def test_read_past_modbus_block_size(runtime_args):
         with patch(
@@ -149,5 +149,5 @@ FAILED core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers
 FAILED core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py::test_read_zero_length
 FAILED core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py::test_read_negative_index
 FAILED core/src/drivers/plugins/python/modbus_slave/test_openplc_input_registers_datablock.py::test_read_past_modbus_block_size
-6 failed, 27 passed, 4 warnings in 2.47s
+6 failed, 27 passed, 4 warnings in 1.54s
 exit=1
