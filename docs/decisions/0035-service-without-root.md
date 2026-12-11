@@ -29,8 +29,8 @@ root. Modbus stays on 502.
     `core/generated`, `image.conf`, `plugins.conf`, and the TLS key (still mode 0600);
   - `OPENPLC_SERVICE_OWN_DIRS`, the directory alone: the install root and `core`. An upload deletes
     and recreates `core/generated` and writes `image.conf`, `retain.conf` and `vpp_plugins.conf`
-    through temporary files in the install root. The first upload without this failed with
-    `[Errno 13] Permission denied: 'core/generated'`.
+    through temporary files in the install root. `install-qnx.sh` takes these two back for root
+    before it runs git.
   Then it runs `on -A nonroot,allow,inherit,<ability> ... -u 1100:1100`.
 - **The pid file names the server.** With `-A`, the QSTI's `on` spawns the command and waits for it.
   It does not pass on a signal: a `SIGTERM` to `on` leaves the server running with parent 1, as I saw
@@ -40,14 +40,23 @@ root. Modbus stays on 502.
 
 ## Evidence
 
-`results/qnx/tanpa-root.log` now ends with the installed service: `python3` and `plc_main` run as
-1100, no runtime process runs as root, `/dev/openplc` is attached, Modbus listens on 502, no refused
-privilege in the runtime log, and after `kill -9` of the server `slm` starts it again as 1100 on the
-same `plc_main`. The six measurement cases stay. Two of them, no abilities and no
+`scripts/qnx-nonroot.sh` writes two logs. `results/qnx/tanpa-root.log` is the installed service:
+`python3` and `plc_main` run as 1100, no runtime process runs as root, `/dev/openplc` is attached,
+Modbus listens on 502, the runtime log since the start reports no refused privilege, and after
+`kill -9` of the server `slm` starts it again as 1100 on the same `plc_main`.
+`results/qnx/tanpa-root-kes.log` keeps ADR 0025's six cases. Two of them, no abilities and no
 `network/privport`, show `[Errno 13]` on port 502 on purpose: that is how the log proves the ability
-is needed. T3 passes 21 of 21 against this service (`results/qnx/T3.md`), and so does the run after
-`kill -9` (`results/qnx/T3-after-kill.md`). The `/dev/openplc` functional test passes too
+is needed. Before, one log held both.
+
+T3 passes 21 of 21 against this service (`results/qnx/T3.md`), and so does the run after `kill -9`
+(`results/qnx/T3-after-kill.md`). The `/dev/openplc` functional test passes too
 (`results/qnx/resmgr-fungsi.log`).
+
+Two bugs showed up on the target and are fixed. The first upload as 1100 failed with
+`[Errno 13] Permission denied: 'core/generated'`, hence `OPENPLC_SERVICE_OWN_DIRS`. After the
+service ran, the installer stopped at `tag v4.3.2 missing`: git as root refuses a repository another
+user owns. `install-qnx.sh` now gives `OPENPLC_SERVICE_OWN_DIRS` back to root before git, and a
+unit test checks it on `--dry-run`. The installer then ran to the end on that target.
 
 ## Limits
 
