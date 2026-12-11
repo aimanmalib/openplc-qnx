@@ -44,7 +44,7 @@ rc=0
   if [ "$MODE" = gif ]; then echo "# Tank page served by the QNX target, recorded as a GIF for the README."
   else echo "# Tank page served by the QNX target, captured for the codelab."; fi
   echo
-  echo "## install the committed tree, reload the supervisor, upload the tank program (demo/tank/payload/program.zip)"
+  echo "## install the committed tree, reload the supervisor, upload the tank program with /dev/openplc on"
   qnx_push_repo
   # The copy replaces the port directory and with it the built openplc-wd, so install builds it again;
   # reload then has the supervisor start the server and the watchdog (the page shows it armed, ADR 0042).
