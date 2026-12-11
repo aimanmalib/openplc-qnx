@@ -8,11 +8,13 @@
 #
 #   scripts/editor-clip.sh            record: segments -> $OPENPLC_QNX_RAKAMAN/editor.webm, log without a final line
 #   scripts/editor-clip.sh --final MP4 add the finished clip (length, sha256) to the log, then --check
-#   scripts/editor-clip.sh --check [LOG]  exit 0 when the log has the QNX header, only PASS steps and a final
-#                                     clip within the steps file's clip.min_s..max_s
+#   scripts/editor-clip.sh --check [LOG [MP4]]  exit 0 when the log has the QNX header, only PASS steps and a
+#                                     final clip within the steps file's clip.min_s..max_s; with MP4, its sha256
+#                                     must be the final line's
 #
 # Env: OPENPLC_QNX_STATE (default ~/.local/state/openplc-qnx), OPENPLC_QNX_RAKAMAN (default $state/rakaman),
-#      EDITOR_STEPS (steps file), CLIP_LOG (log file), CLIP_RUNTIME_IP (local address the tunnel listens on and
+#      CLIP_WORK_DIR (the Editor's project and profile for the take, default /tmp/openplc-editor/clip; never
+#      under HOME, because the Editor's Console shows that folder on screen), EDITOR_STEPS (steps file), CLIP_LOG (log file), CLIP_RUNTIME_IP (local address the tunnel listens on and
 #      the Editor connects to, default 127.0.0.1; the Editor's runtime port is fixed at 8443),
 #      OPENPLC_QNX_ADMIN_FILE (the runtime user file the other qnx-*.sh scripts use; required to record,
 #      optional for --check; kept outside the repository, never copied or printed).
@@ -25,6 +27,7 @@ steps="${EDITOR_STEPS:-$repo/demo/tank/video/editor-steps.json}"
 log="${CLIP_LOG:-$repo/results/qnx/editor-clip.log}"
 admin="${OPENPLC_QNX_ADMIN_FILE:-}"
 ip="${CLIP_RUNTIME_IP:-127.0.0.1}"
+work="${CLIP_WORK_DIR:-/tmp/openplc-editor/clip}"
 
 die() { echo "editor-clip: $*" >&2; exit 1; }
 setting() { python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]))
@@ -34,7 +37,7 @@ length_s() { ffprobe -v error -show_entries format=duration -of default=nw=1:nk=
 
 # check LOG: the rules a finished clip log must meet (also run by the gate through tests).
 check() {
-  local f=$1 min max secs bad=0
+  local f=$1 mp4=${2:-} min max secs sha bad=0
   [ -r "$f" ] || { echo "check: no log at $f"; return 1; }
   min=$(setting clip.min_s); max=$(setting clip.max_s)
   head -n 1 "$f" | grep -q '^# uname -a: QNX ' || { echo "check: first line is not the QNX uname header"; bad=1; }
@@ -50,17 +53,22 @@ check() {
   if [ -z "$secs" ]; then echo "check: no final clip line"; bad=1
   elif [ "$secs" -lt "$min" ] || [ "$secs" -gt "$max" ]; then echo "check: final clip is $secs s, outside $min..$max s"; bad=1
   fi
+  if [ -n "$mp4" ]; then
+    sha=$(sed -n 's/^final: .* sha256=\([0-9a-f]*\)$/\1/p' "$f" | tail -n 1)
+    [ -r "$mp4" ] && [ "$(sha256sum "$mp4" | cut -d' ' -f1)" = "$sha" ] \
+      || { echo "check: $mp4 is not the clip on the final line"; bad=1; }
+  fi
   [ "$bad" = 0 ] && echo "check: $f OK (final clip $secs s)"
   return "$bad"
 }
 
 case "${1:-}" in
-  --check) check "${2:-$log}"; exit ;;
+  --check) check "${2:-$log}" "${3:-}"; exit ;;
   --final)
     mp4=${2:-}; [ -s "$mp4" ] || die "--final needs the finished clip file"
     sed -i '/^final: /d' "$log"
     echo "final: $(basename "$mp4") length_s=$(length_s "$mp4") sha256=$(sha256sum "$mp4" | cut -d' ' -f1)" >> "$log"
-    check "$log"; exit ;;
+    check "$log" "$mp4"; exit ;;
   "") ;;
   *) echo "usage: $0 [--check [LOG] | --final MP4]" >&2; exit 2 ;;
 esac
@@ -69,6 +77,8 @@ esac
 . "$repo/scripts/lib-qnx.sh"
 for tool in xvfb-run node ffmpeg ffprobe ssh; do command -v "$tool" >/dev/null || die "$tool is not installed"; done
 [ -n "$admin" ] && [ -r "$admin" ] || die "set OPENPLC_QNX_ADMIN_FILE to the runtime user file (scripts/runtime-check.py creates it)"
+case "$work/" in "$HOME"/*|"$state"/*|"$repo"/*) die "CLIP_WORK_DIR must be outside HOME: the Editor's Console shows it on screen" ;; esac
+case "$work" in /tmp/?*|/var/tmp/?*) ;; *) die "CLIP_WORK_DIR must be a folder under /tmp or /var/tmp (the driver empties it)" ;; esac
 qnx_require_target
 
 version="$(sed -n 's/^editor_version=//p' "$repo/UPSTREAM" | head -n 1)"
@@ -92,7 +102,6 @@ qnx_ssh "cd '$OPENPLC_PORT_DIR/demo/tank' && { python3 plant.py --io '$plant_io'
 plant=$!
 trap 'qnx_ssh "kill \$(cat /tmp/clip-plant.pid) 2>/dev/null" >/dev/null 2>&1 || true; kill $plant $tunnel 2>/dev/null || true' EXIT
 
-work="$state/editor/clip-work"
 segs="$rakaman/editor-segments"
 mkdir -p "$rakaman" "$(dirname "$log")"
 rm -rf "$segs"
@@ -140,4 +149,5 @@ fi
 } > "$log"
 cat "$log"
 [ -f "$work/clip-ok" ] && [ -s "$raw" ] || exit 1
+rm -rf "$work"   # kept only after a failed take, for its fail-*.png and editor-failure.txt
 echo "editor-clip: next, make the 1920x1080 H.264 clip from $raw and run: $0 --final <clip.mp4>"

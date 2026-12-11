@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The Editor clip (ADR 0036): the steps file scripts/editor-clip.mjs plays, the log checker in
 scripts/editor-clip.sh, and the rule that the runtime user's password never reaches the log."""
+import hashlib
 import json
 import os
 import re
@@ -85,6 +86,18 @@ class StepsFile(unittest.TestCase):
         for path in (STEPS_FILE, DRIVER, SCRIPT):
             self.assertNotRegex(path.read_text(), r"/home/[a-z]", path.name)
 
+    def test_recorded_frames_are_checked_for_host_paths(self):
+        # The Editor's Console prints the project folder: a take under HOME put /home/... on screen.
+        self.assertIn("/home/", self.steps["screen_text"]["forbidden"])
+        self.assertIn("const leak = step.record ? await screenLeak(page) : ''", DRIVER.read_text())
+        self.assertIn("process.env.HOME", DRIVER.read_text())
+
+    def test_the_work_folder_is_outside_home(self):
+        script = SCRIPT.read_text()
+        self.assertRegex(script, r'work="\$\{CLIP_WORK_DIR:-/tmp/[^}]+\}"')
+        self.assertIn('case "$work/" in "$HOME"/*', script)
+        self.assertNotIn("clip-work", script)
+
 
 class PasswordStaysOut(unittest.TestCase):
     def test_driver_uses_the_password_only_to_fill_the_login_field(self):
@@ -93,6 +106,7 @@ class PasswordStaysOut(unittest.TestCase):
             "//",
             "if (!saved.user || !saved.password)",
             "const { user, password } = admin()",
+            "const secret = admin().password",
             "await page.getByPlaceholder('Enter password').fill(password)",
             "'if rt.login(saved[\"user\"], saved[\"password\"]) != 200",
         )
@@ -114,12 +128,21 @@ class LogCheck(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def check(self, text):
+    def check(self, text, *extra):
         log = self.dir / "editor-clip.log"
         log.write_text(text)
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env.update(OPENPLC_QNX_ADMIN_FILE=str(self.admin), EDITOR_STEPS=str(STEPS_FILE))
-        return subprocess.run(["bash", str(SCRIPT), "--check", str(log)], env=env, capture_output=True, text=True)
+        return subprocess.run(["bash", str(SCRIPT), "--check", str(log), *extra], env=env, capture_output=True, text=True)
+
+    def test_a_clip_file_must_match_the_final_sha(self):
+        clip = self.dir / "editor.mp4"
+        clip.write_bytes(b"clip")
+        good = f"final: editor.mp4 length_s=45 sha256={hashlib.sha256(b'clip').hexdigest()}\n"
+        self.assertEqual(self.check(self.HEADER + self.BODY + good, str(clip)).returncode, 0)
+        r = self.check(self.HEADER + self.BODY + self.final(45), str(clip))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not the clip on the final line", r.stdout)
 
     def final(self, secs):
         return f"final: editor.mp4 length_s={secs} sha256={'a' * 64}\n"

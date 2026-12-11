@@ -11,6 +11,14 @@
     "min_s": 30,
     "max_s": 60
   },
+  "screen_text": {
+    "_about": "After every recorded step the driver reads the Editor's on-screen text (the whole page, Console included) and fails the step when it holds one of these, the HOME folder of the machine that records, or the runtime user's password. The log names the rule by number, never the text found.",
+    "forbidden": [
+      "/home/",
+      "/root/",
+      "/Users/"
+    ]
+  },
   "timeouts_s": {
     "step": 60,
     "upload": 600,

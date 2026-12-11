@@ -11,7 +11,8 @@
 // What happens is data: demo/tank/video/editor-steps.json (mode a or b, the steps, holds, timeouts).
 // Run through scripts/editor-clip.sh (it opens the tunnel, wraps this in xvfb-run and writes the log).
 // Inputs (environment):
-//   EDITOR_BIN, PLAYWRIGHT_DIR, PROJECT_SRC, WORK_DIR  as in editor-build.mjs
+//   EDITOR_BIN, PLAYWRIGHT_DIR, PROJECT_SRC, WORK_DIR  as in editor-build.mjs (WORK_DIR outside HOME: the
+//                  Editor's Console prints the project folder on screen)
 //   STEPS_FILE     the steps file
 //   RUNTIME_IP     address typed into the Editor's device screen (the runtime port is fixed at 8443)
 //   RUNTIME_ADMIN  JSON file {"user", "password"} of the runtime user (outside the repository; never logged)
@@ -111,6 +112,18 @@ function admin() {
   return saved
 }
 
+// ---- what a recorded frame may not show (steps file: screen_text) ----
+// The Editor's Console prints the project folder when it builds, so the driver reads the page text after
+// every recorded step. A hit fails the step; the note names the rule by number, never the text found.
+async function screenLeak(page) {
+  const text = await page.evaluate(() => document.body.innerText)
+  const rules = [...steps.screen_text.forbidden, process.env.HOME || '']
+  const hit = rules.findIndex((word) => word.length > 1 && text.includes(word))
+  if (hit >= 0) return hit < steps.screen_text.forbidden.length ? `forbidden text #${hit + 1}` : 'the HOME folder'
+  const secret = admin().password
+  return text.includes(secret) ? 'the runtime user\'s secret' : ''
+}
+
 async function act(page, step) {
   const t = seconds(step)
   switch (step.do) {
@@ -200,6 +213,7 @@ async function act(page, step) {
 
 // ---- Editor start-up, as in editor-build.mjs ----
 rmSync(workDir, { recursive: true, force: true })
+mkdirSync(workDir, { recursive: true })
 mkdirSync(segDir, { recursive: true })
 const project = join(workDir, 'project')
 const userData = join(workDir, 'userdata')
@@ -266,6 +280,8 @@ try {
     try {
       const note = await act(page, step)
       if (step.hold_s) await sleep(step.hold_s * 1000)
+      const leak = step.record ? await screenLeak(page) : ''
+      if (leak) throw new Error(`a recorded frame shows ${leak}`)
       record(step.id, true, step, note)
     } catch (error) {
       record(step.id, false, step, error instanceof Error ? error.message.split('\n')[0] : String(error))
