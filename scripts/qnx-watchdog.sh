@@ -75,7 +75,8 @@ rc=0
   qnx_https_tunnel
   python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
     --payload "$work/bundle.zip" --hold 5 --every 5 > "$work/upload.log" 2>&1 || rc=$?
-  grep -E "RUNNING|FAIL|error" "$work/upload.log" | tail -n 3 || true
+  # Only the verdict: the helper's own lines carry elapsed seconds, and this log has no times.
+  grep -E "all RUNNING: (yes|no)|FAIL|[Ee]rror" "$work/upload.log" | sed "s/^.*all RUNNING/status reads all RUNNING/" | tail -n 3 || true
 
   echo
   echo "## a core that stops beating: kill -STOP plc_main"
