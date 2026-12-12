@@ -34,6 +34,12 @@ class AportsTest(unittest.TestCase):
             self.assertIn('sha512sums="', text)
 
 
+    def test_build_logs_carry_no_timing(self):
+        # abuild prints the build's elapsed time; QNX timing figures stay out of results/ (QDL 4.6(i)).
+        for log in sorted((REPO / "results" / "qnx").glob("apk-*.log")):
+            self.assertNotIn("elapsed time", log.read_text(encoding="utf-8"), log.name)
+
+
 class OpenplcRuntimeAportTest(unittest.TestCase):
     """The openplc-runtime aport carries this repository's patch series unchanged (ADR 0058)."""
 

@@ -36,7 +36,7 @@ source="$pkgname-$pkgver.tar.gz::https://github.com/Autonomy-Logic/openplc-runti
 	openplc-runtime.sh
 	"
 builddir="$srcdir/$pkgname-$pkgver"
-# The upstream tests need pytest and the Flask packages, which are not in the QNX repositories.
+# The upstream suite needs pytest and the Flask packages, which are not in the QNX repositories.
 options="!check"
 
 build() {
