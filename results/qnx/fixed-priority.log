@@ -1,0 +1,25 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: b696e8d0b78788d7a6b7c01c2566f6b247e181ab
+# utc: 2026-12-12T09:47:11Z
+# _NTO_CHF_FIXED_PRIORITY on the receiving thread: port/qnx/tests/fixed_priority.c (ADR 0056).
+# The login user, not root. Priorities only, no times. Educational prototype, not for controlling real machinery.
+INFO plugins/qnx_resmgr/qnx_resmgr_dev.c creates the /dev/openplc channel with _NTO_CHF_FIXED_PRIORITY
+> id -un
+qnxuser
+> $CC -Wall -Wextra -Werror -o "$W/fixed_priority" "$W/fixed_priority.c" -lpthread
+
+## test defaults
+INFO server thread SCHED_RR at 10, clients at 30 and 5
+PASS plain channel (control): a priority-30 client moves the server to 30
+PASS plain channel (control): a priority-5 client moves the server to 5
+PASS _NTO_CHF_FIXED_PRIORITY channel: a priority-30 client leaves the server at 10
+PASS _NTO_CHF_FIXED_PRIORITY channel: a priority-5 client leaves the server at 10
+
+## the /dev/openplc layout: service 20, observer and plant 30, CPU hog 12
+INFO server thread SCHED_RR at 20, clients at 30 and 12
+PASS plain channel (control): a priority-30 client moves the server to 30
+PASS plain channel (control): a priority-12 client moves the server to 12
+PASS _NTO_CHF_FIXED_PRIORITY channel: a priority-30 client leaves the server at 20
+PASS _NTO_CHF_FIXED_PRIORITY channel: a priority-12 client leaves the server at 20
+result: 8 of 8 checks passed

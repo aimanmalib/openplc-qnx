@@ -72,7 +72,11 @@ dpp  = dispatch_create_channel(chid, 0);
   stays at the priority you give it (here `SCHED_RR` at a configured value) even when a
   higher-priority client sends to it. Use it when the time-critical threads of the host process
   must stay above the service thread. The flag name and value come from the target's
-  `sys/neutrino.h`; what it changes is from the QNX documentation, not measured here.
+  `sys/neutrino.h`. What it changes was checked on QNX 8.0 with a small test program (two
+  channels in one process, one with the flag): without the flag, a client at a higher or a lower
+  priority moves the receiving thread to the client's priority; with it, the thread stays at its
+  own. A low-priority client on a plain channel would drop the service thread below a busy
+  process, so the flag matters in both directions.
 - Run the dispatch loop (`dispatch_block()` / `dispatch_handler()`) in one thread created with
   `PTHREAD_EXPLICIT_SCHED`, so the priority is not inherited from whoever called start.
 

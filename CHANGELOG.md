@@ -7,6 +7,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `port/qnx/tests/fixed_priority.c` and `scripts/qnx-fixed-priority.sh` (ADR 0056): what `_NTO_CHF_FIXED_PRIORITY` does
+  to the thread that receives, checked on the target (`results/qnx/fixed-priority.log`, 8 of 8). The resource manager
+  skill in `docs/upstream/` now states that result.
 - `port/qnx/psutil-patch.sh` and `port/qnx/psutil-qnx-alpha3.patch` (ADR 0052): qnx-ports/aports#951 moved the
   QNX python3-psutil package to tag `qnx-7.2.2_alpha3`, where `psutil-qnx.patch` no longer applies and the install
   stopped. The installer now tries each patch on a fresh copy and keeps the one that applies; checked on the
