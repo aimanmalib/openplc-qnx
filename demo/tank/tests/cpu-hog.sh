@@ -102,6 +102,10 @@ if [ "$got" = answer ]; then ok "the REST server answers again"; else bad "the R
 sample "$NORMAL_S"; regulates "after the hog"
 if [ "$(field state)" = armed ] && [ "$(field trips)" = "$t1" ]; then ok "watchdog armed, no trip in the whole run"
 else bad "watchdog state '$(field state)', trips $t1 -> $(field trips)"; fi
+ws2=$(cat "$OPENPLC_STATE_DIR/webserver.pid" 2>/dev/null)
+# "answers again" alone would pass after slm restarted a crashed REST server: compare the pid too.
+if [ -n "$ws" ] && [ "$ws2" = "$ws" ] && kill -0 "$ws" 2>/dev/null; then ok "the REST server ran through the whole run (same pid, no restart)"
+else bad "the REST server was restarted during the run (pid $ws -> ${ws2:-none})"; fi
 if kill -0 "$plant" 2>/dev/null; then ok "plant.py ran through the whole run"; else bad "plant.py stopped: $(tail -n 3 "$tmp/plant.log")"; fi
 echo "cpu hog: $fails failure(s)"
 [ "$fails" = 0 ]

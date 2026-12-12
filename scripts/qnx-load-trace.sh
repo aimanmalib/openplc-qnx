@@ -49,12 +49,23 @@ rc=0
     --workers $FLOOD_WORKERS --modbus-port 502 --https-port $OPENPLC_HTTPS_PORT --out $T_FLOOD" > "$work/flood.out" 2>&1 &
   flood_ssh=$!
 
+  crashes() { echo "slog2info 2>/dev/null | grep -c 'terminated by uncaught signal' || true" | qnx_root 2>/dev/null | tr -dc '0-9'; }
+  crash0=$(crashes)
   echo
   printf "TANK_DIR='%s/demo/tank' TRACE_KEV='%s' sh '%s/demo/tank/tests/cpu-hog.sh'\n" \
     "$OPENPLC_PORT_DIR" "$T_KEV" "$OPENPLC_PORT_DIR" | qnx_root > "$work/hog.log" 2>&1 || rc=$?
   cat "$work/hog.log"
   rpid=$(sed -n 's/^INFO REST server pid \([0-9][0-9]*\) .*/\1/p' "$work/hog.log" | head -n 1)
   hpids=$(sed -n 's/^INFO hog pids: //p' "$work/hog.log" | head -n 1)
+
+  crash1=$(crashes)
+  if [ -n "$crash0" ] && [ "$crash1" = "$crash0" ]; then
+    echo "PASS slm logged no component terminated by a signal during the run"
+  else
+    echo "FAIL slm logged $(( ${crash1:-0} - ${crash0:-0} )) component(s) terminated by a signal during the run:"
+    echo "slog2info | grep 'terminated by uncaught signal' | tail -n 3 | sed 's/^.*slm: //'" | qnx_root 2>/dev/null || true
+    rc=1
+  fi
 
   echo
   echo "## the flood"
