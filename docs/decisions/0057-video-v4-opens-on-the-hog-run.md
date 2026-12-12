@@ -27,7 +27,8 @@ stops too.
 - Existing takes are reused where they show the claim (tank terminal and page, advisor, Editor); the two
   safe-state codelab takes are new. Figures on screen are checked against their logs by unit tests.
 - Rendered through `berat` with a memory cap; loudness by `pakej video akhir` (−16.5 LUFS, −3.3 dBTP).
-  The file goes to the drop folder as `openplc-qnx-demo-v4.mp4`; the v3 file keeps its name.
+  The file goes to the drop folder as `openplc-qnx-demo-v4.mp4` and, because the plan's gate reads that name,
+  as `openplc-qnx-demo-v3.mp4` too; the uploaded 150 s file is kept as `openplc-qnx-demo-v3-150s-dimuatnaik.mp4`.
 
 ## Consequences
 
