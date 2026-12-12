@@ -89,12 +89,56 @@ class Convert(unittest.TestCase):
         with self.assertRaises(cu.UpstreamError):
             cu.convert(PAGE.replace("img/tank.png", "https://x.org/t.png"), "2026-12-14", CONF)
 
+    def test_id_and_title_replaced_when_given(self):
+        md, _ = cu.convert(PAGE, "2026-12-14", {**CONF, "id": "new-id", "title": "New title"})
+        head, body = md.split("\n\n", 1)
+        self.assertEqual(head.splitlines()[:2], ["id: new-id", "title: New title"])
+        self.assertIn("\n# New title\n", "\n" + body)
+        self.assertNotIn("# Demo\n", body)
+        self.assertEqual(body.count("\n# "), 0)
+
+    def test_id_and_title_kept_without_override(self):
+        head = self.md.split("\n\n", 1)[0]
+        self.assertEqual(head.splitlines()[:2], ["id: demo", "title: Demo"])
+        self.assertIn("# Demo\n", self.md)
+
+    def test_retitle_needs_a_heading(self):
+        with self.assertRaises(cu.UpstreamError):
+            cu.convert(PAGE.replace("# Demo\n", ""), "2026-12-14", {**CONF, "title": "T"})
+
     def test_missing_metadata_refused(self):
         with self.assertRaises(cu.UpstreamError):
             cu.convert(PAGE.replace("status: published\n", ""), "2026-12-14", CONF)
 
 
+class Pages(unittest.TestCase):
+    BLOCK = {"images": "i", "feedback_link": "f",
+             "pages": [{"page": "a.md", "id": "a"}, {"page": "b.md", "id": "b", "images": "j"}]}
+
+    def test_shared_keys_merged_page_keys_win(self):
+        got = cu.pages(self.BLOCK)
+        self.assertEqual([c["id"] for c in got], ["a", "b"])
+        self.assertEqual([c["images"] for c in got], ["i", "j"])
+        self.assertTrue(all(c["feedback_link"] == "f" and "pages" not in c for c in got))
+
+    def test_only_one_id(self):
+        self.assertEqual([c["page"] for c in cu.pages(self.BLOCK, "b")], ["b.md"])
+        with self.assertRaises(cu.UpstreamError):
+            cu.pages(self.BLOCK, "nope")
+
+
 class Write(unittest.TestCase):
+    def test_folder_named_after_conf_id(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
+            root, out = Path(root), Path(out)
+            (root / "codelab/en").mkdir(parents=True)
+            (root / "codelab/en/demo.md").write_text(PAGE.replace("![A tank](img/tank.png)\n", ""))
+            (out / "markdown").mkdir()
+            written = cu.write(out, "2026-12-14", {**CONF, "id": "other"}, root=root)
+            self.assertEqual([p.relative_to(out).as_posix() for p in written], ["markdown/other/other.md"])
+            self.assertTrue(written[0].read_text().startswith("id: other\n"))
+
+
     def test_writes_only_markdown_folder(self):
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as out:
             root, out = Path(root), Path(out)
@@ -123,16 +167,21 @@ class Write(unittest.TestCase):
 
 
 class RealPage(unittest.TestCase):
-    """The committed English page converts: shape only, no wording locked."""
+    """The committed English pages convert: shape only, no wording locked."""
 
-    def test_repo_page_converts(self):
-        conf = json.loads((REPO / "codelab/site/site.json").read_text())["upstream"]
-        text = (REPO / conf["page"]).read_text()
-        md, images = cu.convert(text, "2026-12-14", conf)
-        self.assertEqual(md.split("\n", 1)[0], f"id: {cu.page_id(text)}")
-        self.assertNotIn("<!--", md)
-        for rel in images:
-            self.assertTrue((REPO / conf["images"] / rel).is_file(), rel)
+    def test_repo_pages_convert(self):
+        block = json.loads((REPO / "codelab/site/site.json").read_text())["upstream"]
+        confs = cu.pages(block)
+        self.assertGreaterEqual(len(confs), 2)
+        self.assertEqual(len({c["id"] for c in confs}), len(confs))
+        for conf in confs:
+            text = (REPO / conf["page"]).read_text()
+            md, images = cu.convert(text, "2026-12-14", conf)
+            self.assertEqual(md.split("\n", 1)[0], f"id: {conf['id']}")
+            self.assertNotIn("<!--", md)
+            self.assertEqual(md.count(conf["other_language_url"]), 1)
+            for rel in images:
+                self.assertTrue((REPO / conf["images"] / rel).is_file(), rel)
 
 
 if __name__ == "__main__":

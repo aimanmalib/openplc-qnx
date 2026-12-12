@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Write the English codelab in the layout the qnx/codelabs repository takes.
+"""Write the English codelabs in the layout the qnx/codelabs repository takes.
 
-    codelab-upstream.py --out <codelabs checkout> --published YYYY-MM-DD
+    codelab-upstream.py --out <codelabs checkout> --published YYYY-MM-DD [--id <id>]
 
-writes <out>/markdown/<id>/<id>.md and the images it shows, next to it. Nothing else in <out> is
+writes <out>/markdown/<id>/<id>.md and the images it shows, next to it, for every page in the
+"upstream" block of codelab/site/site.json (or only the page with --id). Nothing else in <out> is
 touched: the qnx/codelabs guide accepts changes under markdown/<id>/ only.
 
-What changes against codelab/en: `published` (the day the copy is first proposed), `feedback_link`
-(the qnx/codelabs issues page), HTML comments dropped (the T5 markers are for this repository's
-tests, ADR 0008), image paths flattened to the file name (the layout every qnx/codelabs folder
-uses), and one line in the Overview step pointing to the Malay page. The words for those come from
-the "upstream" block of codelab/site/site.json. Standard library only.
+What changes against codelab/en: `id` (the folder and URL name in qnx/codelabs), `title` and the
+page heading when the block gives one, `published` (the day the copy is first proposed),
+`feedback_link` (the qnx/codelabs issues page), HTML comments dropped (the T5 markers are for this
+repository's tests, ADR 0008), image paths flattened to the file name (the layout every qnx/codelabs
+folder uses), and one line in the Overview step pointing to the Malay page. Standard library only.
 """
 import argparse
 import json
@@ -47,7 +48,11 @@ def convert(text, published, conf):
             raise UpstreamError(f"not a metadata line: {line!r}")
         key = m.group(1)
         seen.add(key)
-        if key == "published":
+        if key == "id" and conf.get("id"):
+            line = f"id: {conf['id']}"
+        elif key == "title" and conf.get("title"):
+            line = f"title: {conf['title']}"
+        elif key == "published":
             line = f"published: {published}"
         elif key == "feedback_link":
             line = f"feedback_link: {conf['feedback_link']}"
@@ -57,6 +62,10 @@ def convert(text, published, conf):
             raise UpstreamError(f"metadata has no {key}")
     body = COMMENT.sub("", body).lstrip("\n")
     body = re.sub(r"\n{3,}", "\n\n", body)
+    if conf.get("title"):
+        body, n = re.subn(r"^# .*$", lambda _: f"# {conf['title']}", body, count=1, flags=re.M)
+        if not n:
+            raise UpstreamError("no page heading to retitle")
 
     images = [m.group(2) for m in IMAGE.finditer(body)]
     for src in images:
@@ -84,10 +93,21 @@ def page_id(text):
     raise UpstreamError("metadata has no id")
 
 
+def pages(block, only=None):
+    """One conf per page: the shared keys of the block plus the page's own."""
+    shared = {k: v for k, v in block.items() if k != "pages"}
+    out = [{**shared, **page} for page in block["pages"]]
+    if only is not None:
+        out = [c for c in out if c.get("id") == only]
+        if not out:
+            raise UpstreamError(f"no page with id {only}")
+    return out
+
+
 def write(out, published, conf, root=ROOT):
     src = root / conf["page"]
     text = src.read_text()
-    pid = page_id(text)
+    pid = conf.get("id") or page_id(text)
     md, images = convert(text, published, conf)
     folder = Path(out) / "markdown" / pid
     folder.mkdir(parents=True, exist_ok=True)
@@ -106,13 +126,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", required=True, help="a qnx/codelabs checkout")
     ap.add_argument("--published", required=True, help="YYYY-MM-DD")
+    ap.add_argument("--id", help="only the page with this id")
     args = ap.parse_args(argv)
     if not (Path(args.out) / "markdown").is_dir():
         print(f"{args.out}: no markdown/ folder; is this a qnx/codelabs checkout?", file=sys.stderr)
         return 2
     try:
-        for path in write(args.out, args.published, json.loads(SITE.read_text())["upstream"]):
-            print(path)
+        for conf in pages(json.loads(SITE.read_text())["upstream"], args.id):
+            for path in write(args.out, args.published, conf):
+                print(path)
     except UpstreamError as err:
         print(f"codelab-upstream: {err}", file=sys.stderr)
         return 1

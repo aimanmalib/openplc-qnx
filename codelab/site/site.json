@@ -46,11 +46,23 @@
     {"lang": "ms", "source": "codelab/ms/resmgr-safe-state.md", "output": "docs/codelab/ms/resmgr-safe-state/index.html", "other": "docs/codelab/en/resmgr-safe-state/index.html"}
   ],
   "upstream": {
-    "_note": "qnx/codelabs copy of the English page (scripts/codelab-upstream.py). Only the markdown/<id>/ folder goes into the pull request.",
-    "page": "codelab/en/run-openplc-on-qnx.md",
+    "_note": "qnx/codelabs copies of the English pages (scripts/codelab-upstream.py). Each page goes into its own pull request, which carries only its markdown/<id>/ folder. 'id' is the folder and URL name there; 'title' (optional) replaces the page title and heading.",
     "images": "docs/codelab/en",
     "feedback_link": "https://github.com/qnx/codelabs/issues",
-    "other_language": "This codelab is also in Bahasa Melayu: [Jalankan PLC sumber terbuka atas QNX 8.0]({url}).",
-    "other_language_url": "https://aimanmalib.github.io/openplc-qnx/codelab/ms/"
+    "pages": [
+      {
+        "page": "codelab/en/run-openplc-on-qnx.md",
+        "id": "run-openplc-on-qnx",
+        "other_language": "This codelab is also in Bahasa Melayu: [Jalankan PLC sumber terbuka atas QNX 8.0]({url}).",
+        "other_language_url": "https://aimanmalib.github.io/openplc-qnx/codelab/ms/"
+      },
+      {
+        "page": "codelab/en/resmgr-safe-state.md",
+        "id": "qnx-safe-state-resmgr",
+        "title": "A safe-state output as a QNX resource manager",
+        "other_language": "This codelab is also in Bahasa Melayu: [Output keadaan selamat sebagai resource manager QNX]({url}).",
+        "other_language_url": "https://aimanmalib.github.io/openplc-qnx/codelab/ms/resmgr-safe-state/"
+      }
+    ]
   }
 }
