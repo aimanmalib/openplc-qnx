@@ -62,3 +62,27 @@ alarms = [
   { key = "level_high", priority = "high" },
   { key = "plc_not_running", priority = "medium" },
 ]
+
+[hmi3d]
+# The 3D view of the plant (demo/tank/hmi3d.js, ADR 0049), drawn with three.js from demo/tank/vendor/.
+# Same manner as [hmi]: grey when normal; the tank rims turn the alarm colour in high level alarm and the pump
+# while the watchdog holds the outputs safe, blinking until the alarm is acknowledged on the page.
+default_view = "3d"      # "2d" or "3d" on a first visit; the page then remembers the visitor's choice
+tank = { radius = 1.0, height = 3.2 }   # scene units; the level marks come from program.json
+pipe_radius = 0.08
+pump_gap = 0.75          # from the tank wall to the pump
+pump_z = 1.05            # the pump stands in front of the tank, towards the viewer
+outlet_length = 1.15
+slab = [5.4, 0.12, 3.0, -0.55, 0.35]   # plinth width, height, depth, centre x, centre z
+fov_deg = 30
+target = [-0.3, 1.45, 0.3]   # the point the camera looks at
+distance = 13.5          # camera distance at fit_aspect; a narrower view moves the camera back
+fit_aspect = 0.8         # width / height the distance is set for (the view is 4:5)
+azimuth_deg = 24         # starting angle, degrees round from the front
+azimuth_limit_deg = 70   # how far dragging turns the view either way
+elevation_deg = 17
+drag_deg_per_px = 0.4
+key_step_deg = 6
+pump_turns_per_s = 1.2   # impeller speed while the pump runs (still when the visitor asks for reduced motion)
+blink_hz = 1             # unacknowledged alarm blink
+max_pixel_ratio = 2

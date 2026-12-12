@@ -44,6 +44,10 @@ server on port 502 publishes the outputs. Details: `docs/decisions/0004-editor-p
   trend, the scan watchdog's state and an alarm list with acknowledgement (ISA-18.2 states, priority shown as
   shape and colour). Which alarms, their priority and the trend span: `tank.toml [hmi]`. Acknowledging changes
   the page only. Design notes: `docs/decisions/0042-isa101-alarm-list-and-trend.md`.
+- The plant can also be seen in 3D (a 2D/3D switch above the drawing; 3D on a first visit). `hmi3d.js` draws it
+  with three.js from `vendor/` (MIT, rebuilt by `scripts/vendor-three.sh`); the rims and the pump take the alarm
+  colour only in an abnormal state. Settings: `tank.toml [hmi3d]`. Without WebGL the page stays 2D. Design notes:
+  `docs/decisions/0049-tank-page-3d-view.md`.
 - `scripts/linux-tank.py --shots`: runs all of it on the Linux reference runtime and writes
   `results/linux/tank-demo.md`. Design notes: `docs/decisions/0006-tank-demo-plant-and-page.md`.
 

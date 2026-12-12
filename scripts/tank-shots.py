@@ -3,7 +3,10 @@
 """Screenshots and width checks of the tank page: python3 tank-shots.py BASE_URL OUT_DIR
 
 Chromium at 1280 px -> tank-1280.png; WebKit with the iPhone 13 profile -> tank-390.png; WebKit at
-320 px, both languages, after scrolling: the page must not be wider than the screen. The 1280 and
+320 px, both languages, after scrolling: the page must not be wider than the screen. Those three show the
+flat 2D drawing (the codelab describes it); the same pages in the 3D view (ADR 0049) -> tank-3d-1280.png and
+tank-3d-390.png, and the 320 px width check runs in both views. A page without the 2D/3D switch (no WebGL)
+is a problem. The 1280 and
 iPhone shots wait TANK_TREND_WAIT_S seconds (default 30) so the level trend has a history to show. Needs Playwright
 for Python with Chromium and WebKit (a host tool for this check; the demo itself is stdlib only).
 """
@@ -24,6 +27,15 @@ def fill_trend(page):
     page.wait_for_timeout(1000 * int(os.environ.get("TANK_TREND_WAIT_S", "30")))
 
 
+def view(page, name):
+    """Switch the plant drawing; False when the page has no 3D view (the switch stays hidden without WebGL)."""
+    if not page.is_visible("#view-switch"):
+        return False
+    page.click(f"#view-switch [data-view='{name}']")
+    page.wait_for_timeout(900)
+    return page.evaluate("document.querySelector('.vessel').dataset.view") == name
+
+
 def overflow(page):
     page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
     page.wait_for_timeout(200)
@@ -40,6 +52,10 @@ def main(base, out):
         page.goto(base + "/")
         settle(page, "en")
         fill_trend(page)
+        if not view(page, "3d"):
+            problems.append("Chromium 1280: no 3D view")
+        page.screenshot(path=str(out / "tank-3d-1280.png"))
+        view(page, "2d")
         page.screenshot(path=str(out / "tank-1280.png"))
         chromium.close()
         webkit = p.webkit.launch()
@@ -48,6 +64,10 @@ def main(base, out):
         page.goto(base + "/")
         settle(page, "en")
         fill_trend(page)
+        if not view(page, "3d"):
+            problems.append("iPhone 13: no 3D view")
+        page.screenshot(path=str(out / "tank-3d-390.png"))
+        view(page, "2d")
         page.screenshot(path=str(out / "tank-390.png"), full_page=True)
         for lang in ("en", "ms"):
             settle(page, lang)
@@ -56,11 +76,13 @@ def main(base, out):
         narrow = webkit.new_context(viewport={"width": 320, "height": 640}, is_mobile=True, has_touch=True)
         page = narrow.new_page()
         page.goto(base + "/")
-        for lang in ("en", "ms"):
-            settle(page, lang)
-            extra = overflow(page)
-            if extra > 0:
-                problems.append(f"320 px {lang}: {extra} px wider than the screen")
+        for name in ("3d", "2d"):
+            view(page, name)
+            for lang in ("en", "ms"):
+                settle(page, lang)
+                extra = overflow(page)
+                if extra > 0:
+                    problems.append(f"320 px {name} {lang}: {extra} px wider than the screen")
         page.screenshot(path=str(out / "tank-320-ms.png"), full_page=True)
         webkit.close()
     for line in problems:

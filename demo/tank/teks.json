@@ -57,7 +57,18 @@
     "alarm_ack": "Acknowledge",
     "alarm_ack_label": "Acknowledge: {alarm}",
     "priority_high": "High priority",
-    "priority_medium": "Medium priority"
+    "priority_medium": "Medium priority",
+    "view_switch": "Plant drawing: flat or 3D",
+    "view3d_hint": "Drag sideways, or use the arrow keys, to turn the plant.",
+    "view3d_pump": "Pump",
+    "view3d_valve": "Outlet valve",
+    "view3d_level": "3D view of the tank. Level {level} of {max}.",
+    "view3d_no_level": "3D view of the tank. No level from the plant.",
+    "view3d_pump_on": "The pump is running.",
+    "view3d_pump_off": "The pump is off.",
+    "view3d_pump_unknown": "The pump state is unknown.",
+    "view3d_alarm": "The tank is in high level alarm.",
+    "view3d_safe": "The watchdog holds the outputs safe."
   },
   "ms": {
     "lang_name": "Bahasa Melayu",
@@ -116,6 +127,17 @@
     "alarm_ack": "Akui",
     "alarm_ack_label": "Akui: {alarm}",
     "priority_high": "Keutamaan tinggi",
-    "priority_medium": "Keutamaan sederhana"
+    "priority_medium": "Keutamaan sederhana",
+    "view_switch": "Lukisan loji: rata atau 3D",
+    "view3d_hint": "Seret ke tepi, atau guna kekunci anak panah, untuk memusing loji.",
+    "view3d_pump": "Pam",
+    "view3d_valve": "Injap keluar",
+    "view3d_level": "Paparan 3D tangki. Paras {level} daripada {max}.",
+    "view3d_no_level": "Paparan 3D tangki. Tiada bacaan paras dari loji.",
+    "view3d_pump_on": "Pam sedang berjalan.",
+    "view3d_pump_off": "Pam mati.",
+    "view3d_pump_unknown": "Keadaan pam tidak diketahui.",
+    "view3d_alarm": "Tangki dalam penggera paras tinggi.",
+    "view3d_safe": "Watchdog menahan output dalam keadaan selamat."
   }
 }

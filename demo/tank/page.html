@@ -38,6 +38,26 @@
   .readouts { grid-area: readouts; }
   .trend { grid-area: trend; min-width: 0; margin: 0 0 var(--s5); }
   .vessel svg { display: block; width: 100%; height: auto; max-height: 70vh; }
+  /* 2D/3D switch (shown by hmi3d.js only when WebGL works) and the 3D view (ADR 0049). */
+  .view-switch { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin: 0 0 var(--s3); }
+  .view-switch[hidden] { display: none; }
+  .view-switch button { font: inherit; font-size: .875rem; font-weight: 600; padding: var(--s1) var(--s3); min-width: 48px; min-height: 40px;
+    border: 0; background: var(--surface); color: var(--quiet); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .view-switch button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .view-switch button + button { border-left: 1px solid var(--rule); }
+  .view3d { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 70vh; border-radius: 6px; overflow: hidden;
+    border: 1px solid var(--rule); background: var(--panel); }
+  .view3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+  .view3d canvas:active { cursor: grabbing; }
+  .view3d canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  .view3d-labels { position: absolute; inset: 0; pointer-events: none; }
+  .view3d-label { position: absolute; left: 0; top: 0; font: 600 12px var(--font); color: var(--quiet); white-space: nowrap;
+    margin: -0.7em 0 0 -1.5em; padding: 1px 4px; border-radius: 3px; background: var(--surface); }
+  .view3d-label.mark { margin-left: 6px; background: none; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .view3d-label.mark-alarm { color: var(--alarm); }
+  .view3d-label[hidden] { display: none; }
+  .view3d-hint { margin: var(--s2) 0 0; font-size: .8125rem; color: var(--quiet); }
+  .vessel[data-view="3d"] .plant2d, .vessel[data-view="2d"] .view3d, .vessel[data-view="2d"] .view3d-hint { display: none; }
   .vessel text { font: 600 12px var(--font); fill: var(--quiet); }
   .readouts { min-width: 0; }
   .level-figure { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); margin: 0 0 var(--s5); }
@@ -123,7 +143,7 @@
     main { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); column-gap: var(--s4); row-gap: var(--s5);
       grid-template-areas: "vessel figure" "trend trend" "readouts readouts"; grid-template-rows: auto auto auto; align-items: end;
       padding-top: var(--s5); }
-    .vessel svg { max-height: 44vh; }
+    .vessel svg, .view3d { max-height: 44vh; }
     .level-figure { margin-bottom: var(--s2); }
     .level-figure output { font-size: clamp(2.5rem, 13vw, 3.5rem); }
     .trend { margin-bottom: 0; }
@@ -146,8 +166,14 @@
   </div>
 </header>
 <main>
-  <section class="vessel" aria-labelledby="level-label">
-    <svg viewBox="0 0 260 420" role="img" aria-labelledby="level-label">
+  <section class="vessel" aria-labelledby="level-label" data-view="2d">
+    <div class="view-switch" id="view-switch" role="group" data-t-label="view_switch" hidden>
+      <button type="button" data-view="2d" aria-pressed="true">2D</button>
+      <button type="button" data-view="3d" aria-pressed="false">3D</button>
+    </div>
+    <div class="view3d" id="view3d"><div class="view3d-labels" id="view3d-labels" aria-hidden="true"></div></div>
+    <p class="view3d-hint" data-t="view3d_hint"></p>
+    <svg class="plant2d" viewBox="0 0 260 420" role="img" aria-labelledby="level-label">
       <!-- inlet pipe with the pump, vessel, outlet pipe -->
       <path class="pipe" d="M0 52 H60 V40 H74"/>
       <g id="pump">
@@ -224,7 +250,7 @@ const ALARM_TEST = {
     && (typeof s.pump !== "boolean" || (typeof s.runtime === "string" && s.runtime !== "RUNNING")),
 };
 
-const t = (key, vars) => (TEKS[lang][key] || "").replace(/\{(\w+)\}/g, (_, k) => (vars || {})[k] ?? "");
+const t = (key, vars, inLang) => (TEKS[inLang || lang][key] || "").replace(/\{(\w+)\}/g, (_, k) => (vars || {})[k] ?? "");
 const yFor = (v) => TANK.bottom - (TANK.bottom - TANK.top) * Math.max(0, Math.min(1, v / CONFIG.max_level));
 
 function drawMarks() {
@@ -399,6 +425,8 @@ function render() {
   renderAlarms();
   drawTrend();
   renderAdvisor(s.advisor);
+  const unacked = [...alarms].filter(([, rec]) => !rec.acked).map(([key]) => key);
+  document.dispatchEvent(new CustomEvent("tank:render", { detail: { state: s, lang, unacked } }));
   if (s.at) $("updated").textContent = t("updated", { time: s.at.toLocaleTimeString(lang === "ms" ? "ms-MY" : "en-GB") });
 }
 
@@ -440,8 +468,10 @@ $("stop-btn").addEventListener("click", async () => {
 document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
   lang = b.dataset.lang; localStorage.setItem("tank-lang", lang); applyLang();
 }));
+window.TANK_PAGE = { config: CONFIG, t, rerender: () => render() };  // read by hmi3d.js (the 3D view)
 applyLang();
 poll();
 </script>
+<script type="module" src="/hmi3d.js"></script>
 </body>
 </html>

@@ -1,0 +1,5 @@
+{
+  "//": "Only for node --test on demo/tank/tests/*.mjs: hmi3d-state.js is an ES module (the page loads it as one).",
+  "private": true,
+  "type": "module"
+}

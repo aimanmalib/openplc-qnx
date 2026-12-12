@@ -3,7 +3,8 @@
 # Screenshots of the tank page served by the QNX target, for the codelab (slice P17).
 #
 #   scripts/qnx-tank-shots.sh          writes docs/codelab/en/img/tank-on-qnx.png, docs/img/tank-{1280,390,320-ms}.png
-#                                      (README, deck; ADR 0042) and results/qnx/tank-shots.log
+#                                      (README, deck; ADR 0042), docs/img/tank-3d-{1280,390}.png (ADR 0049)
+#                                      and results/qnx/tank-shots.log
 #   scripts/qnx-tank-shots.sh --gif    writes docs/img/tank-on-qnx.gif and results/qnx/tank-gif.log (README, slice P20)
 #
 # Copies and installs the committed tree on the target, restarts the runtime and its watchdog, uploads the tank program as
@@ -85,8 +86,10 @@ print("page state: runtime", d.get("runtime"), "| watchdog", w.get("state", "non
       else
         python3 "$REPO_ROOT/scripts/tank-shots.py" "http://127.0.0.1:${!lp}" "$work/shots" || rc=$?
         cp "$work/shots/tank-1280.png" "$IMG_DIR/tank-on-qnx.png"
-        for f in tank-1280.png tank-390.png tank-320-ms.png; do cp "$work/shots/$f" "$REPO_ROOT/docs/img/$f"; done
-        echo "wrote docs/codelab/en/img/tank-on-qnx.png and docs/img/tank-{1280,390,320-ms}.png"
+        for f in tank-1280.png tank-390.png tank-320-ms.png tank-3d-1280.png tank-3d-390.png; do
+          cp "$work/shots/$f" "$REPO_ROOT/docs/img/$f"
+        done
+        echo "wrote docs/codelab/en/img/tank-on-qnx.png and docs/img/tank-{1280,390,320-ms,3d-1280,3d-390}.png"
       fi
     else
       echo "the tank page did not answer"; rc=1

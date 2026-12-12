@@ -16,6 +16,14 @@ codelab stay under GPL-3.0-only.
 The Barlow Project Authors (https://github.com/jpt/barlow), licensed under the SIL Open Font License 1.1.
 The licence text is in `docs/codelab/fonts/OFL.txt`.
 
+## three.js
+
+`demo/tank/vendor/three-hmi.min.js` is a minified build of the parts of three.js 0.187.0 that the tank
+page's 3D view uses, Copyright 2010-2026 three.js authors (https://threejs.org), licensed under the MIT
+License. The licence text is in `demo/tank/vendor/LICENSE-three.txt`. `scripts/vendor-three.sh` rebuilds
+the file from the npm package and checks the package's integrity value; `demo/tank/vendor/THREE.txt`
+records the version, that value and the file's sha256.
+
 ## Upstream
 
 - OpenPLC Runtime v4, https://github.com/Autonomy-Logic/openplc-runtime (GPL-3.0). This repository

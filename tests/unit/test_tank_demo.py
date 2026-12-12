@@ -49,7 +49,7 @@ class PlantStep(unittest.TestCase):
 class Settings(unittest.TestCase):
     def test_tank_toml_has_every_section_the_code_reads(self):
         s = tankio.load_settings()
-        for section in ("plant", "modbus", "devfs", "signals", "web", "advisor", "hmi"):
+        for section in ("plant", "modbus", "devfs", "signals", "web", "advisor", "hmi", "hmi3d"):
             self.assertIn(section, s)
         self.assertEqual(set(s["plant"]), set(CFG))
         self.assertEqual(set(s["signals"]), {"level", "stop_input", "pump", "alarm"})

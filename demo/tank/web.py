@@ -4,6 +4,7 @@
 
 One page, no outside assets: page.html with the text from teks.json and the marks from program.json.
   GET  /           the page
+  GET  /hmi3d.js, /hmi3d-state.js, /vendor/three-hmi.min.js   the 3D view (ADR 0049); nothing else is served from disk
   GET  /api/tank   {"level", "stop", "pump", "alarm", "runtime", "advisor", "watchdog"}; null where a source does not answer
                    ("advisor" = the latest look of demo/advisor/advisor.py from tank.toml [advisor].state_file)
   POST /api/stop   {"on": true|false} sets the stop input (simulated, %IX0.3)
@@ -33,7 +34,7 @@ def page_config(settings):
     return {"poll_ms": web["poll_ms"], "default_lang": web["default_lang"],
             "trend_s": hmi["trend_s"], "alarms": [{"key": a["key"], "priority": a["priority"]} for a in hmi["alarms"]],
             "max_level": settings["plant"]["max_level"],
-            "advisor": {"check": adv["check_keys"], "alarm": adv["alarm_keys"]},
+            "advisor": {"check": adv["check_keys"], "alarm": adv["alarm_keys"]}, "hmi3d": settings["hmi3d"],
             "marks": {"low": marks["LOW_LEVEL"], "high": marks["HIGH_LEVEL"], "alarm": marks["ALARM_LEVEL"]}}
 
 
@@ -42,6 +43,11 @@ def render_page(settings):
     html = (HERE / "page.html").read_text()
     return (html.replace("/*TEKS*/null", _script_json(teks))
                 .replace("/*CONFIG*/null", _script_json(page_config(settings))))
+
+
+# The only files served from disk besides the page: a fixed list, never a path taken from the request.
+STATIC = {"/hmi3d.js": "hmi3d.js", "/hmi3d-state.js": "hmi3d-state.js",
+          "/vendor/three-hmi.min.js": "vendor/three-hmi.min.js"}
 
 
 def _script_json(value):
@@ -140,6 +146,8 @@ def make_handler(io, page, runtime=None, advisor_conf=None, settings=None):
         def do_GET(self):
             if self.path in ("/", "/index.html"):
                 self._send(200, page, "text/html; charset=utf-8")
+            elif self.path in STATIC:
+                self._send(200, (HERE / STATIC[self.path]).read_bytes(), "text/javascript; charset=utf-8")
             elif self.path == "/api/tank":
                 self._json(200, tank_state(io, runtime, advisor_conf, settings))
             else:
