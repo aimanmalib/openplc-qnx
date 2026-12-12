@@ -20,6 +20,7 @@ sys.modules["kev_count"] = kc
 spec.loader.exec_module(kc)
 
 PLC, WD, REST, FLOOD = 4001, 4002, 4003, 4004
+HOGS = (5001, 5002)
 SYSPAGE = 24
 
 
@@ -60,6 +61,9 @@ def kev(scan=3, beats=2, wd_rx=2, with_wd=True):
         b += split(1, kc.EV_PROCESS_NAME, 1, WD, "opt/openplc-qnx/port/qnx/watchdog/openplc-wd")
     b += split(1, kc.EV_PROCESS_NAME, 1, REST, "opt/openplc-runtime/venvs/runtime/bin/python3")
     b += split(1, kc.EV_PROCESS_NAME, 1, FLOOD, "usr/bin/python3")
+    b += single(1, kc.CLASS_THREAD, kc.ST_RUNNING, REST, 1)  # before the hogs: not counted as loaded
+    for hog in HOGS:
+        b += single(1, kc.CLASS_THREAD, kc.ST_RUNNING, hog, 1)
     for _ in range(scan):
         b += single(0, kc.CLASS_THREAD, kc.ST_RUNNING, PLC, 11)
     b += single(0, kc.CLASS_THREAD, kc.ST_RUNNING, PLC, 6)
@@ -93,18 +97,31 @@ class KevCount(unittest.TestCase):
         self.assertEqual(t.header["CPU_NUM"], "2")
 
     def test_counts_attribute_beats_to_the_plc_thread_on_cpu(self):
-        c = kc.counts(kc.parse(kev(scan=3, beats=2, wd_rx=4)), FLOOD)
+        c = kc.counts(kc.parse(kev(scan=3, beats=2, wd_rx=4)), FLOOD, REST)
         self.assertEqual(c["scan_runs"], 3)
         self.assertEqual(c["dispatch_runs"], 1)
         self.assertEqual(c["beats_from_plc"], 2)  # the REST server's pulse is not counted
         self.assertEqual(c["wd_pulses_received"], 4)
-        self.assertEqual(c["rest_runs"], 1)
+        self.assertEqual(c["rest_runs"], 2)
         self.assertEqual(c["flood_runs"], 1)
         self.assertEqual(c["cpus"], 2)
 
+    def test_loaded_counts_start_after_the_last_hog(self):
+        c = kc.counts(kc.parse(kev(scan=3)), None, REST, HOGS)
+        self.assertEqual(c["hogs_seen"], 2)
+        self.assertEqual(c["scan_loaded"], 3)
+        self.assertEqual(c["rest_loaded"], 1)
+
+    def test_a_hog_never_on_cpu_is_a_fail(self):
+        rc, out = run(kev(), "--hog-pids", "5001,5002,5003")
+        self.assertEqual(rc, 1)
+        self.assertIn("FAIL 2 of 3 hog processes", out)
+
     def test_all_pass(self):
-        rc, out = run(kev(), "--flood-pid", str(FLOOD))
+        rc, out = run(kev(), "--flood-pid", str(FLOOD), "--rest-pid", str(REST), "--hog-pids", "5001 5002")
         self.assertEqual(rc, 0, out)
+        self.assertIn("PASS 2 of 2 hog processes", out)
+        self.assertIn("INFO REST server threads put on a CPU 2 times", out)
         self.assertNotIn("FAIL", out)
         self.assertIn("INFO flood process", out)
 
@@ -134,7 +151,7 @@ class KevCount(unittest.TestCase):
 
     def test_output_has_no_times(self):
         """QDL 4.6(i): no time unit, rate or timestamp in what the script prints."""
-        _, out = run(kev(), "--flood-pid", str(FLOOD))
+        _, out = run(kev(), "--flood-pid", str(FLOOD), "--rest-pid", str(REST))
         self.assertIsNone(re.search(r"\b(ms|us|µs|ns|sec|seconds?|Hz|jitter|latency|per second)\b", out), out)
 
 

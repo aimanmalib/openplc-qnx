@@ -13,7 +13,7 @@ Header word: bits 30-31 = single/begin/continue/end (one event split over severa
 bits 10-14 = class, bits 0-9 = event. Thread events carry (pid, tid) in data words 1 and 2 and use
 the thread state numbers (1 = RUNNING); pulse events carry the receiving process id in data word 2.
 
-  kev_count.py FILE [--flood-pid PID]     exit 0 when every PASS check passed, 1 otherwise, 2 on a bad file
+  kev_count.py FILE [--rest-pid PID] [--flood-pid PID] [--hog-pids PID,...]   exit 0 when every PASS check passed, 1 otherwise, 2 on a bad file
 Educational prototype, not for controlling real machinery.
 """
 from __future__ import annotations
@@ -35,13 +35,12 @@ COMM_SEND_PULSE = 1
 COMM_RECEIVE_PULSE = 3
 SINGLE, BEGIN, CONT, END = 0, 1, 2, 3
 
-# Names in the trace: the PLC process, its scan task, the /dev/openplc dispatch thread, the watchdog,
-# the REST server's Python (runtime venv).
+# Names in the trace: the PLC process, its scan task, the /dev/openplc dispatch thread, the watchdog.
+# The REST server and the flood are Python processes like others, so they are given by pid.
 PLC_PROCESS = "plc_main"
 SCAN_THREAD = "TASK0"
 DISPATCH_THREAD = "plc_dispatch"
 WATCHDOG_PROCESS = "openplc-wd"
-REST_PROCESS = "venvs/runtime/bin/python3"
 
 
 class KevError(Exception):
@@ -94,20 +93,27 @@ def _named(trace: Trace, cls: int, event: int, words: list) -> None:
         trace.threads[(words[0], words[1])] = text
 
 
-def counts(trace: Trace, flood_pid: int | None = None) -> dict:
-    """Event counts per process and thread; the keys are what report() prints."""
+def counts(trace: Trace, flood_pid: int | None = None, rest_pid: int | None = None, hog_pids=()) -> dict:
+    """Event counts per process and thread; the keys are what report() prints. With hog pids, the
+    "loaded" counts start at the event where the last hog was first put on a CPU (event order, no times)."""
     plc = {p for p, n in trace.processes.items() if n.endswith(PLC_PROCESS)}
     wd = {p for p, n in trace.processes.items() if n.endswith(WATCHDOG_PROCESS)}
-    rest = {p for p, n in trace.processes.items() if n.endswith(REST_PROCESS)}
     on_cpu = {}  # cpu -> (pid, tid) last put on it
     run = Counter()
     c = Counter()
+    hogs, seen, loaded = set(hog_pids), set(), not hog_pids
     for st, cpu, cls, event, _d0, d1, d2 in trace.events:
         if st != SINGLE:
             continue
         if cls == CLASS_THREAD and event == ST_RUNNING:
             on_cpu[cpu] = (d1, d2)
             run[(d1, d2)] += 1
+            if not loaded and d1 in hogs:
+                seen.add(d1)
+                loaded = seen == hogs
+            if loaded and hogs:
+                c["scan_loaded"] += trace.threads.get((d1, d2)) == SCAN_THREAD and d1 in plc
+                c["rest_loaded"] += rest_pid is not None and d1 == rest_pid
         elif cls == CLASS_COMM and d2 in wd:
             if event == COMM_RECEIVE_PULSE:
                 c["wd_pulses_received"] += 1
@@ -121,7 +127,7 @@ def counts(trace: Trace, flood_pid: int | None = None) -> dict:
             c["dispatch_runs"] += n
         if pid in wd:
             c["wd_runs"] += n
-        if pid in rest:
+        if rest_pid is not None and pid == rest_pid:
             c["rest_runs"] += n
         if flood_pid is not None and pid == flood_pid:
             c["flood_runs"] += n
@@ -129,10 +135,12 @@ def counts(trace: Trace, flood_pid: int | None = None) -> dict:
     c["cpus"] = len({e[1] for e in trace.events})
     c["plc_found"] = len(plc)
     c["wd_found"] = len(wd)
+    c["hogs"] = len(hogs)
+    c["hogs_seen"] = len(seen)
     return c
 
 
-def report(c: dict, flood: bool) -> list:
+def report(c: dict, flood: bool, rest: bool) -> list:
     lines = ["INFO kernel trace: %d events on %d CPU(s), counts only" % (c["events"], c["cpus"])]
 
     def check(good, text):
@@ -148,7 +156,16 @@ def report(c: dict, flood: bool) -> list:
           % (PLC_PROCESS, c["beats_from_plc"], WATCHDOG_PROCESS))
     check(c["wd_runs"] > 0 and c["wd_pulses_received"] > 0, "%s was put on a CPU %d times and received %d pulses"
           % (WATCHDOG_PROCESS, c["wd_runs"], c["wd_pulses_received"]))
-    lines.append("INFO REST server (runtime python3) threads put on a CPU %d times under load" % c["rest_runs"])
+    if rest:
+        lines.append("INFO REST server threads put on a CPU %d times under load" % c["rest_runs"])
+    if c["hogs"]:
+        check(c["hogs_seen"] == c["hogs"], "%d of %d hog processes were put on a CPU in the trace"
+              % (c["hogs_seen"], c["hogs"]))
+        check(c["scan_loaded"] > 0, "after every hog was on a CPU, %s was put on a CPU %d more times"
+              % (SCAN_THREAD, c["scan_loaded"]))
+        if rest:
+            lines.append("INFO after every hog was on a CPU, the REST server's threads were put on a CPU %d times"
+                         % c["rest_loaded"])
     if flood:
         lines.append("INFO flood process threads put on a CPU %d times under load" % c["flood_runs"])
     return lines
@@ -157,7 +174,9 @@ def report(c: dict, flood: bool) -> list:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("kev")
+    ap.add_argument("--rest-pid", type=int)
     ap.add_argument("--flood-pid", type=int)
+    ap.add_argument("--hog-pids", default="", help="comma or space separated")
     a = ap.parse_args(argv)
     try:
         with open(a.kev, "rb") as f:
@@ -165,7 +184,7 @@ def main(argv=None) -> int:
     except (OSError, KevError, ValueError) as e:
         print("FAIL kernel trace unreadable: %s" % e)
         return 2
-    lines = report(counts(trace, a.flood_pid), a.flood_pid is not None)
+    lines = report(counts(trace, a.flood_pid, a.rest_pid, [int(x) for x in a.hog_pids.replace(",", " ").split()]), a.flood_pid is not None, a.rest_pid is not None)
     print("\n".join(lines))
     return 1 if any(x.startswith("FAIL ") for x in lines) else 0
 

@@ -137,6 +137,7 @@ def run(a):
     at = [pid for pid, prio in got if prio == a.prio and alive(pid)]
     r.check(len(at) == a.n, "%d hog(s) running at priority %d" % (a.n, a.prio),
             "only %d of %d hog(s) running at priority %d" % (len(at), a.n, a.prio))
+    r.lines.append("INFO hog pids: " + " ".join(str(pid) for pid in at))  # for scripts/kev_count.py
     r.check(not web(a.port, a.web_wait), "the REST server gets no CPU: no HTTPS answer while the hog runs",
             "the REST server still answered: the hog does not cover every CPU")
     c1 = int(status(a.devfs).get("cycles", "0") or 0)

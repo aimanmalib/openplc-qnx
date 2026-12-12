@@ -51,7 +51,10 @@ rc=0
 
   echo
   printf "TANK_DIR='%s/demo/tank' TRACE_KEV='%s' sh '%s/demo/tank/tests/cpu-hog.sh'\n" \
-    "$OPENPLC_PORT_DIR" "$T_KEV" "$OPENPLC_PORT_DIR" | qnx_root 2>&1 || rc=$?
+    "$OPENPLC_PORT_DIR" "$T_KEV" "$OPENPLC_PORT_DIR" | qnx_root > "$work/hog.log" 2>&1 || rc=$?
+  cat "$work/hog.log"
+  rpid=$(sed -n 's/^INFO REST server pid \([0-9][0-9]*\) .*/\1/p' "$work/hog.log" | head -n 1)
+  hpids=$(sed -n 's/^INFO hog pids: //p' "$work/hog.log" | head -n 1)
 
   echo
   echo "## the flood"
@@ -77,7 +80,7 @@ PY
   echo "## kernel trace of the loaded stretch (scripts/kev_count.py)"
   kev=$KEV_DIR/beban-trace.kev
   if qnx_ssh "cat $T_KEV" > "$kev" 2>/dev/null && [ -s "$kev" ]; then
-    python3 "$REPO_ROOT/scripts/kev_count.py" "$kev" ${fpid:+--flood-pid "$fpid"} || rc=1
+    python3 "$REPO_ROOT/scripts/kev_count.py" "$kev" ${rpid:+--rest-pid "$rpid"} ${fpid:+--flood-pid "$fpid"} ${hpids:+--hog-pids "$hpids"} || rc=1
   else
     echo "FAIL no kernel trace came back from the target"; rc=1
   fi
