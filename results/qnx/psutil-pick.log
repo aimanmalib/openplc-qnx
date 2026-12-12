@@ -1,0 +1,68 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: ed81a2f90c9a7c28b0ab788eb631cc6d5953116b
+# utc: 2026-12-12T06:10:25Z
+# system package: python3-psutil-7.2.2_alpha-r0
+# alpha3: psutil/_psqnx.py from qnx-ports/psutil 5b4c8c0f6fcd6b05e43d94fb776a1e972dd4f9af (qnx-7.2.2_alpha3)
+
+## r1: package as it is
+# psutil 7.2.2 from psutil/__init__.py in the tree
+FAIL Process(os.getpid()) -- AttributeError: 'Process' object has no attribute 'self'
+FAIL create_time() is seconds since the epoch, not later than now -- AttributeError: 'Process' object has no attribute 'self'
+FAIL num_threads() >= 1 -- AttributeError: 'Process' object has no attribute 'self'
+FAIL ppid() == os.getppid() -- AttributeError: 'Process' object has no attribute 'self'
+FAIL cpu_times() user/system in seconds -- AttributeError: 'Process' object has no attribute 'self'
+FAIL is_running() -- AttributeError: 'Process' object has no attribute 'self'
+FAIL ppid() after the process exited raises NoSuchProcess -- AttributeError: 'Process' object has no attribute 'self'
+FAIL num_threads() after the process exited raises NoSuchProcess -- AttributeError: 'Process' object has no attribute 'self'
+FAIL cpu_times() after the process exited raises NoSuchProcess -- AttributeError: 'Process' object has no attribute 'self'
+FAIL process_iter() while processes exit -- AttributeError: 'Process' object has no attribute 'self'
+# 0 PASS / 10 FAIL
+
+## r1: port/qnx/psutil-patch.sh
+chosen: psutil-qnx.patch
+
+## r1: patched copy
+# psutil 7.2.2 from psutil/__init__.py in the tree
+PASS Process(os.getpid())
+PASS create_time() is seconds since the epoch, not later than now
+PASS num_threads() >= 1
+PASS ppid() == os.getppid()
+PASS cpu_times() user/system in seconds
+PASS is_running()
+PASS ppid() after the process exited raises NoSuchProcess
+FAIL num_threads() after the process exited raises NoSuchProcess -- AccessDenied: (pid=29417505)
+FAIL cpu_times() after the process exited raises NoSuchProcess -- AccessDenied: (pid=29425697)
+PASS process_iter() while processes exit
+# 8 PASS / 2 FAIL
+
+## alpha3: package as it is
+# psutil 7.2.2 from psutil/__init__.py in the tree
+PASS Process(os.getpid())
+FAIL create_time() is seconds since the epoch, not later than now -- value not in seconds since the epoch
+PASS num_threads() >= 1
+FAIL ppid() == os.getppid() -- KeyError: 'parent'
+FAIL cpu_times() user/system in seconds -- TypeError: tuple indices must be integers or slices, not float
+PASS is_running()
+PASS ppid() after the process exited raises NoSuchProcess
+FAIL num_threads() after the process exited raises NoSuchProcess -- AccessDenied: (pid=30789665)
+FAIL cpu_times() after the process exited raises NoSuchProcess -- AccessDenied: (pid=30797857)
+FAIL process_iter() while processes exit -- KeyError: 'parent'
+# 4 PASS / 6 FAIL
+
+## alpha3: port/qnx/psutil-patch.sh
+chosen: psutil-qnx-alpha3.patch
+
+## alpha3: patched copy
+# psutil 7.2.2 from psutil/__init__.py in the tree
+PASS Process(os.getpid())
+PASS create_time() is seconds since the epoch, not later than now
+PASS num_threads() >= 1
+PASS ppid() == os.getppid()
+PASS cpu_times() user/system in seconds
+PASS is_running()
+PASS ppid() after the process exited raises NoSuchProcess
+FAIL num_threads() after the process exited raises NoSuchProcess -- AccessDenied: (pid=31014945)
+FAIL cpu_times() after the process exited raises NoSuchProcess -- AccessDenied: (pid=31023137)
+PASS process_iter() while processes exit
+# 8 PASS / 2 FAIL
