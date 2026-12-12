@@ -7,6 +7,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- An `Upstream:` line in every port patch: issues Autonomy-Logic/openplc-runtime #298 to #305 for 0001, 0003–0006,
+  0008, 0009 and 0010; 0002 and 0007 point to Zen-cronic's PRs #293 and #288. The README patch table and the
+  submission text link them; `tests/unit/test_upstream_table.py` keeps the three in step.
 - A social preview card at 1280 x 640 (`docs/gallery/social/`, ADR 0048) from the `social` block of
   `deck/gallery.json`; each count on it is checked against its committed log.
 - A 3:2 image gallery for the submission form (`docs/gallery/devpost/`, ADR 0047): 8 cards at 1500 x 1000 from

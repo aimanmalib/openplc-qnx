@@ -137,21 +137,25 @@ Nine patches, each one from an error seen on the target, each one guarded so Lin
 unchanged. The first eight make the runtime build and run; the ninth keeps it answering after the web
 server is killed. `scripts/apply-patches.sh` applies them to the pinned upstream tag.
 
-| Patch | File | Why |
-|---|---|---|
-| 0001 build: skip `_FORTIFY_SOURCE` on QNX | `core/src/CMakeLists.txt` | QNX's fortified headers use a builtin clang does not provide |
-| 0002 fix(utils): skip prctl timer slack on QNX | `core/src/plc_app/utils/utils.c` | `sys/prctl.h` is Linux only |
-| 0003 fix(retain): compare the blob length as size_t | `core/src/plc_app/plc_retain_file_store.cpp` | clang warning turned error |
-| 0004 build: link libsocket and export runtime symbols | `core/src/CMakeLists.txt` | sockets live in `libsocket`; QNX clang ignores `-rdynamic` |
-| 0005 fix(compile): read total memory with pidin | `scripts/compile.sh` | no `/proc/meminfo` on QNX |
-| 0006 fix(compile): pass `-fno-gnu-unique` to GCC only | `scripts/Makefile.strucpp` | clang rejects the flag |
-| 0007 fix(socket): give the transition worker a valid priority | `core/src/plc_app/unix_socket.c` | QNX refuses `SCHED_OTHER` priority 0 |
-| 0008 feat(core): pin PLC task threads with `ThreadCtl` | `core/src/plc_app/thread_affinity.h` | QNX branch next to the Linux one |
-| 0009 fix(log): never block the runtime on a stalled log connection | `core/src/plc_app/utils/log.c` | after `kill -9` of the server, a full log socket blocked every thread that logs (ADR 0032) |
+Each patch names its upstream report in an `Upstream:` line. Eight of them have their own issue on
+Autonomy-Logic/openplc-runtime; 0002 and 0007 fix the same problems as Zen-cronic's open pull requests #293
+and #288, so I confirmed those on my QNX target in a comment instead of opening a second report.
+
+| Patch | File | Why | Upstream |
+|---|---|---|---|
+| 0001 build: skip `_FORTIFY_SOURCE` on QNX | `core/src/CMakeLists.txt` | QNX's fortified headers use a builtin clang does not provide | [#298](https://github.com/Autonomy-Logic/openplc-runtime/issues/298) |
+| 0002 fix(utils): skip prctl timer slack on QNX | `core/src/plc_app/utils/utils.c` | `sys/prctl.h` is Linux only | [#293 (PR)](https://github.com/Autonomy-Logic/openplc-runtime/pull/293) |
+| 0003 fix(retain): compare the blob length as size_t | `core/src/plc_app/plc_retain_file_store.cpp` | clang warning turned error | [#299](https://github.com/Autonomy-Logic/openplc-runtime/issues/299) |
+| 0004 build: link libsocket and export runtime symbols | `core/src/CMakeLists.txt` | sockets live in `libsocket`; QNX clang ignores `-rdynamic` | [#300](https://github.com/Autonomy-Logic/openplc-runtime/issues/300) |
+| 0005 fix(compile): read total memory with pidin | `scripts/compile.sh` | no `/proc/meminfo` on QNX | [#301](https://github.com/Autonomy-Logic/openplc-runtime/issues/301) |
+| 0006 fix(compile): pass `-fno-gnu-unique` to GCC only | `scripts/Makefile.strucpp` | clang rejects the flag | [#302](https://github.com/Autonomy-Logic/openplc-runtime/issues/302) |
+| 0007 fix(socket): give the transition worker a valid priority | `core/src/plc_app/unix_socket.c` | QNX refuses `SCHED_OTHER` priority 0 | [#288 (PR)](https://github.com/Autonomy-Logic/openplc-runtime/pull/288) |
+| 0008 feat(core): pin PLC task threads with `ThreadCtl` | `core/src/plc_app/thread_affinity.h` | QNX branch next to the Linux one | [#303](https://github.com/Autonomy-Logic/openplc-runtime/issues/303) |
+| 0009 fix(log): never block the runtime on a stalled log connection | `core/src/plc_app/utils/log.c` | after `kill -9` of the server, a full log socket blocked every thread that logs (ADR 0032) | [#304](https://github.com/Autonomy-Logic/openplc-runtime/issues/304) |
 
 The same nine patches also apply to upstream v4.4.0. That release needs one more, kept apart in
 `patches/v4.4.0/`: its `compile-clean.sh` calls `sync` with operands, and QNX `sync` takes none, so
-every upload failed to compile. With it, T3 passes 21 of 21 on v4.4.0 too
+every upload failed to compile ([#305](https://github.com/Autonomy-Logic/openplc-runtime/issues/305)). With it, T3 passes 21 of 21 on v4.4.0 too
 ([`results/qnx/T3-v4.4.0.md`](results/qnx/T3-v4.4.0.md)). `scripts/qnx-upstream-next.sh` builds v4.4.0
 next to the pinned install, runs T3, then makes v4.3.2 active again; CI checks that the series still
 applies to both tags (ADR 0034).
@@ -280,7 +284,7 @@ changes upstream. Each cell for their work comes from their own README or pull r
 | I/O | a test plugin that reads files (not in the PR) | a native Modbus TCP plugin | `/dev/openplc` resource manager, Modbus TCP, REST, debug WebSocket |
 | Web server and Editor upload | not included | not included; programs built on a host | included; uploads compiled on the target |
 | Tests on QNX | upstream's host tests, 26 of 26 programs (#293) | 12 published programs, 7 run unchanged | upstream's suites: T3 21 of 21, C++ 6 of 6, pytest 466 of 489 |
-| Delivered as | upstream PRs [#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288), [#293](https://github.com/Autonomy-Logic/openplc-runtime/pull/293); issues [#286](https://github.com/Autonomy-Logic/openplc-runtime/issues/286), [#287](https://github.com/Autonomy-Logic/openplc-runtime/issues/287); [qnx-ports/build-files#357](https://github.com/qnx-ports/build-files/pull/357) | its own repository, GPL-3.0 | this repository; open PRs [aports#983](https://github.com/qnx-ports/aports/pull/983), [#984](https://github.com/qnx-ports/aports/pull/984), [psutil#2](https://github.com/qnx-ports/psutil/pull/2) |
+| Delivered as | upstream PRs [#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288), [#293](https://github.com/Autonomy-Logic/openplc-runtime/pull/293); issues [#286](https://github.com/Autonomy-Logic/openplc-runtime/issues/286), [#287](https://github.com/Autonomy-Logic/openplc-runtime/issues/287); [qnx-ports/build-files#357](https://github.com/qnx-ports/build-files/pull/357) | its own repository, GPL-3.0 | this repository; upstream issues [openplc-runtime#298–#305](https://github.com/Autonomy-Logic/openplc-runtime/issues/298), one per patch; open PRs [aports#983](https://github.com/qnx-ports/aports/pull/983), [#984](https://github.com/qnx-ports/aports/pull/984), [psutil#2](https://github.com/qnx-ports/psutil/pull/2) |
 
 Patches 0002 and 0007 here fix the same two problems as Zen-cronic's `prctl` guard and #288. They came
 from errors on my target on 1 December (commit `fb6f5c6`).
@@ -305,6 +309,8 @@ What I sent upstream from this work, and where each one stands (state from `gh p
 
 | Upstream | What it adds | From here | State |
 |---|---|---|---|
+| [openplc-runtime #298–#305](https://github.com/Autonomy-Logic/openplc-runtime/issues?q=is%3Aissue+author%3Aaimanmalib) (issues) | one issue per port patch: 0001, 0003–0006, 0008, 0009, 0010, each with its diff | [`patches/`](patches) | open |
+| comments on [openplc-runtime#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288#issuecomment-7645385093) and [#293](https://github.com/Autonomy-Logic/openplc-runtime/pull/293#issuecomment-7645385687) | patches 0007 and 0002 confirmed on a second QNX 8.0 target | [`patches/`](patches) | posted |
 | [qnx-ports/aports#983](https://github.com/qnx-ports/aports/pull/983) | `extra/python3-pyserial`, with a QNX `list_ports` patch | [`aports/extra/python3-pyserial`](aports/extra/python3-pyserial) | open |
 | [qnx-ports/aports#984](https://github.com/qnx-ports/aports/pull/984) | `extra/python3-pymodbus` 3.16.3 | [`aports/extra/python3-pymodbus`](aports/extra/python3-pymodbus) | open |
 | [qnx-ports/psutil#2](https://github.com/qnx-ports/psutil/pull/2) | fixes `ppid`, `cpu_times`, `create_time` and `process_iter` on QNX 8.0 | [`docs/upstream/psutil/`](docs/upstream/psutil) | open |

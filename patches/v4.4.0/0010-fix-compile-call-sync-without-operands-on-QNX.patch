@@ -8,6 +8,8 @@ QNX sync utility takes no operands: given any, it prints its usage and
 exits 1, so under `set -e` every program upload on QNX ends with the
 compilation FAILED after the library was built. On QNX it now runs plain
 `sync`, as it already does on Windows. Linux is unchanged.
+
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/issues/305
 ---
  scripts/compile-clean.sh | 3 ++-
  1 file changed, 2 insertions(+), 1 deletion(-)

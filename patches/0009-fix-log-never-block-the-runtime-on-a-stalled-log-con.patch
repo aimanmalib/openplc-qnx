@@ -17,6 +17,7 @@ and otherwise drops the connection, so the log thread reconnects to the
 current server within a second. Messages written meanwhile go to the
 existing buffer and are sent after the reconnect. Linux is unchanged.
 
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/issues/304
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  core/src/plc_app/utils/log.c | 51 ++++++++++++++++++++++++++++++++++--

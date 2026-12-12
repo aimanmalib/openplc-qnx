@@ -8,6 +8,7 @@ __builtin_va_arg_pack. clang, the native QNX compiler, does not provide it,
 so every file that includes Python.h fails to compile with
 _FORTIFY_SOURCE=2. Linux builds keep the flag.
 
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/issues/298
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  core/src/CMakeLists.txt | 9 ++++++++-

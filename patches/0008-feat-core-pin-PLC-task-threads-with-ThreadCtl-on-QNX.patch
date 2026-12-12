@@ -10,6 +10,8 @@ adds a QNX branch using ThreadCtl(_NTO_TCTL_RUNMASK) over the same CPU
 range (0..63). The function returns the error number, so the warning now
 reports the real cause: pthread_setaffinity_np() returns its error and
 does not set errno. Linux behaviour is otherwise unchanged.
+
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/issues/303
 ---
  core/src/plc_app/plc_state_manager.cpp | 22 +++++-------
  core/src/plc_app/thread_affinity.h     | 49 ++++++++++++++++++++++++++

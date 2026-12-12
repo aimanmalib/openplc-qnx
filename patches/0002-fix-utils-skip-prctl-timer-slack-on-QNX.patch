@@ -6,6 +6,7 @@ Subject: [PATCH 2/7] fix(utils): skip prctl timer slack on QNX
 QNX has no <sys/prctl.h> and no per-thread timer slack, so utils.c did not
 compile there. The SCHED_FIFO and mlockall setup around it is unchanged.
 
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/pull/293
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  core/src/plc_app/utils/utils.c | 5 +++++

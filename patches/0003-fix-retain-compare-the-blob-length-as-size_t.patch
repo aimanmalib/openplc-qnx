@@ -9,6 +9,7 @@ stops the build. clang is the native compiler on QNX. Comparing in size_t
 keeps the check meaningful if RETAIN_MAX is lowered and builds with both
 compilers.
 
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/issues/299
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  core/src/plc_app/plc_retain_file_store.cpp | 2 +-

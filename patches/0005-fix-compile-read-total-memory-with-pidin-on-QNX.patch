@@ -7,6 +7,7 @@ compile.sh sizes make -j from /proc/meminfo, which QNX does not have, so
 every program upload failed before the build started. On QNX the total comes
 from 'pidin info' (FreeMem:<free>MB/<total>MB). nproc is available there.
 
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/issues/301
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  scripts/compile.sh | 10 ++++++++--

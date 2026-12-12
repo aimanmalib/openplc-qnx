@@ -8,6 +8,7 @@ rejects the flag, so with clang every program build failed. On QNX the
 native compiler is clang (g++ there is a wrapper around clang++). The probe
 uses CXX_BIN, the raw compiler, like the retain probe below it.
 
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/issues/302
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  scripts/Makefile.strucpp | 5 ++++-

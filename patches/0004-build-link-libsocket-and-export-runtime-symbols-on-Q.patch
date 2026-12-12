@@ -9,6 +9,7 @@ driver ignores -rdynamic, so a PLC library that calls into the runtime would
 fail dlopen() with "Unresolved symbols". QNX builds pass --export-dynamic to
 the linker instead. Linux keeps -rdynamic.
 
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/issues/300
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  core/src/CMakeLists.txt | 10 +++++++++-
