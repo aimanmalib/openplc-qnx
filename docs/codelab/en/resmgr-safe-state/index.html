@@ -325,15 +325,16 @@ static void arm(void);</code></pre></div>
     _IO_SET_WRITE_NBYTES(ctp, nbytes);
     return EOK;
 }</code></pre></div>
-<p>Start it with no options: no owner check and no heartbeat. <code>waitfor</code> returns when the path exists.</p>
+<p>Start it with no options: no owner check and no heartbeat. <code>$!</code> keeps its process ID for <code>kill</code>, and <code>waitfor</code> returns when the path exists.</p>
 <div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
 ./safeout &amp;
+safeout_pid=$!
 waitfor /dev/safeout
 cat /dev/safeout
 echo 1 &gt; /dev/safeout
 cat /dev/safeout
 echo 7 &gt; /dev/safeout || echo "7 refused"
-slay safeout</code></pre></div>
+kill "$safeout_pid"</code></pre></div>
 <section class="see">
 <h3>What you should see</h3>
 <p><code>safeout: /dev/safeout ready</code>, then <code>0</code>, then <code>1</code> after the write. Writing <code>7</code> fails with <code>Invalid argument</code>, the <code>EINVAL</code> from <code>io_write()</code>. The last line stops the resource manager, and <code>/dev/safeout</code> disappears with it.</p>
@@ -360,12 +361,13 @@ slay safeout</code></pre></div>
 <p>Start it with <code>qnxuser</code> as the owner, then try to write as root, as <code>qnxuser</code> (<code>on -u</code> runs a command as another user), and read as <code>qnxuser</code>:</p>
 <div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
 ./safeout -u "$(id -u qnxuser)" &amp;
+safeout_pid=$!
 waitfor /dev/safeout
 ls -l /dev/safeout
 echo 1 &gt; /dev/safeout || echo "root refused"
 on -u qnxuser sh -c 'echo 1 &gt; /dev/safeout' &amp;&amp; echo "owner wrote 1"
 on -u qnxuser cat /dev/safeout
-slay safeout</code></pre></div>
+kill "$safeout_pid"</code></pre></div>
 <section class="see">
 <h3>What you should see</h3>
 <p><code>ls -l</code> shows the file owned by <code>qnxuser</code> with mode <code>rw-r--r--</code>. The mode bits alone would let root write. Root's write fails with <code>Permission denied</code> (<code>EACCES</code>), then <code>owner wrote 1</code>, and <code>qnxuser</code> reads <code>1</code>.</p>
@@ -408,6 +410,7 @@ static int on_deadline(message_context_t *ctp, int code, unsigned flags, void *h
 <p>Start it with an owner and a two second heartbeat. The writer is a loop that writes <code>1</code> every second as <code>qnxuser</code>, like a PLC refreshing its output on every scan. Then kill the writer as if it had crashed:</p>
 <div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
 ./safeout -u "$(id -u qnxuser)" -t 2 &amp;
+safeout_pid=$!
 waitfor /dev/safeout
 on -u qnxuser sh -c 'while :; do echo 1; sleep 1; done &gt; /dev/safeout' &amp;
 writer=$!
@@ -440,7 +443,8 @@ cat /dev/safeout</code></pre></div>
 <section class="step" id="step-9" aria-labelledby="step-9-t">
 <div class="step-head"><span class="n" aria-hidden="true">9</span><h2 id="step-9-t">Clean up</h2><span class="d">2 min</span></div>
 <div class="prose">
-<div class="code has-copy"><pre data-lang="sh"><code>slay safeout
+<div class="code has-copy"><pre data-lang="sh"><code>kill "$safeout_pid"
+sleep 1
 ls /dev/safeout || echo "safeout stopped"</code></pre></div>
 <section class="see">
 <h3>What you should see</h3>

@@ -269,19 +269,20 @@ static int io_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
 }
 ```
 
-Mulakannya tanpa pilihan: tiada semakan pemilik dan tiada denyut jantung. `waitfor` pulang bila
-laluan itu wujud.
+Mulakannya tanpa pilihan: tiada semakan pemilik dan tiada denyut jantung. `$!` menyimpan ID prosesnya untuk `kill`, dan `waitfor`
+pulang bila laluan itu wujud.
 
 <!-- t5: target -->
 ```sh
 cd ~/safe-state
 ./safeout &
+safeout_pid=$!
 waitfor /dev/safeout
 cat /dev/safeout
 echo 1 > /dev/safeout
 cat /dev/safeout
 echo 7 > /dev/safeout || echo "7 refused"
-slay safeout
+kill "$safeout_pid"
 ```
 
 ### Apa yang patut anda lihat
@@ -321,12 +322,13 @@ Mulakannya dengan `qnxuser` sebagai pemilik, kemudian cuba menulis sebagai root,
 ```sh
 cd ~/safe-state
 ./safeout -u "$(id -u qnxuser)" &
+safeout_pid=$!
 waitfor /dev/safeout
 ls -l /dev/safeout
 echo 1 > /dev/safeout || echo "root refused"
 on -u qnxuser sh -c 'echo 1 > /dev/safeout' && echo "owner wrote 1"
 on -u qnxuser cat /dev/safeout
-slay safeout
+kill "$safeout_pid"
 ```
 
 ### Apa yang patut anda lihat
@@ -385,6 +387,7 @@ Kemudian bunuh penulis itu seolah-olah ia rosak:
 ```sh
 cd ~/safe-state
 ./safeout -u "$(id -u qnxuser)" -t 2 &
+safeout_pid=$!
 waitfor /dev/safeout
 on -u qnxuser sh -c 'while :; do echo 1; sleep 1; done > /dev/safeout' &
 writer=$!
@@ -428,7 +431,8 @@ Duration: 2:00
 
 <!-- t5: target -->
 ```sh
-slay safeout
+kill "$safeout_pid"
+sleep 1
 ls /dev/safeout || echo "safeout stopped"
 ```
 

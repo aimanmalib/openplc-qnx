@@ -263,18 +263,19 @@ static int io_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
 }
 ```
 
-Start it with no options: no owner check and no heartbeat. `waitfor` returns when the path exists.
+Start it with no options: no owner check and no heartbeat. `$!` keeps its process ID for `kill`, and `waitfor` returns when the path exists.
 
 <!-- t5: target -->
 ```sh
 cd ~/safe-state
 ./safeout &
+safeout_pid=$!
 waitfor /dev/safeout
 cat /dev/safeout
 echo 1 > /dev/safeout
 cat /dev/safeout
 echo 7 > /dev/safeout || echo "7 refused"
-slay safeout
+kill "$safeout_pid"
 ```
 
 ### What you should see
@@ -314,12 +315,13 @@ command as another user), and read as `qnxuser`:
 ```sh
 cd ~/safe-state
 ./safeout -u "$(id -u qnxuser)" &
+safeout_pid=$!
 waitfor /dev/safeout
 ls -l /dev/safeout
 echo 1 > /dev/safeout || echo "root refused"
 on -u qnxuser sh -c 'echo 1 > /dev/safeout' && echo "owner wrote 1"
 on -u qnxuser cat /dev/safeout
-slay safeout
+kill "$safeout_pid"
 ```
 
 ### What you should see
@@ -379,6 +381,7 @@ it had crashed:
 ```sh
 cd ~/safe-state
 ./safeout -u "$(id -u qnxuser)" -t 2 &
+safeout_pid=$!
 waitfor /dev/safeout
 on -u qnxuser sh -c 'while :; do echo 1; sleep 1; done > /dev/safeout' &
 writer=$!
@@ -421,7 +424,8 @@ Duration: 2:00
 
 <!-- t5: target -->
 ```sh
-slay safeout
+kill "$safeout_pid"
+sleep 1
 ls /dev/safeout || echo "safeout stopped"
 ```
 

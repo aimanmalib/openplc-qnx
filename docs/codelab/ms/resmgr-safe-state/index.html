@@ -326,15 +326,16 @@ static void arm(void);</code></pre></div>
     _IO_SET_WRITE_NBYTES(ctp, nbytes);
     return EOK;
 }</code></pre></div>
-<p>Mulakannya tanpa pilihan: tiada semakan pemilik dan tiada denyut jantung. <code>waitfor</code> pulang bila laluan itu wujud.</p>
+<p>Mulakannya tanpa pilihan: tiada semakan pemilik dan tiada denyut jantung. <code>$!</code> menyimpan ID prosesnya untuk <code>kill</code>, dan <code>waitfor</code> pulang bila laluan itu wujud.</p>
 <div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
 ./safeout &amp;
+safeout_pid=$!
 waitfor /dev/safeout
 cat /dev/safeout
 echo 1 &gt; /dev/safeout
 cat /dev/safeout
 echo 7 &gt; /dev/safeout || echo "7 refused"
-slay safeout</code></pre></div>
+kill "$safeout_pid"</code></pre></div>
 <section class="see">
 <h3>Apa yang patut anda lihat</h3>
 <p><code>safeout: /dev/safeout ready</code>, kemudian <code>0</code>, kemudian <code>1</code> selepas tulisan. Menulis <code>7</code> gagal dengan <code>Invalid argument</code>, iaitu <code>EINVAL</code> dari <code>io_write()</code>. Baris terakhir menghentikan resource manager, dan <code>/dev/safeout</code> hilang bersamanya.</p>
@@ -361,12 +362,13 @@ slay safeout</code></pre></div>
 <p>Mulakannya dengan <code>qnxuser</code> sebagai pemilik, kemudian cuba menulis sebagai root, sebagai <code>qnxuser</code> (<code>on -u</code> menjalankan arahan sebagai pengguna lain), dan membaca sebagai <code>qnxuser</code>:</p>
 <div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
 ./safeout -u "$(id -u qnxuser)" &amp;
+safeout_pid=$!
 waitfor /dev/safeout
 ls -l /dev/safeout
 echo 1 &gt; /dev/safeout || echo "root refused"
 on -u qnxuser sh -c 'echo 1 &gt; /dev/safeout' &amp;&amp; echo "owner wrote 1"
 on -u qnxuser cat /dev/safeout
-slay safeout</code></pre></div>
+kill "$safeout_pid"</code></pre></div>
 <section class="see">
 <h3>Apa yang patut anda lihat</h3>
 <p><code>ls -l</code> menunjukkan fail milik <code>qnxuser</code> dengan mod <code>rw-r--r--</code>. Bit mod sahaja akan membenarkan root menulis. Tulisan root gagal dengan <code>Permission denied</code> (<code>EACCES</code>), kemudian <code>owner wrote 1</code>, dan <code>qnxuser</code> membaca <code>1</code>.</p>
@@ -409,6 +411,7 @@ static int on_deadline(message_context_t *ctp, int code, unsigned flags, void *h
 <p>Mulakannya dengan pemilik dan denyut jantung dua saat. Penulisnya ialah gelung yang menulis <code>1</code> setiap saat sebagai <code>qnxuser</code>, seperti PLC yang menyegarkan outputnya pada setiap imbasan. Kemudian bunuh penulis itu seolah-olah ia rosak:</p>
 <div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
 ./safeout -u "$(id -u qnxuser)" -t 2 &amp;
+safeout_pid=$!
 waitfor /dev/safeout
 on -u qnxuser sh -c 'while :; do echo 1; sleep 1; done &gt; /dev/safeout' &amp;
 writer=$!
@@ -441,7 +444,8 @@ cat /dev/safeout</code></pre></div>
 <section class="step" id="step-9" aria-labelledby="step-9-t">
 <div class="step-head"><span class="n" aria-hidden="true">9</span><h2 id="step-9-t">Kemas</h2><span class="d">2 min</span></div>
 <div class="prose">
-<div class="code has-copy"><pre data-lang="sh"><code>slay safeout
+<div class="code has-copy"><pre data-lang="sh"><code>kill "$safeout_pid"
+sleep 1
 ls /dev/safeout || echo "safeout stopped"</code></pre></div>
 <section class="see">
 <h3>Apa yang patut anda lihat</h3>

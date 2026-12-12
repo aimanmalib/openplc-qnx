@@ -28,7 +28,7 @@ log="$RESULTS_QNX/$name.log"
 out=$(mktemp)
 trap 'rm -f "$out"' EXIT
 
-cleanup_target() { printf 'slay -f safeout 2>/dev/null || true\nrm -rf ~/safe-state\n' | qnx_root >/dev/null 2>&1 || true; }
+cleanup_target() { printf 'slay -f safeout >/dev/null 2>&1 || true\nrm -rf ~/safe-state\n' | qnx_root >/dev/null 2>&1 || true; }
 
 run_page() {
   (cd "$REPO_ROOT" && python3 scripts/codelab-arahan.py "$PAGE" --check)
@@ -38,8 +38,9 @@ run_page() {
     printf 't5_replace_get_code() {\n  mkdir -p ~/safe-state\n  cp %s/safeout.c ~/safe-state/\n}\n' "$DIR"
     (cd "$REPO_ROOT" && python3 scripts/codelab-arahan.py "$PAGE" --emit)
   } | qnx_ssh "cat > '$DIR/codelab.sh'"
-  # "sudo -i" prints the image's welcome text first; the log starts at the first "== step" line
-  qnx_ssh "sudo -n -i sh '$DIR/codelab.sh' </dev/null" 2>&1 \
+  # "sudo -i" prints the image's welcome text first; the log starts at the first "== step" line.
+  # stderr joins stdout on the target, so error lines stay in page order in the log.
+  qnx_ssh "sudo -n -i sh -c 'sh $DIR/codelab.sh 2>&1' </dev/null" 2>&1 \
     | awk '/^== step/ { on = 1 } on { print }'
   return "${PIPESTATUS[0]}"
 }
