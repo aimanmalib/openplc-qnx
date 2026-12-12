@@ -1,0 +1,4 @@
+three.js 0.187.0 (npm), sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==
+bundled with esbuild 0.28.2 by scripts/vendor-three.sh
+sha256 b65de2b10f69a286e21457d0b84ee7f8d7fb35afb0ac4ee7bba558a50a8ec411  three-hmi.min.js
+exports: BoxGeometry CircleGeometry Color ConeGeometry CylinderGeometry DirectionalLight DoubleSide Group HemisphereLight MathUtils Mesh MeshStandardMaterial PerspectiveCamera Scene SphereGeometry TorusGeometry Vector3 WebGLRenderer

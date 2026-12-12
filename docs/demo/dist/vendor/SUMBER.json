@@ -1,0 +1,15 @@
+{
+  "nama": "three.js",
+  "repo": "https://github.com/mrdoob/three.js",
+  "versi": "0.187.0",
+  "tag": "r187",
+  "komit": "7e89746a687bb88271253698fa108b1dd59825d0",
+  "lesen": "MIT",
+  "sumber": "https://github.com/mrdoob/three.js/tree/r187",
+  "dibina": "npm three@0.187.0 build/three.module.js, bundled by scripts/vendor-three.sh",
+  "fail": {
+    "LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "THREE.txt": "b1b5dc13d9d97ff61a4c9342b6577dd7f37427af9750cbe0248ef2b25cbdbfd9",
+    "three-hmi.min.js": "b65de2b10f69a286e21457d0b84ee7f8d7fb35afb0ac4ee7bba558a50a8ec411"
+  }
+}

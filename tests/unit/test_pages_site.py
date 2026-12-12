@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The Pages site (slice L8, ADR 0059): landing page docs/index.html and the hosted replay docs/demo/."""
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -87,6 +88,14 @@ class Replay(unittest.TestCase):
         for r in conf["recordings"]:
             self.assertGreater(demo_static.check_recording((REPO / "docs" / "demo" / r["file"]).read_text(), r["file"]), 0)
         self.assertLess(page.index("dist/replay.js"), page.index("const SOURCE"))
+
+    def test_vendored_copy_carries_its_pin_and_licence(self):
+        vendor = REPO / "docs" / "demo" / "dist" / "vendor"
+        pin = json.loads((vendor / "SUMBER.json").read_text())
+        self.assertEqual(pin["lesen"], "MIT")
+        self.assertIn("three-hmi.min.js", pin["fail"])
+        for rel, digest in pin["fail"].items():
+            self.assertEqual(hashlib.sha256((vendor / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_a_recording_with_a_time_is_refused(self):
         with self.assertRaises(demo_static.BuildError):
