@@ -66,7 +66,7 @@ and `tests/apk/smoke.py python3-dotenv` still checks the upstream package.
 ## pymodbus upstream suite
 
 From `results/qnx/apk-python3-pymodbus-suite.log` (pymodbus imported from
-`/usr/lib/python3.14/site-packages`, the installed package): 1675 passed, 5 skipped, 3 failed.
+`/usr/lib/python3.14/site-packages`, the installed package): 1710 passed, 5 skipped, 3 failed.
 Each failure, with what I found:
 
 | Test | Cause |

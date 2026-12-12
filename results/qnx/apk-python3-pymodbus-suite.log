@@ -1,8 +1,8 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 24a85f7bfe1ee0f70864ff2352672f3cd5c86b01
-# utc: 2026-12-01T12:22:07Z
-# upstream suite of pymodbus 3.16.2 against the python3-pymodbus package (not published)
+# repo: 446b863d14eba131b8a3f5be746615c095179d3b
+# utc: 2026-12-12T00:41:53Z
+# upstream suite of pymodbus 3.16.3 against the python3-pymodbus package (not published)
 > sudo -n apk add -q --repository "/data/home/qnxuser/packages/extra" python3-pymodbus python3-pyserial
 > python3 -m venv --system-site-packages venv
 > "/data/home/qnxuser/openplc-aports/suite/venv/bin/pip" install -q --disable-pip-version-check 'pytest-asyncio>=1.4.0' 'pytest-timeout>=2.3.1'
@@ -11,7 +11,7 @@ pytest         9.2.0
 pytest-asyncio 1.5.0
 pytest-timeout 2.4.0
 > "$S/venv/bin/python3" -c "import pymodbus; print(pymodbus.__version__, pymodbus.__file__)"
-3.16.2 /usr/lib/python3.14/site-packages/pymodbus/__init__.py
+3.16.3 /usr/lib/python3.14/site-packages/pymodbus/__init__.py
 > pytest (simulator tests left out: aiohttp is not packaged for QNX)
 E   AssertionError: assert not True
 /data/home/qnxuser/openplc-aports/suite/pymodbus/test/client/test_client.py:810: AssertionError: assert not True
@@ -23,7 +23,7 @@ E   TimeoutError
 FAILED test/client/test_client.py::TestClientBase::test_sync_block - Assertio...
 FAILED test/examples/test_examples.py::TestExamples::test_simulator3 - NameEr...
 FAILED test/server/test_server_asyncio.py::TestAsyncioServer::test_async_udp_server_roundtrip
-3 failed, 1675 passed, 5 skipped in 369.96s (0:06:09)
+3 failed, 1710 passed, 5 skipped in 375.93s (0:06:15)
 pytest exit=1
 > sudo -n apk del -q python3-pymodbus python3-pyserial
 exit=0
