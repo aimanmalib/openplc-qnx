@@ -28,6 +28,8 @@ log=$RESULTS_QNX/aport-run.log
 # shellcheck disable=SC2016  # $HOME of the login user on the target
 home=$(qnx_ssh 'echo $HOME' | tr -d '\r')
 case "$home" in /*) ;; *) die "no home directory for the login user on the target" ;; esac
+# The package needs a newer python3-psutil than the lab image has; put the lab's version back after.
+psutil_before=$(qnx_ssh "apk info -e python3-psutil >/dev/null && apk list -I python3-psutil 2>/dev/null | sed -n 's/^python3-psutil-\\([^ ]*\\) .*/\\1/p'" | tr -d '\r')
 was_running=0
 echo "openplc-ctl status" | qnx_root > /dev/null 2>&1 && was_running=1
 
@@ -41,6 +43,9 @@ restore() {
     "apk del -q openplc-runtime && echo 'package removed'" \
     "rm -rf '$PREFIX' '$DATA' && echo 'left-overs removed (venvs, build output, data)'" \
     | qnx_root 2>&1
+  if [ -n "$psutil_before" ]; then
+    echo "apk add -q 'python3-psutil=$psutil_before' && echo 'python3-psutil back to $psutil_before'" | qnx_root 2>&1
+  fi
   if [ "$was_running" = 1 ]; then
     echo "openplc-ctl start" | qnx_root 2>&1 && echo "openplc-ctl status" | qnx_root 2>&1
   fi
@@ -56,6 +61,7 @@ rc=0
   printf '%s\n' "openplc-ctl stop" \
     "apk add -q --repository '$home/packages/extra' openplc-runtime || exit 1" \
     'apk info -e openplc-runtime && apk info -d openplc-runtime | sed -n 2p' \
+    "apk list -I python3-psutil 2>/dev/null | cut -d' ' -f1" \
     "openplc-runtime setup 2>&1 | grep -v '^\\[notice\\]' | tail -n 5" \
     "[ -f '$PREFIX/.installed' ] || exit 1" \
     "rm -f '$LOG_T'" \
