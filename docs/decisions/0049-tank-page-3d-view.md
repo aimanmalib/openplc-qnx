@@ -16,7 +16,9 @@ must work in WebKit on an iPhone.
 1. **three.js, vendored.** `demo/tank/vendor/three-hmi.min.js` is a minified build of only the three.js
    0.187.0 parts that `hmi3d.js` uses (MIT; `NOTICE.md`). `scripts/vendor-three.sh` rebuilds it from
    the npm package after checking npm's integrity value, and `--check` confirms the committed file is
-   the same bytes as a fresh build. `web.py` serves three fixed files (`STATIC`) and no path from the
+   the same bytes as a fresh build. The script also writes `demo/tank/vendor/SUMBER.json` (upstream repo,
+   tag `r187`, its commit, SPDX `MIT`, sha256 of each file) next to the upstream `LICENSE`, the pin record
+   the repo's vendor check reads. `web.py` serves three fixed files (`STATIC`) and no path from the
    request.
 2. **The page stays the page.** `page.html` keeps its 2D drawing and all its logic. `hmi3d.js` is a
    separate ES module: it listens for the page's `tank:render` event and draws. Without JavaScript

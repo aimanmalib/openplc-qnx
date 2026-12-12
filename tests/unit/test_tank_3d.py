@@ -32,6 +32,18 @@ class Vendor(unittest.TestCase):
         digest = hashlib.sha256((VENDOR / "three-hmi.min.js").read_bytes()).hexdigest()
         self.assertEqual(rec["sha256"], f"{digest}  three-hmi.min.js")
 
+    def test_pin_record_matches_the_vendor_files(self):
+        pin = json.loads((VENDOR / "SUMBER.json").read_text())
+        self.assertEqual(pin["lesen"], "MIT")
+        script = (REPO / "scripts" / "vendor-three.sh").read_text()
+        self.assertIn(f'THREE_VERSION={pin["versi"]}', script)
+        self.assertIn(f'THREE_TAG={pin["tag"]}', script)
+        self.assertIn(f'THREE_COMMIT={pin["komit"]}', script)
+        on_disk = sorted(p.name for p in VENDOR.iterdir() if p.name != "SUMBER.json")
+        self.assertEqual(sorted(pin["fail"]), on_disk)
+        for name, digest in pin["fail"].items():
+            self.assertEqual(hashlib.sha256((VENDOR / name).read_bytes()).hexdigest(), digest, name)
+
     def test_every_three_name_the_view_uses_is_in_the_bundle(self):
         used = set(re.findall(r"\bTHREE\.([A-Z]\w*)", JS))
         self.assertTrue(used)
@@ -40,7 +52,7 @@ class Vendor(unittest.TestCase):
         self.assertLessEqual(used, set(re.search(r'EXPORTS="([^"]+)"', script).group(1).split()))
 
     def test_licence_and_notice(self):
-        self.assertIn("The MIT License", (VENDOR / "LICENSE-three.txt").read_text())
+        self.assertIn("The MIT License", (VENDOR / "LICENSE").read_text())
         notice = (REPO / "NOTICE.md").read_text()
         self.assertIn("demo/tank/vendor/three-hmi.min.js", notice)
         self.assertIn("MIT", notice)
@@ -97,7 +109,7 @@ class Serving(unittest.TestCase):
                 with urllib.request.urlopen(base + path) as r:
                     self.assertTrue(r.headers["Content-Type"].startswith("text/javascript"), path)
                     self.assertEqual(r.read(), (TANK / name).read_bytes())
-            for path in ("/web.py", "/vendor/LICENSE-three.txt", "/../tank.toml", "/hmi3d.js/x"):
+            for path in ("/web.py", "/vendor/LICENSE", "/../tank.toml", "/hmi3d.js/x"):
                 with self.assertRaises(urllib.error.HTTPError) as err:
                     urllib.request.urlopen(base + path)
                 self.assertEqual(err.exception.code, 404, path)
