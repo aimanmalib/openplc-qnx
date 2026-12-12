@@ -15,6 +15,7 @@
 #
 # Settings by env (scenario-lib.sh has the rest): HOG_PRIO, HOG_N (default: one per CPU), HOG_S,
 # OBS_PRIO, NORMAL_S, SAMPLE_S, WEB_WAIT_S, RESMGR_CONF, TRACE_KEV, TRACE_S, TRACE_ARGS,
+# HOG_RECORD (a file: each /dev/openplc reading under the hog, JSON Lines, for the video and the replay),
 # STATS_TOKEN (a REST bearer token: late-scan counts from the runtime, scan_stats.py). Prints
 # PASS/FAIL/INFO lines, states only, no times (QDL 4.6(i)); exits 1 on any FAIL.
 # Educational prototype, not for controlling real machinery.
@@ -103,7 +104,8 @@ fi
 # hog_watch.py: the loaded stretch without pipes (the pipe manager runs at 10 and stalls too)
 "$PYTHON" "${0%/*}/hog_watch.py" --prio "$HOG_PRIO" --n "$HOG_N" --seconds "$HOG_S" --sample "$SAMPLE_S" \
   --web-wait "$WEB_WAIT_S" --port "$OPENPLC_HTTPS_PORT" --devfs "$D" --wd-state "$st" --tmp "$tmp" \
-  --low "$LOW" --high "$HIGH" --margin "$MARGIN" --python "$PYTHON" || fails=$((fails + 1))
+  --low "$LOW" --high "$HIGH" --margin "$MARGIN" --python "$PYTHON" ${HOG_RECORD:+--record "$HOG_RECORD"} \
+  || fails=$((fails + 1))
 if [ -n "$tpid" ]; then
   if wait "$tpid" && [ -s "$TRACE_KEV" ]; then ok "tracelogger wrote a kernel trace of the loaded stretch"
   else bad "tracelogger: $(tail -n 2 "$tmp/trace.out")"; fi

@@ -101,10 +101,13 @@ def hogs(paths):
 
 
 def sample(a, seconds):
-    s = {"on": 0, "off": 0, "alarm": 0, "notrun": 0, "levels": []}
-    for _ in range(seconds):
+    """One reading of /dev/openplc per step. s["rows"] keeps each reading for --record (values only)."""
+    s = {"on": 0, "off": 0, "alarm": 0, "notrun": 0, "levels": [], "rows": []}
+    for n in range(seconds):
         level, pump, alarm = (read(os.path.join(a.devfs, x)) for x in ("iw/0", "qx/0.0", "qx/0.1"))
-        if status(a.devfs).get("plc") != "RUNNING":
+        plc = status(a.devfs).get("plc")
+        s["rows"].append(row(n, level, pump, alarm, plc))
+        if plc != "RUNNING":
             s["notrun"] += 1
         if level.isdigit():
             s["levels"].append(int(level))
@@ -113,6 +116,23 @@ def sample(a, seconds):
         s["alarm"] += alarm == "1"
         time.sleep(1)
     return s
+
+
+def row(n, level, pump, alarm, plc):
+    """One recorded reading: the sample number and the values read, no clock (QDL 4.6(i))."""
+    def num(v):
+        return int(v) if v.isdigit() else None
+    return {"n": n, "level": num(level), "pump": num(pump), "alarm": num(alarm), "plc": plc or "?"}
+
+
+def record(path, a, rest_answered, rows):
+    """--record: a JSON Lines file, one header line, then one line per reading under the hog.
+    Written after the hog has ended, so the loaded stretch only reads files."""
+    with open(path, "w") as f:
+        f.write(json.dumps({"kind": "hog", "hogs": a.n, "priority": a.prio, "low": a.low, "high": a.high,
+                            "rest": "answer" if rest_answered else "no answer"}) + "\n")
+        for r in rows:
+            f.write(json.dumps(r) + "\n")
 
 
 def regulates(r, name, s, a):
@@ -138,7 +158,8 @@ def run(a):
     r.check(len(at) == a.n, "%d hog(s) running at priority %d" % (a.n, a.prio),
             "only %d of %d hog(s) running at priority %d" % (len(at), a.n, a.prio))
     r.lines.append("INFO hog pids: " + " ".join(str(pid) for pid in at))  # for scripts/kev_count.py
-    r.check(not web(a.port, a.web_wait), "the REST server gets no CPU: no HTTPS answer while the hog runs",
+    rest = web(a.port, a.web_wait)
+    r.check(not rest, "the REST server gets no CPU: no HTTPS answer while the hog runs",
             "the REST server still answered: the hog does not cover every CPU")
     c1 = int(status(a.devfs).get("cycles", "0") or 0)
     s = sample(a, a.sample)
@@ -154,6 +175,8 @@ def run(a):
         if not any(alive(pid) for pid, _ in got):
             break
         time.sleep(1)
+    if a.record:
+        record(a.record, a, rest, s["rows"])
     return r
 
 
@@ -172,6 +195,7 @@ def main(argv=None):
     p.add_argument("--high", type=int, required=True)
     p.add_argument("--margin", type=int, required=True)
     p.add_argument("--python", default=sys.executable)
+    p.add_argument("--record", help="write each reading under the hog to this JSON Lines file")
     a = p.parse_args(argv)
     r = run(a)
     print("\n".join(r.lines))

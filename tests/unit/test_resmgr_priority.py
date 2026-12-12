@@ -74,6 +74,21 @@ class HogWatch(unittest.TestCase):
             half.write_text("456")
             self.assertEqual(self.hw.hogs([str(good), str(half), str(gone)]), [(123, 12)])
 
+    def test_record_has_values_and_no_clock(self):
+        import json
+        import tempfile
+        a = self.hw.argparse.Namespace(n=4, prio=12, low=300, high=800)
+        rows = [self.hw.row(0, "512", "1", "0", "RUNNING"), self.hw.row(1, "?", "0", "0", None)]
+        self.assertEqual(rows[1], {"n": 1, "level": None, "pump": 0, "alarm": 0, "plc": "?"})
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "r.jsonl"
+            self.hw.record(str(path), a, False, rows)
+            lines = [json.loads(x) for x in path.read_text().splitlines()]
+        self.assertEqual(lines[0]["rest"], "no answer")
+        self.assertEqual(lines[1]["level"], 512)
+        for line in lines:  # QDL 4.6(i): readings and states only
+            self.assertFalse({"t", "time", "ms", "us", "utc"} & set(line), line)
+
 
 if __name__ == "__main__":
     unittest.main()

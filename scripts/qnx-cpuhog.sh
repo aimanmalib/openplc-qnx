@@ -9,7 +9,8 @@
 # Installs the committed tree on the target (install-qnx.sh, then openplc-ctl reload), uploads the
 # tank program with /dev/openplc on (no Modbus master), runs demo/tank/tests/cpu-hog.sh as root
 # and writes results/qnx/beban-cpu.log: the standard header, one PASS or FAIL line per check and a
-# count. States only; no times are measured or printed (QDL 4.6(i)).
+# count. States only; no times are measured or printed (QDL 4.6(i)). Each /dev/openplc reading
+# under the hog goes to results/qnx/hog-record.jsonl (sample number and values, no clock).
 # The lab admin comes from OPENPLC_QNX_ADMIN_FILE, as in scripts/qnx-t3.sh. See scripts/lib-qnx.sh.
 set -euo pipefail
 # shellcheck source=scripts/lib-qnx.sh
@@ -24,6 +25,7 @@ log=$RESULTS_QNX/beban-cpu.log
 work=$(mktemp -d)
 trap 'rm -rf "$work"; [ -n "${QNX_TUNNEL_PID:-}" ] && kill "$QNX_TUNNEL_PID" 2>/dev/null; true' EXIT
 
+rec_target=/tmp/openplc-hog-record.jsonl
 rc=0
 {
   qnx_log_header
@@ -32,8 +34,13 @@ rc=0
   echo
   qnx_install_tank "$work" "$ADMIN_FILE" || { rc=$?; [ -s "$work/upload.log" ] || { echo "exit=1"; exit 1; }; }
   echo
-  printf "TANK_DIR='%s/demo/tank' sh '%s/demo/tank/tests/cpu-hog.sh'\n" "$OPENPLC_PORT_DIR" "$OPENPLC_PORT_DIR" \
-    | qnx_root 2>&1 || rc=$?
+  printf "HOG_RECORD='%s' TANK_DIR='%s/demo/tank' sh '%s/demo/tank/tests/cpu-hog.sh'\n" "$rec_target" \
+    "$OPENPLC_PORT_DIR" "$OPENPLC_PORT_DIR" | qnx_root 2>&1 || rc=$?
+  # the readings under the hog (values only), for the video's opening scene and the hosted replay
+  if printf "cat '%s'\n" "$rec_target" | qnx_root > "$work/record" 2>/dev/null && [ -s "$work/record" ]; then
+    tr -d '\r' < "$work/record" > "$RESULTS_QNX/hog-record.jsonl"
+    echo "recorded $(($(wc -l < "$RESULTS_QNX/hog-record.jsonl") - 1)) readings under the hog: results/qnx/hog-record.jsonl"
+  else echo "FAIL no readings recorded under the hog"; rc=1; fi
   echo
   echo "exit=$rc"
 } 2>&1 | tr -d '\r' | tee "$work/run.log"
