@@ -61,7 +61,7 @@ for n in $names; do
   echo "> .PKGINFO of $(basename "$a")"
   tar -xzf "$a" -O .PKGINFO 2>/dev/null | grep -E '^(pkgname|pkgver|arch|license|depend) ='
 done
-before=$(apk info -v 2>/dev/null | sort)
+before=$(apk info -v 2>/dev/null | sort); cp /etc/apk/world "$WORK/world.before"
 c "sudo -n apk add -q --repository \"\$HOME/packages/extra\" $names" &&
 c "cd / && python3 \"$WORK/tests/apk/smoke.py\" $PKG"; smoke=$?
 c "sudo -n apk del -q $names"
@@ -72,6 +72,8 @@ for v in $(apk info -v 2>/dev/null | sort | comm -13 - "$WORK/before.txt"); do
   n=$(echo "$v" | sed 's/-[^-]*-r[0-9]*$//')
   apk info -e "$n" >/dev/null && c "sudo -n apk add -q '$n=${v#"$n"-}'"
 done
+# apk add n=version pins it in the world file; the target had it unpinned.
+cmp -s /etc/apk/world "$WORK/world.before" || sudo -n cp "$WORK/world.before" /etc/apk/world
 abuild -m clean >/dev/null 2>&1; rm -f "$blog"
 exit "$smoke"
 R

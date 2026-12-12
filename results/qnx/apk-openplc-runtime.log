@@ -1,7 +1,7 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 7cf52bb6c9b74b44a3639b023ecb0e5c17a69ec2
-# utc: 2026-12-12T14:03:53Z
+# repo: e5beceb8040053afeb717d885ce83c0e1b72b576
+# utc: 2026-12-12T14:06:35Z
 # aport: aports/extra/openplc-runtime (built and checked on the target; not published)
 packages: openplc-runtime (4.4.1-r0)
 > apk search -e openplc-runtime | grep . || echo 'not in the configured apk repositories'
@@ -49,44 +49,19 @@ options="!check"
 build() {
 > abuild -r -c -K
 >>> WARNING: openplc-runtime: No maintainer
->>> openplc-runtime*: Tracing dependencies...
->>> WARNING: openplc-runtime*: so dependency missing: libc++
->>> WARNING: openplc-runtime*: so dependency missing: qnx-gcc-libs
->>> WARNING: openplc-runtime*: so dependency missing: qnx-io-sock
->>> WARNING: openplc-runtime*: so dependency missing: qnx-microkernel
-	bash
-	clang
-	make
-	openssl
-	python3
-	python3-pip
-	python3-psutil>=7.2.2_alpha3
-	python3-pymodbus
-	python3-pyserial
->>> openplc-runtime*: Create openplc-runtime-4.4.1-r0.apk
->>> openplc-runtime: Build complete at Sat, 12 Dec 2026 14:05:32 +0000
-> echo "shared objects: $(find pkg -name "*.so*" | wc -l)"
-shared objects: 0
-> .PKGINFO of openplc-runtime-4.4.1-r0.apk
-pkgname = openplc-runtime
-pkgver = 4.4.1-r0
-arch = x86_64
-license = GPL-3.0-only
-depend = bash
-depend = clang
-depend = make
-depend = openssl
-depend = python3
-depend = python3-pip
-depend = python3-psutil>=7.2.2_alpha3
-depend = python3-pymodbus
-depend = python3-pyserial
-> sudo -n apk add -q --repository "$HOME/packages/extra" openplc-runtime
-> cd / && python3 "/data/home/qnxuser/openplc-aports/tests/apk/smoke.py" openplc-runtime
-smoke ok: plc_main, compile.sh, the REST server and the core sources are installed
-smoke ok: ldd resolved the 12 lines of plc_main's libraries
-smoke ok: the launcher's PYTHONPATH makes poll the default selector
-smoke ok: openplc-runtime without a command prints its usage (exit 2)
-smoke ok: openplc-runtime run refuses a user other than root (exit 1)
-> sudo -n apk del -q openplc-runtime
-exit=0
+ERROR: unable to select packages:
+>>> ERROR: openplc-runtime: builddeps failed
+(exit 1)
+[1;32m>>>[1;0m [1;1mopenplc-runtime[1;0m: Building extra/openplc-runtime 4.4.1-r0 (using abuild 3.16.0_p2-r0) started Sat, 12 Dec 2026 14:06:46 +0000
+[1;32m>>>[1;0m [1;1mopenplc-runtime[1;0m: Validating /data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/APKBUILD...
+[1;33m>>> WARNING:[1;0m [1;1mopenplc-runtime[1;0m: No maintainer
+[1;32m>>>[1;0m [1;1mopenplc-runtime[1;0m: Analyzing dependencies...
+ERROR: unable to select packages:
+  python3-psutil-7.2.2_alpha-r0:
+    breaks: .makedepends-openplc-runtime-20261212.140649[python3-psutil>=7.2.2_alpha3]
+    satisfies: world[python3-psutil=7.2.2_alpha-r0]
+  .makedepends-openplc-runtime-20261212.140649:
+    masked in: cache
+    satisfies: world[.makedepends-openplc-runtime=20261212.140649]
+[1;31m>>> ERROR:[1;0m [1;1mopenplc-runtime[1;0m: builddeps failed
+exit=1

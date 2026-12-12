@@ -44,7 +44,9 @@ restore() {
     "rm -rf '$PREFIX' '$DATA' && echo 'left-overs removed (venvs, build output, data)'" \
     | qnx_root 2>&1
   if [ -n "$psutil_before" ]; then
-    echo "apk add -q 'python3-psutil=$psutil_before' && echo 'python3-psutil back to $psutil_before'" | qnx_root 2>&1
+    # apk add n=version pins it in the world file; the lab had it unpinned.
+    echo "apk add -q 'python3-psutil=$psutil_before' && sed -i 's/^python3-psutil=.*/python3-psutil/' /etc/apk/world \
+      && echo 'python3-psutil back to $psutil_before'" | qnx_root 2>&1
   fi
   if [ "$was_running" = 1 ]; then
     echo "openplc-ctl start" | qnx_root 2>&1 && echo "openplc-ctl status" | qnx_root 2>&1
