@@ -11,6 +11,9 @@
 #                                    supervisor restarts it on the same PLC core, then run T3
 #                                    against that core (ADR 0032). Writes results/qnx/T3-after-kill.*
 #                                    and leaves results/status-port.md alone.
+#   T3_START='<root sh>' T3_RUNTIME_LOG=<path>   start the runtime with that command instead of
+#                                    openplc-ctl start, and read its log from that path
+#                                    (scripts/qnx-aport-run.sh, the packaged runtime)
 #   UPSTREAM_FILE=patches/v4.4.0.upstream T3_SUFFIX=-v4.4.0 scripts/qnx-t3.sh
 #                                    the same test against a runtime built from another upstream
 #                                    pin (scripts/qnx-upstream-next.sh, ADR 0034); writes
@@ -52,7 +55,7 @@ trap 'stop_stub; rm -rf "$work"' EXIT
 if [ "$AFTER_KILL" = 1 ]; then
   echo "openplc-ctl restart" | qnx_root >&2 || die "the runtime did not restart on $QNX_HOST"
 else
-  echo "openplc-ctl start" | qnx_root >&2 || die "the runtime did not start on $QNX_HOST"
+  echo "${T3_START:-openplc-ctl start}" | qnx_root >&2 || die "the runtime did not start on $QNX_HOST"
 fi
 # The plant stub runs as the login user; `on -d` detaches it from this SSH session.
 qnx_ssh "cat > '$STUB.py'" < "$REPO_ROOT/demo/tank/modbus.py"
@@ -91,7 +94,7 @@ echo "REST server pid $old killed (-9), supervisor restarted it as pid $new; PLC
   echo "exit=$rc"
 } 2>&1 | tr -d '\r' | tee "$log"
 
-echo "tail -n 80 '$OPENPLC_LOG_FILE'" | qnx_root > "$work/runtime.log" 2>&1 || true
+echo "tail -n 80 '${T3_RUNTIME_LOG:-$OPENPLC_LOG_FILE}'" | qnx_root > "$work/runtime.log" 2>&1 || true
 [ -s "$work/t3.json" ] || die "t3.py wrote no results (see $log)"
 cp "$work/t3.json" "$RESULTS_QNX/T3$suffix.json"
 python3 "$REPO_ROOT/scripts/t3report.py" --results "$work/t3.json" \
