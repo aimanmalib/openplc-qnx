@@ -128,7 +128,7 @@
         "UKM is the first university in ASEAN to bring QNX Everywhere into its curriculum, as an elective for Industry 5.0. A course like that needs a PLC to practise on.",
         "No lab hardware: QNX in QEMU on a laptop, and a codelab in English and in Bahasa Melayu.",
         "OpenPLC users: an Editor program uploads over the same REST API and is compiled on the QNX target, where slm restarts the runtime.",
-        "Prepared for upstream, not yet opened: aports recipes for pyserial (with a QNX list_ports patch) and pymodbus, a psutil QNX patch and a skill draft for qnx-agent-skills. My dotenv recipe went: qnx-ports/aports#947 landed first."
+        "Open upstream pull requests: qnx-ports/aports#983 (pyserial, with a QNX list_ports patch), qnx-ports/aports#984 (pymodbus) and qnx-ports/psutil#2 (process fixes for QNX 8.0). dotenv was already in: qnx-ports/aports#947."
       ],
       "kaki": ["Source: BlackBerry and UKM press release, 11 June 2026: https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere"]
     },

@@ -53,7 +53,7 @@ Gallery captions. Captions over 119 characters did not fit on the draft. The ima
 | 3.7 | Build and run instructions: QNX version, target, toolchain (required) | text | Text A below |
 | 3.8 | How the project meets the main technology requirement, with files (required) | text | Text B below |
 | 3.9 | Upstream project URL (ports only) | URL | https://github.com/Autonomy-Logic/openplc-runtime |
-| 3.10 | Pull request URL, if opened | URL | (empty: no pull request is open, see `HANTAR.md` "Prepared for upstream") |
+| 3.10 | Pull request URL, if opened | URL | https://github.com/qnx-ports/aports/pull/983 (the others are in `HANTAR.md` "Upstream") |
 | 3.11 | Codelab link (Best Codelab only) | URL | https://aimanmalib.github.io/openplc-qnx/codelab/en/ |
 | 3.12 | How likely are you to use QNX again? (required) | Very likely to Very unlikely | Owner answers |
 | 3.13 | How much did this hackathon help you learn? (required) | Not at all to Significantly | Owner answers |

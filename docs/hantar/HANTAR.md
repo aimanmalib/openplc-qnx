@@ -24,7 +24,8 @@ Technologies.
 
 - Repository: https://github.com/aimanmalib/openplc-qnx
 - Upstream project (referenced by URL, not forked): https://github.com/Autonomy-Logic/openplc-runtime
-- Upstream pull request: none opened yet. The prepared changes are listed under "Prepared for upstream".
+- Upstream pull request: https://github.com/qnx-ports/aports/pull/983 (pyserial). Also open:
+  https://github.com/qnx-ports/aports/pull/984 (pymodbus) and https://github.com/qnx-ports/psutil/pull/2 (psutil)
 - Codelab (English): https://aimanmalib.github.io/openplc-qnx/codelab/en/ (live when the repository opens; the
   same codelab is `codelab/en/run-openplc-on-qnx.md` in the repository)
 - Codelab (Bahasa Melayu): https://aimanmalib.github.io/openplc-qnx/codelab/ms/ (live when the repository opens;
@@ -88,10 +89,11 @@ with no watchdog fault. The English codelab's commands, run in order on a fresh 
 8 of 11 OpenPLC programs from others' licensed repositories also compiled on the target and ran; the other 3
 fail in the Editor, not the port.
 
-## Prepared for upstream
+## Upstream
 
-Not opened yet: a psutil patch for QNX, `aports` recipes with a pyserial patch for `list_ports`, and a lesson for
-`qnx/qnx-agent-skills`. They are in the repository under `port/qnx/`, `aports/` and `docs/upstream/`.
+Open pull requests: qnx-ports/aports#983 (pyserial, with a QNX `list_ports` patch), qnx-ports/aports#984 (pymodbus)
+and qnx-ports/psutil#2 (four process fixes for QNX 8.0). Still a draft: a lesson for `qnx/qnx-agent-skills`
+(`docs/upstream/`).
 
 ## Challenges I ran into
 
@@ -110,7 +112,7 @@ and one patch per error keep a port easy to review.
 
 ## What's next
 
-I want to open the prepared changes upstream and get them merged. After that, a board that QNX supports, with real
+I want the open pull requests merged and the skill lesson sent. After that, a board that QNX supports, with real
 inputs and outputs.
 
 ## Limitations
