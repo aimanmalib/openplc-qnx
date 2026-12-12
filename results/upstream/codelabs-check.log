@@ -1,25 +1,39 @@
-# qnx/codelabs readiness check for the run-openplc-on-qnx codelab (host side, no QNX target involved)
-date: 2026-12-10T07:33:58Z
-openplc-qnx: 343803b + scripts/codelab-upstream.py (this change)
+# qnx/codelabs branch openplc-qnx-codelabs: the English codelabs in that repository's layout (host side, no QNX target involved)
+date: 2026-12-12T14:32:33Z
+openplc-qnx: 0b61735
 qnx/codelabs: eaddbfb (2026-11-23)
-claat: googlecodelabs/tools v2.2.6 release binary, 2.2.5-2023-06-15T18:32:06Z-872cbcf, sha256 b7415471bd823562…
-node: v22.23.5
+claat: 2.2.5-2023-06-15T18:32:06Z-872cbcf, sha256 b7415471bd823562…
+node: v22.23.1
+pages: run-openplc-on-qnx qnx-safe-state-resmgr
 
-$ python3 scripts/codelab-upstream.py --out <qnx/codelabs> --published 2026-12-14
+$ python3 scripts/codelab-upstream.py --out <qnx/codelabs> --published 2026-12-16
 markdown/run-openplc-on-qnx/run-openplc-on-qnx.md
 markdown/run-openplc-on-qnx/tank-on-qnx.png
+markdown/qnx-safe-state-resmgr/qnx-safe-state-resmgr.md
 
 $ claat export -f html -o docs ./markdown/run-openplc-on-qnx/run-openplc-on-qnx.md
 ok	run-openplc-on-qnx
-steps: 12; code blocks: 17; images: 1
+steps: 12; code blocks: 19; images: 1
+
+$ claat export -f html -o docs ./markdown/qnx-safe-state-resmgr/qnx-safe-state-resmgr.md
+ok	qnx-safe-state-resmgr
+steps: 11; code blocks: 13; images: 0
 
 $ node generate-codelabs.js
-✅ codelabs-list.js generated in docs/ (21 codelabs, 0 skipped, 0 warnings)
+✅ codelabs-list.js generated in docs/ (22 codelabs, 0 skipped, 0 warnings)
+landing page list: run-openplc-on-qnx qnx-safe-state-resmgr listed
 
 $ node --test 'test/*.test.js'
 # tests 41
 # pass 41
 # fail 0
 
-$ git status --short   # files a pull request would carry: markdown/run-openplc-on-qnx/ only
-?? markdown/run-openplc-on-qnx/
+$ git status --short   # files the branch carries: markdown/<id>/ only
+?? markdown/qnx-safe-state-resmgr/qnx-safe-state-resmgr.md
+?? markdown/run-openplc-on-qnx/run-openplc-on-qnx.md
+?? markdown/run-openplc-on-qnx/tank-on-qnx.png
+
+commit 144bac2 run-openplc-on-qnx (2 files)
+commit 5e91f40 qnx-safe-state-resmgr (1 files)
+branch openplc-qnx-codelabs = eaddbfb + 2 commits; not pushed
+RESULT: PASS
