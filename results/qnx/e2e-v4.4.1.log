@@ -222,7 +222,7 @@ started (pid 178724897); https://<guest>:8443
 [13:07:08Z] PASS stop then start begins from the initial state: LOW_LEVEL before stop 301, after start 300 (initial 300); scan counter before 304, after 350
 [13:07:10Z] PASS final stop: STATUS:STOPPED
 exit=0
-wrote /home/claude/openplc-qnx/results/qnx/T3-v4.4.1.md, /home/claude/openplc-qnx/results/qnx/T3-v4.4.1.json and /home/claude/openplc-qnx/results/qnx/T3-v4.4.1.log
+wrote results/qnx/T3-v4.4.1.md, results/qnx/T3-v4.4.1.json and results/qnx/T3-v4.4.1.log
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
 # repo: c120fd874ea7c9146135659a12e1a39b7ee68a17
