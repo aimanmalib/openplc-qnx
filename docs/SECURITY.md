@@ -11,7 +11,7 @@ This port is an educational prototype. It is not for controlling real machinery.
 
 Upstream OpenPLC Runtime is pinned in [`UPSTREAM`](../UPSTREAM).
 
-## Report a vulnerability
+## How to report a problem
 
 - A problem in this port (the patches, `/dev/openplc`, the watchdog, the scripts, the QNX service
   setup): open an issue in this repository with the title "Security contact request". Do not put
