@@ -1,0 +1,14 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 9a27e7a6f5de422cd3cb35feac6ee561b9674c93
+# utc: 2026-12-12T10:46:38Z
+# scripts/qnx-load-trace.sh run 6 times in a row on the same VM (ADR 0050, ADR 0054).
+# One line per run: exit status, the run's own pass count, its epoll check. Counts only, no times.
+
+PASS run 1: exit 0; 37 of 37 checks passed; PASS the REST server holds no epoll instance (poll selector, ADR 0054)
+PASS run 2: exit 0; 37 of 37 checks passed; PASS the REST server holds no epoll instance (poll selector, ADR 0054)
+PASS run 3: exit 0; 37 of 37 checks passed; PASS the REST server holds no epoll instance (poll selector, ADR 0054)
+PASS run 4: exit 0; 37 of 37 checks passed; PASS the REST server holds no epoll instance (poll selector, ADR 0054)
+PASS run 5: exit 0; 37 of 37 checks passed; PASS the REST server holds no epoll instance (poll selector, ADR 0054)
+PASS run 6: exit 0; 37 of 37 checks passed; PASS the REST server holds no epoll instance (poll selector, ADR 0054)
+result: 6 of 6 runs passed
