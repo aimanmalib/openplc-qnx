@@ -1,0 +1,92 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: ebd780094c9a53330c27aae2bff754c6d3da8586
+# utc: 2026-12-12T13:54:23Z
+# aport: aports/extra/openplc-runtime (built and checked on the target; not published)
+packages: openplc-runtime (4.4.1-r0)
+> apk search -e openplc-runtime | grep . || echo 'not in the configured apk repositories'
+not in the configured apk repositories
+> abuild -m fetch >/dev/null 2>&1 && abuild -m verify 2>&1
+>>> openplc-runtime: Fetching openplc-runtime-4.4.1.tar.gz::https://github.com/Autonomy-Logic/openplc-runtime/archive/refs/tags/v4.4.1.tar.gz
+/var/cache/distfiles/openplc-runtime-4.4.1.tar.gz: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0001-build-skip-_FORTIFY_SOURCE-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0002-fix-utils-skip-prctl-timer-slack-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0003-fix-retain-compare-the-blob-length-as-size_t.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0004-build-link-libsocket-and-export-runtime-symbols-on-Q.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0005-fix-compile-read-total-memory-with-pidin-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0006-fix-compile-pass-fno-gnu-unique-to-GCC-only.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0007-fix-socket-give-the-transition-worker-a-valid-priori.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0008-feat-core-pin-PLC-task-threads-with-ThreadCtl-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0009-fix-log-never-block-the-runtime-on-a-stalled-log-con.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0010-fix-compile-call-sync-without-operands-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/openplc-runtime.sh: OK
+> abuild -m clean >/dev/null 2>&1 && abuild -m -K unpack prepare 2>&1 | grep -E "\.patch|ERROR|FAILED|\.rej" ; find src -name "*.rej" | grep . && exit 1; echo "unpack + prepare ok"
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0001-build-skip-_FORTIFY_SOURCE-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0002-fix-utils-skip-prctl-timer-slack-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0003-fix-retain-compare-the-blob-length-as-size_t.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0004-build-link-libsocket-and-export-runtime-symbols-on-Q.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0005-fix-compile-read-total-memory-with-pidin-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0006-fix-compile-pass-fno-gnu-unique-to-GCC-only.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0007-fix-socket-give-the-transition-worker-a-valid-priori.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0008-feat-core-pin-PLC-task-threads-with-ThreadCtl-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0009-fix-log-never-block-the-runtime-on-a-stalled-log-con.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0010-fix-compile-call-sync-without-operands-on-QNX.patch: OK
+>>> openplc-runtime: 0001-build-skip-_FORTIFY_SOURCE-on-QNX.patch
+>>> openplc-runtime: 0002-fix-utils-skip-prctl-timer-slack-on-QNX.patch
+>>> openplc-runtime: 0003-fix-retain-compare-the-blob-length-as-size_t.patch
+>>> openplc-runtime: 0004-build-link-libsocket-and-export-runtime-symbols-on-Q.patch
+>>> openplc-runtime: 0005-fix-compile-read-total-memory-with-pidin-on-QNX.patch
+>>> openplc-runtime: 0006-fix-compile-pass-fno-gnu-unique-to-GCC-only.patch
+>>> openplc-runtime: 0007-fix-socket-give-the-transition-worker-a-valid-priori.patch
+>>> openplc-runtime: 0008-feat-core-pin-PLC-task-threads-with-ThreadCtl-on-QNX.patch
+>>> openplc-runtime: 0009-fix-log-never-block-the-runtime-on-a-stalled-log-con.patch
+>>> openplc-runtime: 0010-fix-compile-call-sync-without-operands-on-QNX.patch
+unpack + prepare ok
+options: !check — reason in the APKBUILD:
+# The upstream suite needs pytest and the Flask packages, which are not in the QNX repositories.
+options="!check"
+
+build() {
+> abuild -r -c -K
+>>> WARNING: openplc-runtime: No maintainer
+>>> openplc-runtime*: Tracing dependencies...
+>>> WARNING: openplc-runtime*: so dependency missing: libc++
+>>> WARNING: openplc-runtime*: so dependency missing: qnx-gcc-libs
+>>> WARNING: openplc-runtime*: so dependency missing: qnx-io-sock
+>>> WARNING: openplc-runtime*: so dependency missing: qnx-microkernel
+	bash
+	clang
+	make
+	openssl
+	python3
+	python3-pip
+	python3-psutil
+	python3-pymodbus
+	python3-pyserial
+>>> openplc-runtime*: Create openplc-runtime-4.4.1-r0.apk
+>>> openplc-runtime: Build complete at Sat, 12 Dec 2026 13:55:33 +0000
+> echo "shared objects: $(find pkg -name "*.so*" | wc -l)"
+shared objects: 0
+> .PKGINFO of openplc-runtime-4.4.1-r0.apk
+pkgname = openplc-runtime
+pkgver = 4.4.1-r0
+arch = x86_64
+license = GPL-3.0-only
+depend = bash
+depend = clang
+depend = make
+depend = openssl
+depend = python3
+depend = python3-pip
+depend = python3-psutil
+depend = python3-pymodbus
+depend = python3-pyserial
+> sudo -n apk add -q --repository "$HOME/packages/extra" openplc-runtime
+> cd / && python3 "/data/home/qnxuser/openplc-aports/tests/apk/smoke.py" openplc-runtime
+smoke ok: plc_main, compile.sh, the REST server and the core sources are installed
+smoke ok: ldd resolved the 12 lines of plc_main's libraries
+smoke ok: the launcher's PYTHONPATH makes poll the default selector
+smoke ok: openplc-runtime without a command prints its usage (exit 2)
+smoke ok: openplc-runtime run refuses a user other than root (exit 1)
+> sudo -n apk del -q openplc-runtime
+exit=0
