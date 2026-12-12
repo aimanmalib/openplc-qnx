@@ -10,41 +10,41 @@ arch="noarch"
 license="BSD-3-Clause"
 depends="python3"
 makedepends="
-    python3-gpep517
-    python3-setuptools
-    "
+	python3-gpep517
+	python3-setuptools
+	"
 checkdepends="python3-pytest"
 source="https://files.pythonhosted.org/packages/source/p/pyserial/pyserial-$pkgver.tar.gz
-    0001-Replace-deprecated-unittest.findTestCases-function.patch
-    0002-list_ports_posix-add-QNX.patch
-    "
+	0001-Replace-deprecated-unittest.findTestCases-function.patch
+	0002-list_ports_posix-add-QNX.patch
+	"
 builddir="$srcdir/pyserial-$pkgver"
 
 build() {
-    gpep517 build-wheel \
-        --wheel-dir .dist \
-        --output-fd 3 3>&1 >&2
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
 }
 
 check() {
-    python3 -m venv --clear --without-pip --system-site-packages .testenv
-    .testenv/bin/python3 -m installer .dist/*.whl
-    .testenv/bin/python3 -m pytest
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest
 }
 
 package() {
-    local pyver
-    python3 -m installer -d "$pkgdir" .dist/*.whl
+	local pyver
+	python3 -m installer -d "$pkgdir" .dist/*.whl
 
-    # provide access to tools
-    mkdir -p "$pkgdir"/usr/bin
-    pyver="$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
-    for app in miniterm.py list_ports.py; do
-        chmod +x "$pkgdir"/usr/lib/python$pyver/site-packages/serial/tools/$app
-        ln -s \
-            /usr/lib/python$pyver/site-packages/serial/tools/$app \
-            "$pkgdir"/usr/bin/$app
-    done
+	# provide access to tools
+	mkdir -p "$pkgdir"/usr/bin
+	pyver="$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+	for app in miniterm.py list_ports.py; do
+		chmod +x "$pkgdir"/usr/lib/python$pyver/site-packages/serial/tools/$app
+		ln -s \
+		    /usr/lib/python$pyver/site-packages/serial/tools/$app \
+		    "$pkgdir"/usr/bin/$app
+	done
 }
 
 sha512sums="

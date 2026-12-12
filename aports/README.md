@@ -42,7 +42,7 @@ lines read from each built `.apk` → install from the local repository, run
 same version was removed (ADR 0029); its 1 Dec build log stays in `results/qnx/apk-python3-dotenv.log`,
 and `tests/apk/smoke.py python3-dotenv` still checks the upstream package.
 
-## python3-pymodbus 3.16.2 (new aport, no Alpine aport exists)
+## python3-pymodbus 3.16.3 (new aport, no Alpine aport exists)
 
 - Latest upstream release. The OpenPLC runtime v4.3.2 pins `pymodbus==3.11.2` and installs it
   into its own venv with pip, so this package does not replace that pin; it makes pymodbus
