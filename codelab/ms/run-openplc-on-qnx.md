@@ -376,7 +376,7 @@ berjalan sebagai pengguna bukan root, tanpa keupayaan (*ability*) QNX, dan hanya
 `/dev/openplc`: program PLC yang memutuskan, penasihat hanya menerangkan, dan imbasan PLC tidak pernah
 menunggunya. Mula-mula muat naik program tangki sekali lagi, kali ini dengan fail tangki yang boleh
 dibaca oleh semua pengguna (hanya root boleh menulis input, dan tiada siapa boleh menulis output).
-Kemudian mulakan simulator, cuba menulis ke satu fail sebagai pengguna penasihat, dan biarkan
+Kemudian mulakan simulator, cuba menulis sebagai pengguna penasihat, dan biarkan
 penasihat berjalan:
 
 <!-- t5: skip advisor exercise, not in the T5 run; scripts/qnx-advisor.sh runs the advisor on the target -->
