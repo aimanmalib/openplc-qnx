@@ -1,0 +1,48 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: fcd6be7a4502dc49c2481ca9d4d4b700b2328ab6
+# utc: 2026-12-12T05:07:39Z
+# Educational prototype, not for controlling real machinery.
+# page: codelab/en/resmgr-safe-state.md
+
+codelab/en/resmgr-safe-state.md: OK, 11 steps, 60 min, 6 target, 1 replace, 0 skip blocks
+== step 2: Get the code and build it (line 66)
+== step 2: Get the code and build it (line 74)
+safeout
+== step 4: Read and write the output (line 270)
+safeout: /dev/safeout ready
+0
+1
+/data/var/tmp/codelab-safe/codelab.sh: line 27: echo: write error: Invalid argument
+7 refused
+== step 5: Only the owner may write (line 316)
+safeout: /dev/safeout ready
+nrw-r--r--  1 qnxuser root 0 2026-12-12 05:07 /dev/safeout
+/data/var/tmp/codelab-safe/codelab.sh: line 36: /dev/safeout: Permission denied
+root refused
+owner wrote 1
+1
+== step 7: Watch the safe state (line 382)
+safeout: /dev/safeout ready
+1
+safeout: no write for 2 s, output forced to 0
+/data/var/tmp/codelab-safe/codelab.sh: line 52: 24006694 kill                       on -u qnxuser sh -c 'while :; do echo 1; sleep 1; done > /dev/safeout'
+0 tripped
+== step 8: Recover on purpose (line 410)
+sh: line 1: echo: write error: Resource busy
+1 refused while tripped
+1
+safeout: no write for 2 s, output forced to 0
+0 tripped
+== step 9: Clean up (line 427)
+ls: /dev/safeout: No such file or directory
+safeout stopped
+
+## each step against codelab/en/resmgr-safe-state.expect.json
+PASS step 2 (Get the code and build it): 1 expected lines
+PASS step 4 (Read and write the output): 5 expected lines
+PASS step 5 (Only the owner may write): 6 expected lines
+PASS step 7 (Watch the safe state): 4 expected lines
+PASS step 8 (Recover on purpose): 4 expected lines
+PASS step 9 (Clean up): 2 expected lines
+exit=0
