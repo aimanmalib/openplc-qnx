@@ -66,7 +66,7 @@ class FormText(unittest.TestCase):
 
     def test_description_has_the_devpost_and_required_sections(self):
         headings = re.findall(r"^## (.+)$", self.desc, re.M)
-        for h in ("Inspiration", "What it does", "How I built it", "Evidence of QNX use", "Challenges I ran into",
+        for h in ("Who it is for", "What it does", "How I built it", "Evidence of QNX use", "Challenges I ran into",
                   "What I learned", "What's next", "Limitations"):
             self.assertIn(h, headings)
         # ADR 0026: the text follows the event rules, which ask for no section on tools.

@@ -13,7 +13,7 @@ OpenPLC Runtime on QNX 8.0
 
 ## Tagline
 
-An open-source PLC that builds and runs on QNX 8.0, with its inputs and outputs served as files by a QNX resource manager.
+OpenPLC ported to QNX 8.0. PLC inputs and outputs are files under /dev/openplc, and the PLC keeps scanning when its web server is killed.
 
 ## Category
 
@@ -39,28 +39,36 @@ Technologies.
 ## About the project
 
 <!-- huraian mula -->
-## Inspiration
+## Who it is for
 
-In June 2026 BlackBerry QNX and Universiti Kebangsaan Malaysia (UKM) announced that UKM would be the first university
-in ASEAN to integrate QNX Everywhere into its curriculum, to build skills
-for Industry 5.0 in Malaysia ([press release](https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere)).
-The hackathon page says QNX runs "factory floors", and factory floors run on PLCs. Students learn control on PLC lab
-hardware, and that hardware is expensive. I wanted an open-source PLC that a student can run on QNX with only a laptop.
+OpenPLC is the open-source PLC runtime that schools and small machine builders use. The upstream repository has 492
+stars and 115 forks. In OpenPLC the scan loop, the web UI, the Modbus server and the plugins all run on one
+general-purpose OS. While porting it, I found that one stuck log reader could stall the whole runtime. Patch 0009
+fixes that.
+
+QNX already runs controllers that must not stop, and it keeps each part in its own process. In this port the web
+server and the advisor run as other users. They can read the PLC state. They cannot write its outputs. I tested what
+that gives you on the QNX target:
+
+- I killed the REST server with kill -9. The PLC kept running and the end-to-end test still passed 21 of 21.
+- Other users tried 34 attacks on the PLC, including a user with the service's own abilities. QNX refused all 34.
+- When the scan stops, a watchdog moves the outputs to a safe state. 17 of 17 checks pass.
+
+The first users I have in mind are students. In June 2026 BlackBerry and UKM announced that UKM is the first
+university in ASEAN to bring QNX Everywhere into its curriculum, as an elective
+([press release](https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere)).
+A course like that needs a PLC to practise on. This one needs no lab hardware. The codelab goes from a fresh QNX
+image to a running tank program in 12 steps, in English and Malay.
 
 ## What it does
 
 OpenPLC Runtime v4, an open-source IEC 61131-3 PLC, now builds and runs on QNX 8.0. A program made in the OpenPLC
-Editor is uploaded over the REST API and compiled on the QNX target with its own clang. The scan cycle, the web server,
-Modbus TCP and the debug WebSocket run on QNX.
+Editor is uploaded over the REST API and compiled on the target with QNX's own clang. The scan cycle, web server,
+Modbus TCP and debug WebSocket run on QNX.
 
 My plugin `qnx_resmgr` is a QNX resource manager that serves the PLC's inputs and outputs as files under
-`/dev/openplc`. A shell script can be a sensor: `echo 450 > /dev/openplc/iw/0` sets the tank level. Writes to outputs
-fail with `EACCES`, because outputs belong to the PLC. On QNX a server thread normally runs at the priority of the
-client it serves, so the channel uses `_NTO_CHF_FIXED_PRIORITY` and a busy client cannot push the I/O thread above the
-PLC's scan.
-
-A tank demo shows it working, and a codelab in English and Bahasa Melayu walks through it in 12 steps.
-An advisor process, not root, reads `/dev/openplc` and explains the tank in English and Malay; it cannot write.
+`/dev/openplc`. `echo 450 > /dev/openplc/iw/0` sets the tank level; writes to outputs fail with `EACCES`. An advisor
+process reads those files and explains the tank in English and Malay.
 
 ## How I built it
 
@@ -74,8 +82,7 @@ Two other people ported OpenPLC to QNX 8.0 in the same week, and I credit both. 
 core and sent the first QNX changes upstream (openplc-runtime #286, #287, #288, #293 and qnx-ports/build-files#357).
 tsang326 cross-built v4.4.0 for aarch64 with a Modbus TCP plugin and ran 12 published programs, 7 unchanged.
 
-What this entry adds: the whole runtime built on the target with QNX's own clang, including the web server and Editor
-upload; PLC I/O as files under `/dev/openplc`; `slm` start and restart; and OpenPLC's own suites run on the target.
+What this entry adds: the whole runtime built on the target, PLC I/O as files, `slm` restart, and upstream's suites run on QNX.
 
 ## Evidence of QNX use
 
@@ -85,43 +92,40 @@ target's `uname -a`.
 
 ## Tested on the target
 
-OpenPLC's own suites ran on QNX: end-to-end 21 of 21 steps, C++ tests 6 of 6, pytest 466 of 489 applicable. Each of
-the 23 failures has a written reason, and 21 of them also fail on upstream Linux. A 30 minute run stayed `RUNNING`
-with no watchdog fault. The English codelab's commands, run in order on a fresh image, end with the tank running.
-8 of 11 OpenPLC programs from others' licensed repositories also compiled on the target and ran; the other 3
-fail in the Editor, not the port.
+OpenPLC's own suites ran on QNX: end-to-end 21 of 21, C++ 6 of 6, pytest 466 of 489 applicable; 21 of the 23
+failures also fail on upstream Linux. 8 of 11 OpenPLC programs from other people's repositories compiled and ran.
 
 ## Upstream
 
-Open pull requests: qnx-ports/aports#983 (pyserial), qnx-ports/aports#984 (pymodbus),
-qnx-ports/psutil#2 (four process fixes) and qnx/qnx-agent-skills#6 (a resource manager skill). Issues:
-Autonomy-Logic/openplc-runtime #298 to #305, one per port patch, and qnx-ports/aports#985
-(`openssl req -addext` crash). Comments on Zen-cronic's #288 and #293 confirm two patches on my target.
+Each patch now has an upstream issue or pull request, and its header names it.
+
+- Autonomy-Logic/openplc-runtime: issues #298 to #305 report the problems nobody had filed yet. Zen-cronic opened
+  fixes for two of the same problems during the hackathon (#288 and #293). I link to those instead of filing
+  duplicates.
+- qnx-ports/aports: pull requests #983 (python3-pyserial) and #984 (python3-pymodbus). The runtime's Modbus plugin
+  needs both, and neither package was there for QNX.
+- Also open: qnx-ports/psutil#2, qnx/qnx-agent-skills#6 and issue qnx-ports/aports#985.
+
+When a release includes a fix, the matching patch is deleted here.
 
 ## Challenges I ran into
 
-QSTI refuses SSH logins as root, so every step runs as `qnxuser` with `sudo`. It has no OpenRC, so the service runs
-under `slm`. The image's psutil broke the REST server's process checks. QNX refuses `SCHED_OTHER` at priority 0,
-which stopped the PLC's start and stop worker until I gave it a valid priority.
-
-## Accomplishments that I'm proud of
-
-When I kill the REST server, the PLC keeps scanning. When I freeze the PLC core, a watchdog process holds the pump off and restarts it.
+QSTI refuses root SSH logins and has no OpenRC, so everything runs as `qnxuser` with `sudo` under `slm`. The image's
+psutil broke the REST server's process checks, and QNX refuses `SCHED_OTHER` at priority 0.
 
 ## What I learned
 
-A resource manager is a short path from a PLC's memory to every other program on the system. A pinned upstream tag
-and one patch per error keep a port easy to review.
+A resource manager is a short path from a PLC's memory to every other program on the system.
 
 ## What's next
 
-I want the open pull requests merged and the skill lesson sent. After that, a board that QNX supports, with real
+I want the open pull requests merged. After that, a board that QNX supports, with real
 inputs and outputs.
 
 ## Limitations
 
 - Tested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.
-- QEMU is an emulator, so I publish no timing figures.
+- No timing numbers: the QNX non-commercial licence doesn't allow publishing benchmark results.
 - OPC UA, S7comm and EtherCAT are off.
 - Educational prototype, not for controlling real machinery.
 
@@ -131,12 +135,11 @@ inputs and outputs.
 
 **Design.** One installer, one settings file, and a tank page that shows the PLC's state.
 
-**Potential Impact.** A free PLC lab for QNX courses like UKM's, with a Bahasa Melayu codelab.
+**Potential Impact.** A PLC lab with no hardware for QNX courses like UKM's, in English and Malay, and an upstream
+issue or pull request for every port patch.
 
-**Innovation.** PLC I/O is a set of files under
-`/dev/openplc`, served by a resource manager on a fixed-priority channel (`_NTO_CHF_FIXED_PRIORITY`). `slm` starts
-the runtime at boot and restarts it after a crash. Started with `on -u` and four abilities, the service runs without root
-(34 of 34 attacks refused). A QNX branch pins PLC threads with `ThreadCtl` run masks.
+**Innovation.** PLC I/O as files under `/dev/openplc` on a fixed-priority channel (`_NTO_CHF_FIXED_PRIORITY`), `slm`
+start and restart, a service without root under `on -u` with four abilities, and `ThreadCtl` run masks for PLC threads.
 <!-- huraian akhir -->
 
 ## Built with

@@ -34,7 +34,7 @@ to a line in a target log.
 |---|---|---|
 | Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Nine guarded patches, each one from an error seen on the target. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) · evidence [E2](#e2), [E3](#e3), [E4](#e4), [E5](#e5), [E10](#e10) |
 | Design | One installer with `--dry-run`, one settings file, a tank page served by the target in the ISA-101 manner (alarm list with acknowledgement, level trend, watchdog state, a 3D view of the plant), and "what you should see" after each codelab step. | [Verify in 3 steps](#verify-in-3-steps), [3D view on the target](docs/img/tank-3d-1280.png), [gallery](docs/gallery/README.md), [slides](docs/deck.pdf), [Reproduce](#reproduce-install-and-run) · evidence [E6](#e6), [E7](#e7) |
-| Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, and the same Editor workflow for OpenPLC users. | [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
+| Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, in English and Malay. Every port patch has an upstream issue or pull request: openplc-runtime #298 to #305, aports #983 and #984. OpenPLC users keep the same Editor workflow. | [Who it is for](#who-it-is-for), [Upstream](#upstream), [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
 | Innovation & AI Creativity | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. An advisor outside the PLC loop, run as a user that is not root, reads those files and explains the tank in English and Malay, by rules or through an optional language model; its write opens are refused and the PLC keeps running when it is killed. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c), [advisor](demo/advisor/README.md), [`results/qnx/advisor.log`](results/qnx/advisor.log) · evidence [E8](#e8) |
 | Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log), [`results/qnx/serangan.md`](results/qnx/serangan.md) · evidence [E8](#e8), [E9](#e9), [E12](#e12), [E14](#e14), [E15](#e15) |
 | Best Codelab | Two codelabs in English and Bahasa Melayu. The first, 12 steps, installs and runs the PLC; its English commands ran in order on a fresh image (T5). The second, one hour in C, builds a resource manager that only its owner may write and that forces its output off when the writes stop; every step ran on the target and was checked. | [English](codelab/en/run-openplc-on-qnx.md), [Bahasa Melayu](codelab/ms/run-openplc-on-qnx.md), [`results/qnx/T5.log`](results/qnx/T5.log), [safe-state codelab](codelab/en/resmgr-safe-state.md), [`results/qnx/codelab-safe.log`](results/qnx/codelab-safe.log) · evidence [E6](#e6), [E16](#e16) |
@@ -207,21 +207,36 @@ instead of reading in a loop; the tank advisor waits this way for the pump and t
   with `abuild`. A third, `python3-dotenv`, is now in `qnx-ports/aports` (#947), so I dropped my copy.
 - `results/qnx/`: every target log starts with the target's `uname -a`.
 
+## Who it is for
+
+OpenPLC is the open-source PLC runtime that schools and small machine builders use. The upstream
+repository has 492 stars and 115 forks. In OpenPLC the scan loop, the web UI, the Modbus server and
+the plugins all run on one general-purpose OS. While porting it, I found that one stuck log reader
+could stall the whole runtime. Patch 0009 fixes that.
+
+QNX already runs controllers that must not stop, and it keeps each part in its own process. In this
+port the web server and the advisor run as other users. They can read the PLC state. They cannot
+write its outputs. I tested what that gives you on the QNX target:
+
+- I killed the REST server with `kill -9`. The PLC kept running and the end-to-end test still passed
+  21 of 21 ([E4](#e4)).
+- Other users tried 34 attacks on the PLC, including a user with the service's own abilities. QNX
+  refused all 34 ([E12](#e12)).
+- When the scan stops, a watchdog moves the outputs to a safe state. 17 of 17 checks pass ([E11](#e11)).
+
+The first users I have in mind are students. On 11 June 2026 BlackBerry and Universiti Kebangsaan
+Malaysia (UKM) announced that UKM is the first university in ASEAN to bring QNX Everywhere into its
+curriculum, as an elective
+([press release](https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere)).
+A course like that needs a PLC to practise on. This one needs no lab hardware. The codelab goes from a
+fresh QNX image to a running tank program in 12 steps, in English and Malay.
+
+I don't publish timing numbers. The QNX non-commercial licence doesn't allow publishing benchmark results.
+
 ## Adopt
 
-QNX runs systems "from medical devices and factory floors to trains, robots", in the words of the
-[hackathon page](https://qnx.devpost.com/). Factory floors run on PLCs, so a PLC is a natural thing
-to learn QNX with.
-
-- **Lecturers and students in QNX courses.** On 11 June 2026 BlackBerry and Universiti Kebangsaan
-  Malaysia (UKM) announced that UKM is the first university in ASEAN to bring QNX Everywhere into its
-  curriculum, as an elective from late 2026, to build skills for Industry 5.0 in Malaysia
-  ([press release](https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere)).
-  A course like that needs a PLC to practise on. This one needs no lab hardware: QNX in QEMU on a
-  laptop, and a codelab in English and in Bahasa Melayu.
-- **OpenPLC users.** A program made in the OpenPLC Editor uploads over the same REST API and is
-  compiled on the QNX target. On QNX the web server runs as its own process, `slm` starts the runtime
-  at boot and restarts it, and any QNX program can read the PLC's I/O under `/dev/openplc`.
+OpenPLC users keep their workflow: a program made in the OpenPLC Editor uploads over the same REST API
+and is compiled on the QNX target, and any QNX program can read the PLC's I/O under `/dev/openplc`.
 
 What adopting it takes today:
 
@@ -233,7 +248,7 @@ What adopting it takes today:
   `https://<guest>:8443`. Nothing in the user's program changes.
 - **Packages:** `python3-dotenv` is already in [qnx-ports/aports](https://github.com/qnx-ports/aports)
   (#947). The `pyserial` and `pymodbus` recipes in [`aports/`](aports/README.md) built on the target with
-  `abuild`, and both are open pull requests to `qnx-ports/aports` (see [Contributions](#contributions)).
+  `abuild`, and both are open pull requests to `qnx-ports/aports` (see [Upstream](#upstream)).
 
 ## Reproduce: install and run
 
@@ -300,7 +315,18 @@ Upstream is pinned at `v4.3.2`, the last tag before v4.4.0 added a licensing mod
 reader ([136 commits](https://github.com/Autonomy-Logic/openplc-runtime/compare/v4.3.2...v4.4.0)). The
 same patches plus one run on v4.4.0 as well: T3 21 of 21 (`results/qnx/T3-v4.4.0.md`).
 
-## Contributions
+## Upstream
+
+Each patch now has an upstream issue or pull request, and its header names it.
+
+- Autonomy-Logic/openplc-runtime: issues #298 to #305 report the problems nobody had filed yet.
+  Zen-cronic opened fixes for two of the same problems during the hackathon (#288 and #293). I link to
+  those instead of filing duplicates.
+- qnx-ports/aports: pull requests #983 (python3-pyserial) and #984 (python3-pymodbus). The runtime's
+  Modbus plugin needs both, and neither package was there for QNX.
+
+When a release includes a fix, the matching patch is deleted here.
+
 
 Upstream: [Autonomy-Logic/openplc-runtime](https://github.com/Autonomy-Logic/openplc-runtime) at tag
 `v4.3.2` (commit `9fb5e1a`), pinned in `UPSTREAM`. Tested on v4.3.2 and v4.4.0 (`patches/v4.4.0.upstream`).

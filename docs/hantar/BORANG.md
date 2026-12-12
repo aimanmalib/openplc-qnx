@@ -12,7 +12,7 @@ limit and against `HANTAR.md`.
 | # | Field | Limit or choices | Answer |
 |---|---|---|---|
 | 1.1 | Project name (required) | 60 characters | OpenPLC Runtime on QNX 8.0 |
-| 1.2 | Elevator pitch (required) | 200 characters | An open-source PLC that builds and runs on QNX 8.0, with its inputs and outputs served as files by a QNX resource manager. |
+| 1.2 | Elevator pitch (required) | 200 characters | OpenPLC ported to QNX 8.0. PLC inputs and outputs are files under /dev/openplc, and the PLC keeps scanning when its web server is killed. |
 | 1.3 | Thumbnail | image file | `docs/gallery/devpost/1-tank.png` |
 
 ## Step 2: Project details
