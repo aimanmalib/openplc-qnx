@@ -37,8 +37,9 @@ def no_hysteresis(level, stop, pump):
 
 
 class FakePlc:
-    def __init__(self, root, logic=tank_logic, state="RUNNING", scanning=True):
+    def __init__(self, root, logic=tank_logic, state="RUNNING", scanning=True, plant_level=None):
         self.root, self.logic, self.state, self.scanning = Path(root), logic, state, scanning
+        self.plant_level = plant_level  # a second writer of iw/0, once per scan (as plant.py is)
         for d in ("iw", "ix", "qx"):
             (self.root / d).mkdir(parents=True, exist_ok=True)
         for f, v in (("iw/0", 650), ("ix/0.3", 0), ("qx/0.0", 1), ("qx/0.1", 0)):
@@ -61,6 +62,8 @@ class FakePlc:
     def loop(self):
         while not self.stop_flag.is_set():
             if self.scanning:
+                if self.plant_level is not None:
+                    (self.root / "iw/0").write_text(f"{self.plant_level}\n")
                 level, stop, pump = self.read("iw/0"), self.read("ix/0.3"), self.read("qx/0.0")
                 if None not in (level, stop, pump):
                     out = self.logic(level, stop, pump)
@@ -191,20 +194,10 @@ class AgainstFakePlc(unittest.TestCase):
         self.assertIn("want pump=1 alarm=0, got pump=0 alarm=0", out)
 
     def test_another_writer_is_named_not_blamed_on_the_program(self):
-        with FakePlc(self.root) as plc:
-            stop = threading.Event()
-
-            def plant():
-                while not stop.is_set():
-                    (plc.root / "iw/0").write_text("777\n")
-                    time.sleep(0.002)
-            t = threading.Thread(target=plant, daemon=True)
-            t.start()
-            try:
-                rc, out = run_checker(self.root)
-            finally:
-                stop.set()
-                t.join()
+        # The second writer writes once per scan, so it has written before the checker's two-scan wait ends,
+        # however the threads are scheduled (a writer thread on its own timer was starved on a busy host).
+        with FakePlc(self.root, plant_level=777):
+            rc, out = run_checker(self.root)
         self.assertEqual(rc, 1)
         self.assertIn("plant.py", out)
         self.assertNotIn("want pump", out)
