@@ -49,6 +49,8 @@ c 'abuild -m fetch >/dev/null 2>&1 && abuild -m verify 2>&1'
 c 'abuild -m clean >/dev/null 2>&1 && abuild -m -K unpack prepare 2>&1 | grep -E "\.patch|ERROR|FAILED|\.rej" ; find src -name "*.rej" | grep . && exit 1; echo "unpack + prepare ok"'
 abuild -m clean >/dev/null 2>&1
 case " $opts " in *" !check "*) echo "options: !check — reason in the APKBUILD:"; grep -A3 '^# The upstream suite' APKBUILD ;; esac
+# abuild -r installs depends and makedepends, and may upgrade a package the target has.
+before=$(apk info -v 2>/dev/null | sort); cp /etc/apk/world "$WORK/world.before"
 echo "> abuild -r -c -K"
 blog="$WORK/build-$PKG.log"
 abuild -m -r -c -K > "$blog" 2>&1; rc=$?
@@ -61,7 +63,6 @@ for n in $names; do
   echo "> .PKGINFO of $(basename "$a")"
   tar -xzf "$a" -O .PKGINFO 2>/dev/null | grep -E '^(pkgname|pkgver|arch|license|depend) ='
 done
-before=$(apk info -v 2>/dev/null | sort); cp /etc/apk/world "$WORK/world.before"
 c "sudo -n apk add -q --repository \"\$HOME/packages/extra\" $names" &&
 c "cd / && python3 \"$WORK/tests/apk/smoke.py\" $PKG"; smoke=$?
 c "sudo -n apk del -q $names"
