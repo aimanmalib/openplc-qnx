@@ -219,11 +219,17 @@ QNX already runs controllers that must not stop, and it keeps each part in its o
 port the web server and the advisor run as other users. They can read the PLC state. They cannot
 write its outputs. I tested what that gives you on the QNX target:
 
+- I ran 4 CPU hogs at priority 12, above the REST server (10) and below the PLC's `/dev/openplc`
+  thread (20). The REST server stopped answering. The PLC's scan task was put on a CPU 3999 times,
+  the watchdog never tripped, and the tank level stayed between 301 and 782, inside its 200 to 900
+  limits ([E15](#e15)).
 - I killed the REST server with `kill -9`. The PLC kept running and the end-to-end test still passed
   21 of 21 ([E4](#e4)).
 - Other users tried 34 attacks on the PLC, including a user with the service's own abilities. QNX
   refused all 34 ([E12](#e12)).
 - When the scan stops, a watchdog moves the outputs to a safe state. 17 of 17 checks pass ([E11](#e11)).
+
+These counts are for my own code on an emulated CPU.
 
 The first users I have in mind are students. On 11 June 2026 BlackBerry and Universiti Kebangsaan
 Malaysia (UKM) announced that UKM is the first university in ASEAN to bring QNX Everywhere into its
@@ -232,7 +238,6 @@ curriculum, as an elective
 A course like that needs a PLC to practise on. This one needs no lab hardware. The codelab goes from a
 fresh QNX image to a running tank program in 12 steps, in English and Malay.
 
-I don't publish timing numbers. The QNX non-commercial licence doesn't allow publishing them.
 
 ## Adopt
 
@@ -318,16 +323,9 @@ same patches plus one run on v4.4.0 as well: T3 21 of 21 (`results/qnx/T3-v4.4.0
 
 ## Upstream
 
-Each patch now has an upstream issue or pull request, and its header names it.
-
-- Autonomy-Logic/openplc-runtime: issues #298 to #305 report the problems nobody had filed yet.
-  Zen-cronic opened fixes for two of the same problems during the hackathon (#288 and #293). I link to
-  those instead of filing duplicates.
-- qnx-ports/aports: pull requests #983 (python3-pyserial) and #984 (python3-pymodbus). The runtime's
-  Modbus plugin needs both, and neither package was there for QNX.
-
-When a release includes a fix, the matching patch is deleted here.
-
+Each patch names its upstream issue or pull request: openplc-runtime #298 to #305, and qnx-ports/aports
+#983 and #984 for two Python packages the Modbus plugin needs. When a release includes a fix, the matching
+patch is deleted here.
 
 Upstream: [Autonomy-Logic/openplc-runtime](https://github.com/Autonomy-Logic/openplc-runtime) at tag
 `v4.3.2` (commit `9fb5e1a`), pinned in `UPSTREAM`. Tested on v4.3.2 and v4.4.0 (`patches/v4.4.0.upstream`).
@@ -352,7 +350,7 @@ landed first.
 
 - Tested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.
 - OPC UA, S7comm and EtherCAT are off.
-- QEMU is an emulator. This project makes no timing claims about QNX.
+- No comparison with other operating systems and no numbers about QNX itself.
 - The public CI runs host checks only (unit tests, shellcheck, patches apply). QNX software cannot run on public CI under its licence, so the target tests run on my laptop.
 - The QNX licence used is non-commercial.
 - Without root, `on` stays as a root parent that only waits for the server. The service user owns the install

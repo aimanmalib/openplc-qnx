@@ -86,16 +86,31 @@ class FormText(unittest.TestCase):
         self.assertIn("cannot write an output", innovation)
 
     def test_hog_run_numbers_come_from_the_load_log(self):
-        # ADR 0055: each number in the hog bullet is a line in results/qnx/beban-trace.log.
+        # ADR 0055: each number in the hog bullet is a line in results/qnx/beban-trace.log,
+        # in the form text and in the README's "Who it is for" list alike.
+        readme = (REPO / "README.md").read_text()
+        for text in (self.desc, readme):
+            with self.subTest(text=text[:40]):
+                self._hog_bullet_matches_the_log(text)
+
+    def test_old_licence_sentence_is_gone(self):
+        # Forum topic 45882: measuring your own software is allowed; only QNX's own numbers are not.
+        readme = (REPO / "README.md").read_text()
+        for text in (self.desc, readme):
+            self.assertIsNone(re.search(r"licen[cs]e (doesn't|does not) allow", text, re.I))
+            self.assertIn("These counts are for my own code on an emulated CPU.", text)
+            self.assertIn("No comparison with other operating systems and no numbers about QNX itself.", text)
+
+    def _hog_bullet_matches_the_log(self, text):
         log = (REPO / "results" / "qnx" / "beban-trace.log").read_text()
-        bullet = next(l for l in self.desc.split("\n- ") if l.startswith("I ran") and "CPU hogs" in l)
+        bullet = " ".join(next(l for l in text.split("\n- ") if l.startswith("I ran") and "CPU hogs" in l).split())
         hogs, prio = re.search(r"I ran (\d+) CPU hogs at priority (\d+)", bullet).groups()
         self.assertIn(f"PASS {hogs} hog(s) running at priority {prio}", log)
         rest, dev = re.search(r"REST server \((\d+)\) and below the PLC's `/dev/openplc` thread \((\d+)\)", bullet).groups()
         self.assertIn(f"above the REST server ({rest}), below the /dev/openplc service ({dev})", log)
         runs = re.search(r"put on a CPU (\d+) times", bullet).group(1)
         self.assertIn(f"scan task TASK0 was put on a CPU {runs} times under load", log)
-        lo, hi, a, b = re.search(r"between (\d+) and (\d+), inside its (\d+) to (\d+) limits", " ".join(bullet.split())).groups()
+        lo, hi, a, b = re.search(r"between (\d+) and (\d+), inside its (\d+) to (\d+) limits", bullet).groups()
         self.assertIn(f"PASS under the hog: level stayed in {a}..{b} ({lo}..{hi})", log)
 
     def test_other_qnx_ports_are_credited_in_the_readme_and_the_description(self):
