@@ -144,11 +144,21 @@ class FormText(unittest.TestCase):
 
 
 class VideoLink(unittest.TestCase):
-    """README, form text and deck slide 1 name one video, with the length of the rendered file."""
+    """README, form text and deck slide 1 name one video, with the length of the uploaded file (video/TERBIT.json)."""
+
+    def test_uploaded_video_record_matches_its_render(self):
+        # TERBIT.json names the uploaded file; once its sha256 is the latest render's, the lengths must agree
+        import json
+        up = json.loads((REPO / "video" / "TERBIT.json").read_text())
+        jana = json.loads((REPO / "video" / "JANA.json").read_text())
+        self.assertRegex(up["youtube"], r"^[A-Za-z0-9_-]{11}$")
+        if up["sha256_mp4"] == jana["sha256_mp4"]:
+            self.assertEqual(round(up["tempoh_video"]), round(jana["ukur"]["tempoh_video"]))
 
     def test_one_video_link_and_its_length_everywhere(self):
         import json
-        seconds = round(json.loads((REPO / "video" / "JANA.json").read_text())["ukur"]["tempoh_video"])
+        up = json.loads((REPO / "video" / "TERBIT.json").read_text())
+        seconds = round(up["tempoh_video"])
         sources = {
             "README.md": (REPO / "README.md").read_text(),
             "HANTAR.md": (REPO / "docs" / "hantar" / "HANTAR.md").read_text(),
@@ -160,7 +170,7 @@ class VideoLink(unittest.TestCase):
             self.assertEqual(len(found), 1, name)
             ids |= found
             self.assertIn(f"Video ({seconds} s", text, name)
-        self.assertEqual(len(ids), 1, ids)
+        self.assertEqual(ids, {up["youtube"]})
         head = "\n".join(sources["README.md"].splitlines()[:25])
         self.assertIn(f"youtu.be/{ids.pop()}", head)
 

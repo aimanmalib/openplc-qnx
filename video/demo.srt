@@ -1,220 +1,216 @@
 1
-00:00:00,750 --> 00:00:03,630
-A PLC must keep scanning when other software
+00:00:00,550 --> 00:00:03,630
+Four CPU hogs take every core above the
 
 2
-00:00:03,640 --> 00:00:04,540
-fails.
+00:00:03,640 --> 00:00:04,270
+web server.
 
 3
-00:00:04,550 --> 00:00:07,240
-On QNX, I kill this PLC's web server,
+00:00:04,280 --> 00:00:06,400
+The web server stops answering.
 
 4
-00:00:07,250 --> 00:00:09,130
-and the PLC keeps running.
+00:00:06,410 --> 00:00:09,490
+The PLC keeps the tank between its marks.
 
 5
-00:00:10,550 --> 00:00:13,470
-This open-source PLC now runs on QNX 8.0.
+00:00:10,750 --> 00:00:11,830
+This is OpenPLC Runtime v4,
 
 6
-00:00:13,480 --> 00:00:16,280
-The tank, the PLC program and this page
+00:00:11,840 --> 00:00:13,780
+an open-source PLC,
 
 7
-00:00:16,290 --> 00:00:17,890
-all run on the target.
+00:00:13,790 --> 00:00:15,100
+running on QNX 8.0.
 
 8
-00:00:19,750 --> 00:00:22,420
-PLC labs need hardware that many students do
+00:00:15,110 --> 00:00:18,230
+The OpenPLC Editor uploads the tank program,
 
 9
-00:00:22,430 --> 00:00:23,470
-not have.
+00:00:18,240 --> 00:00:20,810
+and the target compiles it.
 
 10
-00:00:23,480 --> 00:00:24,760
-I wanted a PLC lab that runs in
+00:00:22,350 --> 00:00:24,310
+Each part is its own process,
 
 11
-00:00:24,770 --> 00:00:26,260
-a virtual machine.
+00:00:24,320 --> 00:00:25,500
+with its own user.
 
 12
-00:00:26,270 --> 00:00:28,140
-A PLC must scan its program on time,
+00:00:25,510 --> 00:00:28,220
+The I/O service runs at priority 20,
 
 13
-00:00:28,150 --> 00:00:29,240
-every time.
+00:00:28,230 --> 00:00:29,560
+the hogs at 12,
 
 14
-00:00:29,250 --> 00:00:31,570
-QNX is built for that.
+00:00:29,570 --> 00:00:30,560
+the web server at 10.
 
 15
-00:00:33,150 --> 00:00:34,040
-Here is the layout.
+00:00:30,570 --> 00:00:33,130
+The slm supervisor starts them.
 
 16
-00:00:34,050 --> 00:00:35,440
-The PLC core runs the scan.
+00:00:34,350 --> 00:00:37,660
+A QNX resource manager shows the PLC's inputs
 
 17
-00:00:35,450 --> 00:00:39,720
-My resource manager lives inside it and serves
+00:00:37,670 --> 00:00:40,630
+and outputs as files.
 
 18
-00:00:39,730 --> 00:00:40,460
-/dev/openplc.
+00:00:40,640 --> 00:00:42,790
+A shell can be a sensor: I write
 
 19
-00:00:40,470 --> 00:00:43,280
-The web server is a separate process under
+00:00:42,800 --> 00:00:44,040
+1 to the stop input,
 
 20
-00:00:43,290 --> 00:00:44,010
-slm.
+00:00:44,050 --> 00:00:45,660
+and the PLC holds the pump off.
 
 21
-00:00:45,550 --> 00:00:47,610
-One command installs the port.
+00:00:45,670 --> 00:00:49,530
+A write to an output is refused.
 
 22
-00:00:47,620 --> 00:00:49,360
-It builds the PLC core and the user's
+00:00:50,750 --> 00:00:52,880
+I kill the web server with kill -9.
 
 23
-00:00:49,370 --> 00:00:51,670
-program on the target with QNX clang.
+00:00:52,890 --> 00:00:55,380
+The PLC core keeps its process ID and
 
 24
-00:00:51,680 --> 00:00:55,130
-The service starts under the slm supervisor.
+00:00:55,390 --> 00:00:56,220
+keeps scanning.
 
 25
-00:00:55,850 --> 00:00:59,240
-A small QNX resource manager shows the PLC's
+00:00:56,230 --> 00:00:58,730
+slm starts the server again.
 
 26
-00:00:59,250 --> 00:01:03,600
-inputs and outputs as files under /dev/openplc.
+00:01:00,950 --> 00:01:01,970
+If the scan itself stops,
 
 27
-00:01:03,610 --> 00:01:05,140
-I write 1 to the stop input.
+00:01:01,980 --> 00:01:04,740
+a watchdog process moves the outputs to a
 
 28
-00:01:05,150 --> 00:01:06,660
-The PLC holds the pump off.
+00:01:04,750 --> 00:01:06,750
+safe state and restarts the core.
 
 29
-00:01:06,670 --> 00:01:08,480
-Outputs belong to the PLC,
+00:01:06,760 --> 00:01:09,250
+17 of 17 checks passed.
 
 30
-00:01:08,490 --> 00:01:10,790
-so a write to them is refused.
+00:01:10,550 --> 00:01:13,630
+Other users on the target tried 34 attacks:
 
 31
-00:01:12,950 --> 00:01:14,780
-The refusal is a few lines in io_open.
+00:01:13,640 --> 00:01:14,910
+write an output,
 
 32
-00:01:14,790 --> 00:01:16,520
-Mode bits do not stop root,
+00:01:14,920 --> 00:01:15,790
+kill the core,
 
 33
-00:01:16,530 --> 00:01:19,730
-so the plugin checks the write flag itself.
+00:01:15,800 --> 00:01:17,140
+read its memory.
 
 34
-00:01:20,950 --> 00:01:22,900
-Each service is its own process.
+00:01:17,150 --> 00:01:19,410
+QNX refused all 34.
 
 35
-00:01:22,910 --> 00:01:23,710
-I kill the REST server.
+00:01:20,550 --> 00:01:23,470
+An advisor explains the tank in English and
 
 36
-00:01:23,720 --> 00:01:25,070
-The PLC core keeps scanning.
+00:01:23,480 --> 00:01:24,080
+Malay.
 
 37
-00:01:25,080 --> 00:01:28,130
-The supervisor starts the server again.
+00:01:23,960 --> 00:01:25,630
+It runs as its own user and can't
 
 38
-00:01:32,350 --> 00:01:35,120
-Eight small patches make the upstream code build
+00:01:25,640 --> 00:01:26,670
+write an output.
 
 39
-00:01:35,130 --> 00:01:36,540
-and run on QNX.
+00:01:26,680 --> 00:01:27,280
+I kill it,
 
 40
-00:01:36,550 --> 00:01:38,210
-Each one comes from an error I saw
+00:01:26,990 --> 00:01:29,330
+and the PLC keeps the tank without it.
 
 41
-00:01:38,220 --> 00:01:38,820
-on the target.
+00:01:30,950 --> 00:01:33,540
+Nine small patches make OpenPLC build and run
 
 42
-00:01:38,410 --> 00:01:40,010
-Here are three.
+00:01:33,550 --> 00:01:34,150
+on QNX.
 
 43
-00:01:43,350 --> 00:01:46,080
-OpenPLC's own tests run on the port.
+00:01:33,730 --> 00:01:36,290
+Each one has an upstream issue or pull
 
 44
-00:01:46,090 --> 00:01:50,000
-21 of 21 end-to-end steps,
+00:01:36,300 --> 00:01:39,640
+request, and two Python packages wait as pull
 
 45
-00:01:50,010 --> 00:01:51,790
-6 of 6 C++ test programs,
+00:01:39,650 --> 00:01:41,970
+requests to qnx-ports.
 
 46
-00:01:51,800 --> 00:01:56,620
-and 466 of 489 applicable pytest tests passed.
+00:01:43,750 --> 00:01:45,960
+OpenPLC's own tests ran on the target: 21
 
 47
-00:01:56,630 --> 00:02:00,770
-Every failure has a written reason.
+00:01:45,970 --> 00:01:49,210
+of 21 end-to-end steps,
 
 48
-00:02:01,950 --> 00:02:03,730
-Some of this work belongs upstream.
+00:01:49,220 --> 00:01:52,540
+466 of 489 applicable pytest tests,
 
 49
-00:02:03,740 --> 00:02:07,250
-My pyserial and pymodbus recipes build with abuild
+00:01:52,550 --> 00:01:56,690
+and 8 of 11 third-party programs.
 
 50
-00:02:07,260 --> 00:02:07,990
-on the target,
+00:01:57,750 --> 00:02:00,260
+Two codelabs, in English and Malay: a PLC
 
 51
-00:02:08,000 --> 00:02:08,950
-ready for qnx-ports.
+00:02:00,270 --> 00:02:01,010
+on a fresh QNX image,
 
 52
-00:02:08,960 --> 00:02:11,540
-Their dotenv package landed first,
+00:02:01,020 --> 00:02:04,600
+and a safe-state output as a resource manager.
 
 53
-00:02:11,550 --> 00:02:12,970
-so I dropped mine.
+00:02:04,610 --> 00:02:06,610
+No hardware needed.
 
 54
-00:02:15,150 --> 00:02:16,870
-The codelab is in English and in Malay.
-
-55
-00:02:16,880 --> 00:02:21,210
+00:02:08,550 --> 00:02:11,970
 Educational prototype, not for controlling real machinery.
 

@@ -75,39 +75,50 @@ class Sources(unittest.TestCase):
                          *(b["sari"] + " " + b.get("baca", "") for b in SCRIPT["baris"])])
         self.assertIsNone(re.search(r"\bAI\b|Claude|agent skills|voice clone|clone of", text, re.I))
 
-class Version3(unittest.TestCase):
-    """ADR 0030: the code, the patch titles and the install cut on screen stay true to the repository."""
+class Version4(unittest.TestCase):
+    """ADR 0057: the hook chart, the patch list and the figures on screen stay true to the repository."""
 
-    def test_code_excerpt_is_io_open_from_the_plugin(self):
-        src = (ROOT / "plugins" / "qnx_resmgr" / "qnx_resmgr_dev.c").read_text(encoding="utf-8")
-        code = FILM["teks"]["kod_petikan"]
-        self.assertIn(code, src)
-        self.assertTrue(code.startswith("static int io_open("))
-        self.assertIn("return EACCES;", code)
-        # the highlight covers lines 10-11 of the excerpt: the write-flag check and its EACCES
-        lines = code.split("\n")
-        self.assertIn("_IO_FLAG_WR", lines[10])
-        self.assertIn("EACCES", lines[11])
-        self.assertIn("top: calc(10 * 1.5em); height: 3em;", TMPL)
+    def test_hook_chart_is_the_hog_record(self):
+        spec = importlib.util.spec_from_file_location("video_hog", ROOT / "scripts" / "video-hog.py")
+        vh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vh)
+        keys = vh.chart(*vh.load(ROOT / "results" / "qnx" / "hog-record.jsonl"))
+        for k, v in keys.items():
+            self.assertEqual(FILM["teks"][k], v, k)
+        self.assertEqual(FILM["teks"]["hog_rest"], "no answer")
+        self.assertEqual(FILM["teks"]["hog_alarm"], "0")
 
-    def test_patch_titles_are_the_patches_in_order(self):
-        # version 3 shows the eight patches that make the runtime build and run; patch 0009
-        # (ADR 0032) came after the video and is named in the README, not in the film
-        files = sorted(p.name for p in (ROOT / "patches").glob("0*.patch"))[:8]
-        self.assertEqual(files[-1][:4], "0008")
-        self.assertNotIn("p9", FILM["teks"])
-        for i, name in enumerate(files, 1):
-            title = FILM["teks"]["p%d" % i]
-            self.assertTrue(title.startswith(name[:4] + " "), title)
+    def test_late_scan_line_is_the_traced_run(self):
+        m = re.search(r"late scans (\d+ of \d+) under the hogs", FILM["teks"]["kait_late"])
+        log = (ROOT / "results" / "qnx" / "beban-trace.log").read_text(encoding="utf-8")
+        self.assertIn("INFO under the hog: late scans: %s " % m.group(1), log)
+
+    def test_patch_titles_and_reports_are_the_patches_in_order(self):
+        import email
+        files = sorted((ROOT / "patches").glob("0*.patch"))
+        self.assertEqual(len(files), 9)
+        self.assertNotIn("p10", FILM["teks"])
+        for i, path in enumerate(files, 1):
+            msg = email.message_from_string(path.read_text(encoding="utf-8"))
+            subject = " ".join(msg["Subject"].split()).split("] ", 1)[-1]
+            self.assertEqual(FILM["teks"]["p%d" % i], path.name[:4] + " " + subject)
+            up = re.search(r"^Upstream: \S+/(issues|pull)/(\d+)", path.read_text(encoding="utf-8"), re.M)
+            want = "#%s%s" % (up.group(2), " (PR)" if up.group(1) == "pull" else "")
+            self.assertEqual(FILM["teks"]["p%d_u" % i], want, path.name)
             self.assertIn("{{p%d}}" % i, TMPL)
 
-    def test_install_cut_skips_the_showmem_lines(self):
-        # install.mp4: the showmem error is on screen from media 10.57 s (measured frame by frame;
-        # 10.4 s is clean) and the cmake lines with durations scroll off at about 26 s (ADR 0030)
-        a = re.search(r'id="install-a"[^>]*data-duration="([\d.]+)" data-media-start="([\d.]+)"', TMPL)
-        b = re.search(r'id="install-b"[^>]*data-duration="([\d.]+)" data-media-start="([\d.]+)"', TMPL)
-        self.assertLessEqual(float(a.group(2)) + float(a.group(1)), 10.45)
-        self.assertGreaterEqual(float(b.group(2)), 26.4)
+    def test_figures_match_their_logs(self):
+        t = FILM["teks"]
+        wd = (ROOT / "results" / "qnx" / "watchdog.log").read_text(encoding="utf-8")
+        self.assertIn("result: %s checks passed" % t["wd_n"], wd)
+        for i in range(1, 6):
+            self.assertIn("\nPASS " + t["wd%d" % i], wd)
+        atk = (ROOT / "results" / "qnx" / "serangan.md").read_text(encoding="utf-8")
+        self.assertIn("**%s attacks refused.**" % t["atk_n"], atk)
+        for i in range(1, 4):
+            self.assertIn("| %s | refused | refused | `%s` |" % (t["atk%d_how" % i], t["atk%d_err" % i]), atk)
+        self.assertIn("%s steps passed" % t["u1_n"], (ROOT / "results" / "qnx" / "T3.md").read_text(encoding="utf-8"))
+        self.assertIn(t["u3_n"], (ROOT / "results" / "qnx" / "compat.md").read_text(encoding="utf-8"))
 
     def test_code_face_is_embedded(self):
         # without an embedded monospace face the renderer substitutes a proportional one that draws "->" as an arrow
@@ -119,7 +130,7 @@ class Version3(unittest.TestCase):
 
     def test_spoken_lines_start_inside_their_scene_order(self):
         starts = {v["id"]: v["mula"] for v in FILM["suara"]}
-        self.assertEqual(list(starts)[:4], ["kait", "buka", "sebab", "rajah"])
+        self.assertEqual(list(starts)[:4], ["kait", "buka", "rajah", "devfs"])
         self.assertGreaterEqual(float(FILM["tempoh"]), max(starts.values()))
 
 

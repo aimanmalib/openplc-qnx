@@ -1,0 +1,8 @@
+OpenPLC Runtime v4 on QNX 8.0: 4 CPU hogs stop the web server, the PLC keeps the tank running
+
+Four CPU hogs at priority 12 starve the REST server. The PLC keeps scanning and the tank stays inside its limits. This is OpenPLC Runtime v4, an open-source PLC, built and run on QNX 8.0 (QSTI for QEMU, x86_64).
+
+Repository: https://github.com/aimanmalib/openplc-qnx
+Upstream project: https://github.com/Autonomy-Logic/openplc-runtime
+Nine port patches, each with an upstream issue or pull request.
+Educational prototype, not for controlling real machinery.

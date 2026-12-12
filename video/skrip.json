@@ -1,65 +1,65 @@
 {
- "_nota": "Spoken lines of the demo video (version 3) (pakej video suara). sari = caption on screen, baca = text read aloud (spelled-out names). Same text as docs/hantar/SKRIP-VIDEO.md; every claim traces to a file under results/.",
+ "_nota": "Spoken lines of the demo video (version 4, ADR 0057) (pakej video suara). sari = caption on screen, baca = text read aloud (spelled-out names). Same text as docs/hantar/SKRIP-VIDEO.md; every claim traces to a file under results/.",
  "baris": [
   {
    "id": "kait",
-   "sari": "A PLC must keep scanning when other software fails. On QNX, I kill this PLC's web server, and the PLC keeps running.",
-   "baca": "A P L C must keep scanning when other software fails. On QNX, I kill this P L C's web server, and the P L C keeps running."
+   "sari": "Four CPU hogs take every core above the web server. The web server stops answering. The PLC keeps the tank between its marks.",
+   "baca": "Four C P U hogs take every core above the web server. The web server stops answering. The P L C keeps the tank between its marks."
   },
   {
    "id": "buka",
-   "sari": "This open-source PLC now runs on QNX 8.0. The tank, the PLC program and this page all run on the target.",
-   "baca": "This open-source PLC now runs on QNX eight point oh. The tank, the PLC program, and this page all run on the target."
-  },
-  {
-   "id": "sebab",
-   "sari": "PLC labs need hardware that many students do not have. I wanted a PLC lab that runs in a virtual machine. A PLC must scan its program on time, every time. QNX is built for that.",
-   "baca": "P L C labs need hardware that many students do not have. I wanted a P L C lab that runs in a virtual machine. A P L C must scan its program on time, every time. QNX is built for that."
+   "sari": "This is OpenPLC Runtime v4, an open-source PLC, running on QNX 8.0. The OpenPLC Editor uploads the tank program, and the target compiles it.",
+   "baca": "This is Open P L C Runtime version four, an open-source P L C, running on QNX eight point oh. The Open P L C Editor uploads the tank program, and the target compiles it."
   },
   {
    "id": "rajah",
-   "sari": "Here is the layout. The PLC core runs the scan. My resource manager lives inside it and serves /dev/openplc. The web server is a separate process under slm.",
-   "baca": "Here is the layout. The P L C core runs the scan. My resource manager lives inside it, and serves slash dev slash open P L C. The web server is a separate process, under S L M."
-  },
-  {
-   "id": "pasang",
-   "sari": "One command installs the port. It builds the PLC core and the user's program on the target with QNX clang. The service starts under the slm supervisor.",
-   "baca": "One command installs the port. It builds the P L C core and the user's program on the target, with QNX clang. The service starts, under the S L M supervisor."
+   "sari": "Each part is its own process, with its own user. The I/O service runs at priority 20, the hogs at 12, the web server at 10. The slm supervisor starts them.",
+   "baca": "Each part is its own process, with its own user. The I O service runs at priority twenty, the hogs at twelve, the web server at ten. The S L M supervisor starts them."
   },
   {
    "id": "devfs",
-   "sari": "A small QNX resource manager shows the PLC's inputs and outputs as files under /dev/openplc. I write 1 to the stop input. The PLC holds the pump off. Outputs belong to the PLC, so a write to them is refused.",
-   "baca": "A small QNX resource manager shows the P L C's inputs and outputs as files, under slash dev slash open P L C. I write one to the stop input. The P L C holds the pump off. Outputs belong to the P L C, so a write to them is refused."
-  },
-  {
-   "id": "kod",
-   "sari": "The refusal is a few lines in io_open. Mode bits do not stop root, so the plugin checks the write flag itself.",
-   "baca": "The refusal is a few lines in I O open. Mode bits do not stop root, so the plugin checks the write flag itself."
+   "sari": "A QNX resource manager shows the PLC's inputs and outputs as files. A shell can be a sensor: I write 1 to the stop input, and the PLC holds the pump off. A write to an output is refused.",
+   "baca": "A QNX resource manager shows the P L C's inputs and outputs as files. A shell can be a sensor: I write one to the stop input, and the P L C holds the pump off. A write to an output is refused."
   },
   {
    "id": "tahan",
-   "sari": "Each service is its own process. I kill the REST server. The PLC core keeps scanning. The supervisor starts the server again.",
-   "baca": "Each service is its own process. I kill the REST server. The P L C core keeps scanning. The supervisor starts the server again."
+   "sari": "I kill the web server with kill -9. The PLC core keeps its process ID and keeps scanning. slm starts the server again.",
+   "baca": "I kill the web server with kill minus nine. The P L C core keeps its process I D, and keeps scanning. S L M starts the server again."
   },
   {
-   "id": "tampalan",
-   "sari": "Eight small patches make the upstream code build and run on QNX. Each one comes from an error I saw on the target. Here are three.",
-   "baca": "Eight small patches make the upstream code build and run on QNX. Each one comes from an error I saw on the target. Here are three."
+   "id": "jaga",
+   "sari": "If the scan itself stops, a watchdog process moves the outputs to a safe state and restarts the core. 17 of 17 checks passed.",
+   "baca": "If the scan itself stops, a watchdog process moves the outputs to a safe state, and restarts the core. Seventeen of seventeen checks passed."
   },
   {
-   "id": "ujian",
-   "sari": "OpenPLC's own tests run on the port. 21 of 21 end-to-end steps, 6 of 6 C++ test programs, and 466 of 489 applicable pytest tests passed. Every failure has a written reason.",
-   "baca": "Open P L C's own tests run on the port. Twenty-one of twenty-one end-to-end steps, six of six C plus plus test programs, and four hundred sixty-six of four hundred eighty-nine applicable pie-test tests passed. Every failure has a written reason."
+   "id": "serang",
+   "sari": "Other users on the target tried 34 attacks: write an output, kill the core, read its memory. QNX refused all 34.",
+   "baca": "Other users on the target tried thirty-four attacks: write an output, kill the core, read its memory. QNX refused all thirty-four."
+  },
+  {
+   "id": "nasihat",
+   "sari": "An advisor explains the tank in English and Malay. It runs as its own user and can't write an output. I kill it, and the PLC keeps the tank without it.",
+   "baca": "An advisor explains the tank, in English and Malay. It runs as its own user, and can't write an output. I kill it, and the P L C keeps the tank without it."
   },
   {
    "id": "hulu",
-   "sari": "Some of this work belongs upstream. My pyserial and pymodbus recipes build with abuild on the target, ready for qnx-ports. Their dotenv package landed first, so I dropped mine.",
-   "baca": "Some of this work belongs upstream. My pie-serial and pie-modbus recipes build with A-build on the target, ready for QNX ports. Their dot-env package landed first, so I dropped mine."
+   "sari": "Nine small patches make OpenPLC build and run on QNX. Each one has an upstream issue or pull request, and two Python packages wait as pull requests to qnx-ports.",
+   "baca": "Nine small patches make Open P L C build and run on QNX. Each one has an upstream issue or pull request, and two Python packages wait as pull requests to QNX ports."
+  },
+  {
+   "id": "ujian",
+   "sari": "OpenPLC's own tests ran on the target: 21 of 21 end-to-end steps, 466 of 489 applicable pytest tests, and 8 of 11 third-party programs.",
+   "baca": "Open P L C's own tests ran on the target: twenty-one of twenty-one end-to-end steps, four hundred sixty-six of four hundred eighty-nine applicable pie-test tests, and eight of eleven third-party programs."
+  },
+  {
+   "id": "codelab",
+   "sari": "Two codelabs, in English and Malay: a PLC on a fresh QNX image, and a safe-state output as a resource manager. No hardware needed.",
+   "baca": "Two codelabs, in English and Malay: a P L C on a fresh QNX image, and a safe-state output as a resource manager. No hardware needed."
   },
   {
    "id": "tutup",
-   "sari": "The codelab is in English and in Malay. Educational prototype, not for controlling real machinery.",
-   "baca": "The codelab is in English and in Malay. Educational prototype, not for controlling real machinery."
+   "sari": "Educational prototype, not for controlling real machinery.",
+   "baca": "Educational prototype, not for controlling real machinery."
   }
  ]
 }
