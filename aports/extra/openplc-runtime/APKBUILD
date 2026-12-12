@@ -1,0 +1,89 @@
+# Maintainer:
+pkgname=openplc-runtime
+pkgver=4.4.1
+pkgrel=0
+pkgdesc="Open-source IEC 61131-3 PLC runtime (OpenPLC Runtime v4)"
+url="https://github.com/Autonomy-Logic/openplc-runtime"
+arch="x86_64 aarch64"
+license="GPL-3.0-only"
+# The REST server compiles a program uploaded from the OpenPLC Editor on the target, so the
+# compiler and the scripts' shell are run-time dependencies. Flask and the rest of
+# requirements.txt are not packaged for QNX: "openplc-runtime setup" installs them with pip
+# into the runtime's own venv, as upstream's start_openplc.sh does.
+depends="
+	bash
+	clang
+	make
+	openssl
+	python3
+	python3-pip
+	python3-psutil
+	python3-pymodbus
+	python3-pyserial
+	"
+makedepends="cmake clang make"
+source="$pkgname-$pkgver.tar.gz::https://github.com/Autonomy-Logic/openplc-runtime/archive/refs/tags/v$pkgver.tar.gz
+	0001-build-skip-_FORTIFY_SOURCE-on-QNX.patch
+	0002-fix-utils-skip-prctl-timer-slack-on-QNX.patch
+	0003-fix-retain-compare-the-blob-length-as-size_t.patch
+	0004-build-link-libsocket-and-export-runtime-symbols-on-Q.patch
+	0005-fix-compile-read-total-memory-with-pidin-on-QNX.patch
+	0006-fix-compile-pass-fno-gnu-unique-to-GCC-only.patch
+	0007-fix-socket-give-the-transition-worker-a-valid-priori.patch
+	0008-feat-core-pin-PLC-task-threads-with-ThreadCtl-on-QNX.patch
+	0009-fix-log-never-block-the-runtime-on-a-stalled-log-con.patch
+	0010-fix-compile-call-sync-without-operands-on-QNX.patch
+	openplc-runtime.sh
+	"
+builddir="$srcdir/$pkgname-$pkgver"
+# The upstream tests need pytest and the Flask packages, which are not in the QNX repositories.
+options="!check"
+
+build() {
+	# The REST server starts ./build/plc_main, and compile.sh builds uploaded programs into
+	# ./build, so the build directory stays where upstream expects it.
+	CC=cc CXX=c++ cmake -S . -B build
+	cmake --build build -j "${JOBS:-2}"
+}
+
+package() {
+	local dest="$pkgdir"/usr/lib/$pkgname
+
+	mkdir -p "$dest"/build
+	# What the REST server and the upload compile use; not the tests, docs, Docker and
+	# Windows files.
+	cp -R CMakeLists.txt VERSION LICENSE LICENSING.md README.md plugins_default.conf \
+		requirements.txt pyproject.toml core scripts webserver "$dest"/
+	cp build/plc_main "$dest"/build/
+	rm -rf "$dest"/scripts/__tests__
+	find "$dest" -name '*.orig' -delete
+
+	# On QNX 8.0, epoll used from several threads at once can leave threads blocked for good.
+	# Werkzeug opens a selector for each request thread, so every Python the runtime starts
+	# uses poll instead (the launcher puts this directory on PYTHONPATH).
+	mkdir -p "$dest"/qnx
+	cat > "$dest"/qnx/sitecustomize.py <<-'EOF'
+	import selectors
+	import sys
+
+	if sys.platform.startswith("qnx") and hasattr(selectors, "PollSelector"):
+	    selectors.DefaultSelector = selectors.PollSelector
+	EOF
+
+	install -Dm755 "$srcdir"/openplc-runtime.sh "$pkgdir"/usr/bin/openplc-runtime
+}
+
+sha512sums="
+c4137ee97b72e1c8faa9247f970923c05b17de1bacb6b3054202572044857a56af0c631a4926db65ce4cf86bb47a0b28b375801b841accb2a7d8fe321e115d13  openplc-runtime-4.4.1.tar.gz
+f221cd4342b314afedcc47a5e08d988352fac999d2d978889282dea6bac7aa4ab462b465b84440dd6e9d2bda3d3f182e0de47c5bc83047381edd2115235d2f47  0001-build-skip-_FORTIFY_SOURCE-on-QNX.patch
+06b48e2e4c502cb9904c22b0b7e67fb26a2f2f692ec24d5c3e471e3a4b7d0525a50931edfd7361a0a21ac058c6d445fdff767bb7046cfc85ba0edc333eb4790b  0002-fix-utils-skip-prctl-timer-slack-on-QNX.patch
+76bea14ee87c96d40ac8510333702ecbbe22782a752c4b3b08b21b9e6202be6ec7942004c3c1729f23c435caba1bafbfa9494c4d2088ca92777fac4c49a3faef  0003-fix-retain-compare-the-blob-length-as-size_t.patch
+6fcab3bfa5b9f6ee83fba20aa339b0b13f30ea99d26f28fcdbdddf68891ca7b25e7f04a3105803cab1b4c7a1a3b7011d8f20f41b51ea89ed32adaddca198144d  0004-build-link-libsocket-and-export-runtime-symbols-on-Q.patch
+a0f84fd7ddf2a68ff2c133b14f2c65a217aeed60ac7b7160d5bbb54f5e2909bc302f1bcefe29ab40f82afabcea3b15967ca55e3628dd8a84ed2da4051f5b6733  0005-fix-compile-read-total-memory-with-pidin-on-QNX.patch
+60efe012c8a2d27cd2f497525c7ffa795ab0ef7d2891013dcdccf7fc7bfabd23fbe40d4435be697ab50915b6915f6811294052d1fa67ba83b9bd743b4a243885  0006-fix-compile-pass-fno-gnu-unique-to-GCC-only.patch
+e59fb6a50f9e3b39769d5a13a91a290abda4a55d72c2b717d164a7822112c42bd0ac4e4518299cee5edd19df2512a29e3d9002523fdebff44662a6aac7d8ccff  0007-fix-socket-give-the-transition-worker-a-valid-priori.patch
+adf4a0edb9cd31655b4eb46b44daf77852fa2d306f94c67d42014df4d5208a4916d94f6e9d7401b8dee8a0c0788ec2b51b02076c58ee9253ee2d9b91e5770377  0008-feat-core-pin-PLC-task-threads-with-ThreadCtl-on-QNX.patch
+35e61093db05a56e784478669800ffa6e6bd2ba4ad0529e08612ca155e57aaf4d5e9d7f266fcf075ad25146066e6a048898541c91400c5420060ff892c9c073e  0009-fix-log-never-block-the-runtime-on-a-stalled-log-con.patch
+b9c9541614482bd3f0cd76f2538b2c5a9397fc9c08852a5fe3f0262974cdf899228261e174ec4d81df244842620d4163acee5d1e77a8d33e9e19949b43bd691a  0010-fix-compile-call-sync-without-operands-on-QNX.patch
+bb5e9807c39ce19d7203502888677f82c39dfacb55b5d7c5572d23e0c114a4ce27c309c4726362689beeae54a079eddff1bc148cbbf5e17f26050ad07e2ba504  openplc-runtime.sh
+"

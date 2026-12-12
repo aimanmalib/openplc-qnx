@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Aiman Malib <84276911+aimanmalib@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 08:45:15 +0000
+Subject: [PATCH 7/7] fix(socket): give the transition worker a valid priority
+ on QNX
+
+The worker thread asks for SCHED_OTHER at priority 0. QNX keeps priority 0
+for the idle thread, so pthread_create() returns EINVAL and every state
+change ran on the calling thread instead ("Failed to create transition
+thread (Invalid argument)" in the runtime log). On QNX the worker now runs
+at 10, the priority QNX gives ordinary threads. Linux is unchanged.
+
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/pull/288
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ core/src/plc_app/unix_socket.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/core/src/plc_app/unix_socket.c b/core/src/plc_app/unix_socket.c
+index 63af99c..5757c9d 100644
+--- a/core/src/plc_app/unix_socket.c
++++ b/core/src/plc_app/unix_socket.c
+@@ -122,7 +122,13 @@ static bool spawn_transition_worker(PLCState target)
+         free(arg);
+         return false;
+     }
++#if defined(__QNX__)
++    /* QNX refuses priority 0 here (EINVAL from pthread_create; 0 belongs to the
++     * idle thread). 10 is the priority QNX gives ordinary threads. */
++    struct sched_param sp = {.sched_priority = 10};
++#else
+     struct sched_param sp = {.sched_priority = 0};
++#endif
+     if (pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED) != 0 ||
+         pthread_attr_setschedpolicy(&attr, SCHED_OTHER) != 0 ||
+         pthread_attr_setschedparam(&attr, &sp) != 0)

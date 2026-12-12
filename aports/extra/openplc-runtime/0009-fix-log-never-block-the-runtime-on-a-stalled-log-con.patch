@@ -1,0 +1,111 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Aiman Malib <84276911+aimanmalib@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 22:05:39 +0000
+Subject: [PATCH 9/9] fix(log): never block the runtime on a stalled log
+ connection on QNX
+
+After kill -9 of the REST server, QNX io-sock can keep the server's end of
+the runtime's log connection: netstat shows it still connected, its receive
+queue grows to about 8 KB, and no process holds it. The runtime keeps
+writing into it until the buffer is full, and the next blocking write()
+never returns while it holds log_mutex. Every thread that logs then waits on
+that mutex: a program start after the server restart stays TRANSITIONING
+and the command socket stops answering, until the runtime is restarted.
+
+On QNX the logger now sends without blocking, waits at most 250 ms for room,
+and otherwise drops the connection, so the log thread reconnects to the
+current server within a second. Messages written meanwhile go to the
+existing buffer and are sent after the reconnect. Linux is unchanged.
+
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/issues/304
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ core/src/plc_app/utils/log.c | 51 ++++++++++++++++++++++++++++++++++--
+ 1 file changed, 49 insertions(+), 2 deletions(-)
+
+diff --git a/core/src/plc_app/utils/log.c b/core/src/plc_app/utils/log.c
+index 8d99dc6..5b120a5 100644
+--- a/core/src/plc_app/utils/log.c
++++ b/core/src/plc_app/utils/log.c
+@@ -13,6 +13,9 @@
+ #include <string.h>
+ #include <sys/socket.h>
+ #include <sys/un.h>
++#ifdef __QNX__
++#include <poll.h>
++#endif
+ #include <time.h>
+ #include <unistd.h>
+ 
+@@ -79,6 +82,50 @@ void *log_thread_management(void *arg)
+     return NULL;
+ }
+ 
++#ifdef __QNX__
++/* After kill -9 of the REST server, QNX io-sock can keep the server's end of this
++ * connection: netstat shows it still connected and its receive queue grows to about
++ * 8 KB, with no process holding it. A blocking write() then never returns while it
++ * holds log_mutex, and every thread that logs stops with it: the next start stays
++ * TRANSITIONING and the command socket stops answering. Send without blocking, wait at
++ * most LOG_SEND_WAIT_MS for room, and otherwise report a failure so the caller drops
++ * the connection and log_thread_management reconnects to the current server. */
++#define LOG_SEND_WAIT_MS 250
++
++static bool log_send(int fd, const char *buf, size_t len)
++{
++    size_t off = 0;
++    while (off < len)
++    {
++        ssize_t n = send(fd, buf + off, len - off, MSG_DONTWAIT | MSG_NOSIGNAL);
++        if (n > 0)
++        {
++            off += (size_t)n;
++            continue;
++        }
++        if (n < 0 && errno == EINTR)
++        {
++            continue;
++        }
++        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
++        {
++            struct pollfd p = {.fd = fd, .events = POLLOUT};
++            if (poll(&p, 1, LOG_SEND_WAIT_MS) > 0 && (p.revents & POLLOUT))
++            {
++                continue;
++            }
++        }
++        return false;
++    }
++    return true;
++}
++#else
++static bool log_send(int fd, const char *buf, size_t len)
++{
++    return write(fd, buf, len) != -1;
++}
++#endif
++
+ static void store_on_buffer(const char *msg)
+ {
+     strncpy(log_buffer[log_buffer_end], msg, sizeof(log_buffer[log_buffer_end]) - 1);
+@@ -213,7 +260,7 @@ static void log_write(LogLevel level, const char *fmt, va_list args)
+         char *buffered_msg = retrieve_from_buffer();
+         while (buffered_msg != NULL)
+         {
+-            if (write(socket_fd, buffered_msg, strlen(buffered_msg)) == -1)
++            if (!log_send(socket_fd, buffered_msg, strlen(buffered_msg)))
+             {
+                 // On error, close the socket to trigger reconnection
+                 close(socket_fd);
+@@ -228,7 +275,7 @@ static void log_write(LogLevel level, const char *fmt, va_list args)
+         // Send current message
+         if (socket_fd >= 0)
+         {
+-            if (write(socket_fd, log_msg, strlen(log_msg)) == -1)
++            if (!log_send(socket_fd, log_msg, strlen(log_msg)))
+             {
+                 // On error, close the socket to trigger reconnection
+                 close(socket_fd);
+-- 
+2.43.0
+

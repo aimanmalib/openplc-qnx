@@ -3,7 +3,7 @@
 built packages are installed (scripts/qnx-aports.sh). Standard library plus the package
 under test; prints one line per check and exits non-zero on the first failure.
 
-    python3 tests/apk/smoke.py python3-pyserial|python3-dotenv|python3-pymodbus
+    python3 tests/apk/smoke.py python3-pyserial|python3-dotenv|python3-pymodbus|openplc-runtime
 """
 import asyncio
 import os
@@ -80,7 +80,33 @@ def pymodbus():
     ok(f"pymodbus {pymodbus.__version__} TCP server and client wrote and read 2 holding registers")
 
 
-CHECKS = {"python3-pyserial": pyserial, "python3-dotenv": dotenv, "python3-pymodbus": pymodbus}
+def openplc_runtime():
+    prefix = "/usr/lib/openplc-runtime"
+    for rel in ("build/plc_main", "scripts/compile.sh", "webserver/app.py",
+                "core/strucpp_runtime/runtime_v4_entry.cpp", "requirements.txt"):
+        assert os.path.isfile(os.path.join(prefix, rel)), f"{rel} is missing"
+    assert os.access(os.path.join(prefix, "build/plc_main"), os.X_OK), "plc_main is not executable"
+    ok("plc_main, compile.sh, the REST server and the core sources are installed")
+    deps = subprocess.run(["ldd", os.path.join(prefix, "build/plc_main")],
+                          capture_output=True, text=True)
+    assert deps.returncode == 0 and "not found" not in deps.stdout + deps.stderr, deps.stdout + deps.stderr
+    ok(f"ldd resolved the {len(deps.stdout.splitlines())} lines of plc_main's libraries")
+    env = dict(os.environ, PYTHONPATH=os.path.join(prefix, "qnx"))
+    sel = subprocess.run([sys.executable, "-c", "import selectors; print(selectors.DefaultSelector.__name__)"],
+                         check=True, capture_output=True, text=True, env=env).stdout.strip()
+    assert sel == "PollSelector", f"default selector is {sel}"
+    ok("the launcher's PYTHONPATH makes poll the default selector")
+    use = subprocess.run(["openplc-runtime"], capture_output=True, text=True)
+    assert use.returncode == 2 and "setup|run" in use.stderr, (use.returncode, use.stderr)
+    ok("openplc-runtime without a command prints its usage (exit 2)")
+    if os.getuid() != 0:
+        user = subprocess.run(["openplc-runtime", "run"], capture_output=True, text=True)
+        assert user.returncode == 1 and "run as root" in user.stderr, (user.returncode, user.stderr)
+        ok("openplc-runtime run refuses a user other than root (exit 1)")
+
+
+CHECKS = {"python3-pyserial": pyserial, "python3-dotenv": dotenv, "python3-pymodbus": pymodbus,
+          "openplc-runtime": openplc_runtime}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in CHECKS:

@@ -1,4 +1,4 @@
-# aports for QNX 8.0: python3-pyserial, python3-pymodbus
+# aports for QNX 8.0: openplc-runtime, python3-pyserial, python3-pymodbus
 
 Three Python packages the OpenPLC runtime uses (`pyserial>=3.5`, `python-dotenv`, `pymodbus`)
 were not in the QNX apk repositories when I checked (QNX 8.0.5 `core`/`extra` on the target, and
@@ -14,6 +14,27 @@ packages stay on my lab target. Educational prototype, not for controlling real 
 
 How to check them: `scripts/qnx-aports.sh` (one log per package, `results/qnx/apk-<pkgname>.log`)
 and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log`).
+
+## openplc-runtime 4.4.1 (new aport, ADR 0058)
+
+- The OpenPLC Runtime itself: upstream release v4.4.1 (GitHub tag archive) with this repository's
+  10 patches, byte for byte the files in `patches/` (`tests/unit/test_aports.py` checks it). Each
+  patch names its upstream issue or pull request in an `Upstream:` line. The same series built and
+  passed T3 on v4.4.1 on the target (`results/qnx/T3-v4.4.1.md`).
+- `build()` runs upstream's CMake build of `plc_main` in `./build`, where the REST server starts it
+  and where `scripts/compile.sh` builds a program uploaded from the editor. `package()` installs
+  the parts the runtime uses at run time in `/usr/lib/openplc-runtime` (core sources, scripts,
+  REST server, `build/plc_main`), not the tests, docs, Docker and Windows files.
+- Run-time dependencies: the compiler and `bash` (upload compile), `python3-pyserial` and
+  `python3-pymodbus` (the two pull requests above), `python3-psutil`, `openssl`.
+- Flask and the other REST server requirements are not packaged for QNX. `openplc-runtime setup`
+  (`openplc-runtime.sh`) installs the pinned `requirements.txt` with pip into the runtime's own
+  venv, as upstream's `start_openplc.sh` does, makes the Modbus plugins' venvs and writes the HTTPS
+  certificate from a config file (`openssl req -addext` crashes on QNX 8.0). `openplc-runtime run`
+  starts the REST server with poll as Python's default selector (ADR 0054).
+- `options="!check"`: upstream's tests need pytest and the Flask packages.
+- Not opened as a pull request yet: it goes to qnx-ports/aports after the build log and an install
+  on a fresh image pass.
 
 ## What the gate does on the target
 
