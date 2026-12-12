@@ -69,8 +69,8 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | The one-hour codelab: only the owner may write (root refused, `EACCES`), the output goes to its safe state after its writer is killed and stays there until a reset; 6 of 6 run steps checked on the target | `results/qnx/codelab-safe.log:44`, `:45`, `:48` |
 | Lab checker (ADR 0044): `openplc-ctl check tank` drives the inputs through `/dev/openplc`, 9 of 9 steps pass in English and in Malay | `results/qnx/check-tank.log:183`, `:184`, `:201` |
 | The checker does not pass what it is given: a step with a wrong expectation is not passed and shows want and got; the plant simulator writing the level is named, then the check passes once it stops; 14 of 14 checks | `results/qnx/check-tank.log:206`, `:216`, `:231`, `:233` |
-| CPU hog (ADR 0045): one busy process per CPU running at priority 12, above the web server; the web server gives no answer, the tank level stayed in its band, the scan count grows | `results/qnx/beban-cpu.log:31`, `:32`, `:34`, `:37` |
-| Under the hog the watchdog stays armed with no trip; the web server answers again after it; 25 of 25 checks | `results/qnx/beban-cpu.log:39`, `:41`, `:51` |
+| CPU hog (ADR 0045): one busy process per CPU running at priority 12, above the web server; the web server gives no answer, the tank level stayed in its band, the scan count grows | `results/qnx/beban-cpu.log:31`, `:33`, `:35`, `:38` |
+| Under the hog the watchdog stays armed with no trip; the web server answers again after it; 26 of 26 checks | `results/qnx/beban-cpu.log:40`, `:42`, `:54` |
 | The `/dev/openplc` service thread runs at its fixed priority 20, above the hog (it starved at 10) | `results/qnx/beban-cpu.log:21` |
 | Load test (ADR 0050): the CPU hog plus a Modbus and REST flood from uid 1000 at priority 13; the tank level stayed in its band and the watchdog stayed armed with no trip | `results/qnx/beban-trace.log:38`, `:43`, `:61` |
 | The REST server ran through the whole run with the same pid, and slm logged no component terminated by a signal | `results/qnx/beban-trace.log:53`, `:57` |

@@ -1,7 +1,7 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 0878c106585d89f6e20680f380c51b32ad6b0de8
-# utc: 2026-12-11T22:30:30Z
+# repo: ed466cca27aab7d4b70162e0d8e0de183513d7db
+# utc: 2026-12-12T12:21:00Z
 # A CPU hog above the web server; the PLC keeps the tank in its band (ADR 0045). States only, no times.
 # Educational prototype, not for controlling real machinery.
 
@@ -11,27 +11,28 @@
 ==> start at boot: add the slm supervisor block in /usr/etc/startup/post_startup.sh
 ==> done. Next: sudo openplc-ctl start, then open https://<guest>:8443
 stopped
-started (pid 281882656); https://<guest>:8443
+started (pid 168243232); https://<guest>:8443
 
 ## upload the tank program with /dev/openplc on
 status reads all RUNNING: yes
 
 ## before the hog
-INFO REST server pid 281882656 at priority 10; this observer at priority 30; 4 CPU(s)
+INFO REST server pid 168243232 at priority 10; this observer at priority 30; 4 CPU(s)
 PASS plc_main runs the /dev/openplc service thread at its fixed priority 20
 PASS hog priority 12 is above the REST server (10), below the /dev/openplc service (20), the observer and plant (30)
 PASS the REST server answers HTTPS
 PASS watchdog armed
 PASS plant.py --io devfs started (plant: running, io=devfs)
 PASS before the hog: pump seen on and off
-PASS before the hog: level stayed in 200..900 (311..806)
+PASS before the hog: level stayed in 200..900 (308..803)
 PASS before the hog: alarm qx/0.1 stayed 0
 PASS before the hog: plc RUNNING throughout
 ## 4 busy process(es) at priority 12, one per CPU
 PASS 4 hog(s) running at priority 12
+INFO hog pids: 169680936 169680937 169680938 169680940
 PASS the REST server gets no CPU: no HTTPS answer while the hog runs
 PASS under the hog: pump seen on and off
-PASS under the hog: level stayed in 200..900 (304..799)
+PASS under the hog: level stayed in 200..900 (309..796)
 PASS under the hog: alarm qx/0.1 stayed 0
 PASS under the hog: plc RUNNING throughout
 PASS scan cycles counted under the hog (the count grew)
@@ -40,12 +41,14 @@ PASS watchdog stayed armed, no trip under the hog
 ## after the hog
 PASS the REST server answers again
 PASS after the hog: pump seen on and off
-PASS after the hog: level stayed in 200..900 (297..792)
+PASS after the hog: level stayed in 200..900 (318..798)
 PASS after the hog: alarm qx/0.1 stayed 0
 PASS after the hog: plc RUNNING throughout
 PASS watchdog armed, no trip in the whole run
+PASS the REST server ran through the whole run (same pid, no restart)
 PASS plant.py ran through the whole run
 cpu hog: 0 failure(s)
+recorded 40 readings under the hog: results/qnx/hog-record.jsonl
 
 exit=0
-result: 25 of 25 checks passed
+result: 26 of 26 checks passed
