@@ -146,3 +146,26 @@ qnx_install_tank() {
   grep -E "all RUNNING: (yes|no)|FAIL|[Ee]rror" "$work/upload.log" | sed "s/^.*all RUNNING/status reads all RUNNING/" | tail -n 3 || true
   return "$rc"
 }
+
+# qnx_tank_advisor_cmd TAG HOLD_S WEB_PORT ADVISOR_STATE: the target command (for qnx_root) that clears the
+# stop input and runs demo/tank/plant.py and web.py (--io devfs) as root and the advisor as
+# OPENPLC_ADVISOR_ID, rules only, for HOLD_S seconds. Logs: /tmp/TAG-{plant,web,advisor}.log; the advisor's
+# pid: /tmp/TAG-advisor.pid. Used by qnx-video-takes.sh and qnx-demo-record.sh.
+qnx_tank_advisor_cmd() {
+  printf '%s\n' "cd '$OPENPLC_PORT_DIR/demo/tank' && echo 0 > /dev/openplc/ix/0.3 && rm -f '$4' &&
+      { python3 plant.py --io devfs > /tmp/$1-plant.log 2>&1 & p1=\$!;
+        python3 web.py --io devfs --port '$3' > /tmp/$1-web.log 2>&1 & p2=\$!;
+        ( cd ../advisor && exec on -u '$OPENPLC_ADVISOR_ID' python3 advisor.py --mode rule --count 0 ) \\
+          > /tmp/$1-advisor.log 2>&1 & p3=\$!; echo \$p3 > /tmp/$1-advisor.pid;
+        sleep '$2'; kill \$p1 \$p2 \$p3 2>/dev/null; wait; echo 'plant.py, web.py and the advisor stopped'; }"
+}
+
+# qnx_page_up URL: wait up to 30 s for the tank page to answer through the tunnel; non-zero when it does not.
+qnx_page_up() {
+  local _
+  for _ in $(seq 1 30); do
+    curl -fsS -o /dev/null "$1" 2>/dev/null && return 0
+    sleep 1
+  done
+  return 1
+}

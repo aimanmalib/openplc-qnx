@@ -89,20 +89,12 @@ checks=0
   if [ "$rc" = 0 ]; then
     echo
     echo "## plant.py and web.py --io devfs on the target for $HOLD_S s; the advisor as $OPENPLC_ADVISOR_ID"
-    printf '%s\n' "cd '$OPENPLC_PORT_DIR/demo/tank' && echo 0 > /dev/openplc/ix/0.3 && rm -f '$ADVISOR_STATE' &&
-      { python3 plant.py --io devfs > /tmp/video-plant.log 2>&1 & p1=\$!;
-        python3 web.py --io devfs --port '$WEB_PORT' > /tmp/video-web.log 2>&1 & p2=\$!;
-        ( cd ../advisor && exec on -u '$OPENPLC_ADVISOR_ID' python3 advisor.py --mode rule --count 0 ) \
-          > /tmp/video-advisor.log 2>&1 & p3=\$!; echo \$p3 > /tmp/video-advisor.pid;
-        sleep '$HOLD_S'; kill \$p1 \$p2 \$p3 2>/dev/null; wait; echo 'plant.py, web.py and the advisor stopped'; }" \
+    qnx_tank_advisor_cmd video "$HOLD_S" "$WEB_PORT" "$ADVISOR_STATE" \
       | qnx_root > "$work/tank" 2>&1 &
     tank_pid=$!
     lp=QNX_LOCAL_$WEB_PORT
     up=0
-    for _ in $(seq 1 30); do
-      if curl -fsS -o /dev/null "http://127.0.0.1:${!lp}/"; then up=1; break; fi
-      sleep 1
-    done
+    qnx_page_up "http://127.0.0.1:${!lp}/" && up=1
     if [ "$up" = 1 ]; then
       echo "page answers through the tunnel; $SETTLE_S s of pump cycles before the takes"
       sleep "$SETTLE_S"

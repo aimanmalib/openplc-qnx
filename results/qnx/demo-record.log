@@ -1,0 +1,36 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 6f0304438278b119048128f1b624353dfc959e5c (working tree modified)
+# utc: 2026-12-12T15:08:02Z
+# Educational prototype, not for controlling real machinery.
+# Tank page readings for the hosted replay (docs/demo/). Values only, numbered, no clock.
+
+## install the committed tree; restart the runtime; upload the tank program (/dev/openplc mode 0664)
+==> HTTPS certificate
+==> data directories, plugins.conf and control script
+==> start at boot: add the slm supervisor block in /usr/etc/startup/post_startup.sh
+==> done. Next: sudo openplc-ctl start, then open https://<guest>:8443
+running (pid 376635424, supervised by slm /dev/slm-openplc)
+status reads all RUNNING: yes
+
+## plant.py, web.py (root) and the advisor (1101:1101, rules only) on the target
+channel 2: open failed: connect failed: Connection refused
+channel 2: open failed: connect failed: Connection refused
+channel 2: open failed: connect failed: Connection refused
+page answers through the tunnel; 15 s of pump cycles first
+
+## 120 readings, the stop input held from reading 55 to 80
+PASS the page answered 120 of 120 readings
+PASS the PLC read RUNNING in every reading
+PASS the pump ran and stopped on its own outside the stop
+PASS the watchdog read armed and not safe in every reading
+PASS the advisor's sentence is in the recording
+PASS while the stop input was held the pump read off
+recorded 120 readings: 6 of 6 checks passed
+wrote docs/demo/data/normal.jsonl
+plant.py, web.py and the advisor stopped
+
+## leave the runtime restarted with the usual 0660 bundle
+running (pid 377528355, supervised by slm /dev/slm-openplc)
+status reads all RUNNING: yes
+exit=0
