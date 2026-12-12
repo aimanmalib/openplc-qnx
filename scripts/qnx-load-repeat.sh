@@ -6,8 +6,9 @@
 #   scripts/qnx-load-repeat.sh
 #
 # Writes results/qnx/beban-trace-ulang.log (standard header, one PASS/FAIL line per run with its exit
-# status, its own "N of M passed" count and its epoll check line, a count). results/qnx/beban-trace.log
-# keeps the full log of the last run. States and counts only, no times (QDL 4.6(i)).
+# status, its own "N of M passed" count and its epoll check line, a count). Each run writes its full
+# log to a scratch folder, so results/qnx/beban-trace.log stays the one run the docs quote.
+# States and counts only, no times (QDL 4.6(i)).
 # Settings by env: RUNS (default 6); the settings of scripts/qnx-load-trace.sh pass through.
 set -euo pipefail
 # shellcheck source=scripts/lib-qnx.sh
@@ -29,9 +30,9 @@ trap 'rm -rf "$work"' EXIT
   k=1
   while [ "$k" -le "$RUNS" ]; do
     rc=0
-    rm -f "$RESULTS_QNX/beban-trace.log"  # a run that writes no log must not show the last one's count
-    bash "$REPO_ROOT/scripts/qnx-load-trace.sh" > "$work/run$k.out" 2>&1 || rc=$?
-    count=$(sed -n 's/^result: \(.*\)$/\1/p' "$RESULTS_QNX/beban-trace.log" | tail -n 1)
+    mkdir "$work/r$k"  # empty per run: a run that writes no log shows no count
+    RESULTS_QNX=$work/r$k bash "$REPO_ROOT/scripts/qnx-load-trace.sh" > "$work/run$k.out" 2>&1 || rc=$?
+    count=$(sed -n 's/^result: \(.*\)$/\1/p' "$work/r$k/beban-trace.log" 2>/dev/null | tail -n 1)
     ep=$(grep -E '^(PASS|FAIL) (the REST server|could not read|no REST server pid)' "$work/run$k.out" | tail -n 1)
     if [ "$rc" = 0 ] && [ "${ep%% *}" = PASS ]; then st=PASS; else st=FAIL; fi
     echo "$st run $k: exit $rc; ${count:-no result line}; ${ep:-no epoll check line}"

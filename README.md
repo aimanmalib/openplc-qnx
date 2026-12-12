@@ -112,7 +112,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e14"></a>E14 | CPU hog: one busy process per CPU at a priority above the web server; the web server stops answering, the tank stays in its band, the scan count grows and the watchdog never trips; the first run found the `/dev/openplc` service below the hog, now at 20: 25 of 25 checks | [beban-cpu.log](results/qnx/beban-cpu.log) |
 | <a name="e15"></a>E15 | Load with a kernel trace: the CPU hog plus a Modbus and REST flood from an ordinary user above it; the tank stays in its band, the watchdog never trips, and the kernel trace shows the scan task and its heartbeat pulses continuing after every hog was on a CPU: 37 of 37 checks, the REST server holding no epoll ([E17](#e17)) | [beban-trace.md](results/qnx/beban-trace.md), [beban-trace.log](results/qnx/beban-trace.log) |
 | <a name="e16"></a>E16 | One-hour codelab in C: a resource manager refuses root's write (`EACCES`), forces its output off when its writer is killed and refuses `1` until a reset; 6 of 6 run steps checked on the target | [codelab-safe.log](results/qnx/codelab-safe.log) |
-| <a name="e17"></a>E17 | Selectors from 8 threads at once on QNX 8.0, without OpenPLC: opening and closing an epoll in each thread, 6 of 6 runs ended with threads blocked; with poll, as the port now starts the runtime, 9 of 9 runs finished; the load test checks the REST server holds no epoll | [epoll-threads.log](results/qnx/epoll-threads.log), [beban-trace.md](results/qnx/beban-trace.md) |
+| <a name="e17"></a>E17 | Selectors from 8 threads at once on QNX 8.0, without OpenPLC: opening and closing an epoll in each thread, 6 of 6 runs ended with threads blocked; with poll, as the port now starts the runtime, 9 of 9 runs finished; the load test checks the REST server holds no epoll, and a control shows the check sees one epoll and no poll; 6 of 6 load runs in a row passed 37 of 37 | [epoll-threads.log](results/qnx/epoll-threads.log), [beban-trace.md](results/qnx/beban-trace.md), [beban-trace-ulang.log](results/qnx/beban-trace-ulang.log) |
 
 ## Why QNX for a PLC
 
@@ -357,8 +357,9 @@ landed first.
 - The QNX licence used is non-commercial.
 - Without root, `on` stays as a root parent that only waits for the server. The service user owns the install
   directory and `core/` (not their files), because an upload recreates `core/generated` (ADR 0035).
-- QNX 8.0's epoll crashes the process or leaves threads blocked when several threads use it at once
-  ([E17](#e17)). It was the REST server's signal 11 under the load test: Werkzeug opens one per request.
+- QNX 8.0's epoll leaves threads blocked for good when several threads open and close it at once
+  ([E17](#e17)). Werkzeug opens one per request: under the load test the blocked threads piled up in
+  the REST server, the VM ran out of memory and the server died with signal 11 (ADR 0050, ADR 0054).
   The port makes poll Python's default selector on QNX (ADR 0054); code that asks for epoll by name
   still meets the defect.
 - Educational prototype, not for controlling real machinery.

@@ -25,15 +25,17 @@ All on the QSTI (QNX 8.0, x86_64), Python 3.14 of the runtime's venv. Counts onl
    creates `selectors.DefaultSelector()` to drain the request socket, in the request's own thread.
    On QNX, Python's default selector is `EpollSelector`.
 4. **The defect without OpenPLC.** `port/qnx/tests/epoll_threads.py`: threads that each open an
-   epoll, register a socket and close it. On the QSTI, with two or more threads, the first
-   exploratory runs ended with threads blocked for good or with the process killed by `SIGSEGV` or
-   `SIGABRT`; one thread had no problem. The same script on Linux: every run finished. With
-   `selectors.PollSelector` on the QSTI: every run finished, 64 threads included.
-   `scripts/qnx-epoll-threads.sh` records it in `results/qnx/epoll-threads.log`: 6 of 6 runs that
-   open and close an epoll in each thread ended with threads blocked; the 3 runs that keep one epoll
-   per thread finished; 9 of 9 poll runs finished, the default selector with `port/qnx/python` included.
+   epoll, register a socket and close it. `scripts/qnx-epoll-threads.sh` records it on the QSTI in
+   `results/qnx/epoll-threads.log`: 6 of 6 runs that open and close an epoll in each of 8 threads
+   ended with threads blocked; the 3 runs that keep one epoll per thread finished; 9 of 9 poll runs
+   finished, the default selector with `port/qnx/python` included. No recorded run ended with a
+   signal (`SIGSEGV 0, SIGABRT 0` in every case). The same script on Linux: every run finished.
+   The same log holds the control for the load test's check: a Python holding one epoll shows one
+   connection to itself in `pidin fds`, a Python holding a poll object shows none.
 5. **The signal 11 in slm's log.** slm watches `on`, the root parent that waits for the non-root
-   server (ADR 0035); the server is the process that ran the epoll code.
+   server (ADR 0035); the server is the process that ran the epoll code. The signal itself was seen
+   only under the load test, after the blocked threads had run the VM out of memory (ADR 0050); the
+   repro without OpenPLC shows the blocked threads, not a signal.
 
 ## Decision
 
@@ -48,13 +50,14 @@ All on the QSTI (QNX 8.0, x86_64), Python 3.14 of the runtime's venv. Counts onl
   `OPENPLC_CORE_LIMIT` sets the core file limit (default 0 as slm gives it, because a core file holds
   password hashes; raise it on a lab target only).
 - `scripts/qnx-load-trace.sh` adds a check: the REST server holds no epoll instance (no connection
-  of the process to itself in `pidin fds`).
+  of the process to itself in `pidin fds`). `scripts/pidin_fds.py` counts them and fails closed:
+  pidin output with no block for the server's pid is a FAIL, never a count of 0.
 - The fix sits in the port, not in an upstream patch: upstream runs on Linux, where epoll is fine.
   The defect belongs to QNX's epoll; reporting it to the QNX Python port is a separate step.
 
 ## Consequences
 
-- With the fix, the load test of ADR 0050 passed 37 of 37 checks in 6 of 6 runs on the lab VM: no thread blocked on the epoll channel, no signal in slm's log, free memory the same at the start and the end.
+- With the fix, the load test of ADR 0050 passed 37 of 37 checks in 6 of 6 runs in a row on the lab VM, each with the fail-closed epoll check (`scripts/qnx-load-repeat.sh`, `results/qnx/beban-trace-ulang.log`, one line per run; `results/qnx/beban-trace.log` is the full log of one run): no thread blocked on the epoll channel, no signal in slm's log. Without the fix the crash came in 2 of 8 runs, so 6 clean runs make it unlikely but do not prove it gone; the epoll check names the cause directly in every run.
 - A Python plugin that creates `select.epoll` by name still meets the defect. None of the runtime's
   plugins in v4.4.0 does.
 - Selectors with very many file descriptors are slower with poll than with epoll. The runtime's
