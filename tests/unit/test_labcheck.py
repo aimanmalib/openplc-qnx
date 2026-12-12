@@ -82,12 +82,22 @@ class FakePlc:
         self.thread.join()
 
 
-def quick_lab():
+# Tests that expect a FAIL wait out the whole settle time, so it is short. Tests that expect every step to
+# pass leave the wait as soon as the outputs match; their settle time only has to outlast a starved fake
+# PLC thread on a busy host (1 s did not: test_malay_words failed once under the gate's load, 12 Dec).
+PASSING_SETTLE_S = 20
+
+
+def quick_lab(settle_s=1):
     lab = labcheck.load_lab(LAB)
     lab = copy.deepcopy(lab)
-    lab["check"]["settle_s"] = 1
+    lab["check"]["settle_s"] = settle_s
     lab["check"]["poll_s"] = 0.005
     return lab
+
+
+def passing_lab():
+    return quick_lab(PASSING_SETTLE_S)
 
 
 def run_checker(root, lang="en", lab=None):
@@ -171,7 +181,7 @@ class AgainstFakePlc(unittest.TestCase):
 
     def test_right_program_passes_every_step_and_inputs_are_put_back(self):
         with FakePlc(self.root):
-            rc, out = run_checker(self.root)
+            rc, out = run_checker(self.root, lab=passing_lab())
         self.assertEqual(rc, 0, out)
         self.assertEqual(out.count("\nPASS step "), self.steps, out)
         self.assertNotIn("FAIL", out)
@@ -181,7 +191,7 @@ class AgainstFakePlc(unittest.TestCase):
 
     def test_malay_words(self):
         with FakePlc(self.root):
-            rc, out = run_checker(self.root, "ms")
+            rc, out = run_checker(self.root, "ms", lab=passing_lab())
         self.assertEqual(rc, 0, out)
         self.assertEqual(out.count("\nLULUS langkah "), self.steps, out)
         self.assertIn(f"{self.steps} daripada {self.steps} langkah lulus", out)
@@ -220,7 +230,7 @@ class AgainstFakePlc(unittest.TestCase):
 
     def test_no_timing_figures_printed(self):
         with FakePlc(self.root):
-            _, out = run_checker(self.root)
+            _, out = run_checker(self.root, lab=passing_lab())
         self.assertNotRegex(out, r"\d\s*(ms|µs|us|s)\b")
 
 
