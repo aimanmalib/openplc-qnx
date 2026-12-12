@@ -50,9 +50,14 @@ QNX already runs controllers that must not stop, and it keeps each part in its o
 server and the advisor run as other users. They can read the PLC state. They cannot write its outputs. I tested what
 that gives you on the QNX target:
 
+- I ran 4 CPU hogs at priority 12, above the REST server (10) and below the PLC's `/dev/openplc` thread (20). The REST
+  server stopped answering. The PLC's scan task was put on a CPU 3999 times, the watchdog never tripped, and the tank
+  level stayed between 301 and 782, inside its 200 to 900 limits.
 - I killed the REST server with kill -9. The PLC kept running and the end-to-end test still passed 21 of 21.
 - Other users tried 34 attacks on the PLC, including a user with the service's own abilities. QNX refused all 34.
 - When the scan stops, a watchdog moves the outputs to a safe state. 17 of 17 checks pass.
+
+These counts are for my own code on an emulated CPU.
 
 The first users I have in mind are students. In June 2026 BlackBerry and UKM announced that UKM is the first
 university in ASEAN to bring QNX Everywhere into its curriculum, as an elective
@@ -67,8 +72,7 @@ Editor is uploaded over the REST API and compiled on the target with QNX's own c
 Modbus TCP and debug WebSocket run on QNX.
 
 My plugin `qnx_resmgr` is a QNX resource manager that serves the PLC's inputs and outputs as files under
-`/dev/openplc`. `echo 450 > /dev/openplc/iw/0` sets the tank level; writes to outputs fail with `EACCES`. An advisor
-process reads those files and explains the tank in English and Malay.
+`/dev/openplc`. `echo 450 > /dev/openplc/iw/0` sets the tank level; writes to outputs fail with `EACCES`.
 
 ## How I built it
 
@@ -97,35 +101,18 @@ failures also fail on upstream Linux. 8 of 11 OpenPLC programs from other people
 
 ## Upstream
 
-Each patch now has an upstream issue or pull request, and its header names it.
-
-- Autonomy-Logic/openplc-runtime: issues #298 to #305 report the problems nobody had filed yet. Zen-cronic opened
-  fixes for two of the same problems during the hackathon (#288 and #293). I link to those instead of filing
-  duplicates.
-- qnx-ports/aports: pull requests #983 (python3-pyserial) and #984 (python3-pymodbus). The runtime's Modbus plugin
-  needs both, and neither package was there for QNX.
-- Also open: qnx-ports/psutil#2, qnx/qnx-agent-skills#6 and issue qnx-ports/aports#985.
-
-When a release includes a fix, the matching patch is deleted here.
+Each patch names its upstream issue or pull request: openplc-runtime #298 to #305, and qnx-ports/aports #983 and #984
+for two Python packages the Modbus plugin needs. When a release includes a fix, the matching patch is deleted here.
 
 ## Challenges I ran into
 
 QSTI refuses root SSH logins and has no OpenRC, so everything runs as `qnxuser` with `sudo` under `slm`. The image's
 psutil broke the REST server's process checks, and QNX refuses `SCHED_OTHER` at priority 0.
 
-## What I learned
-
-A resource manager is a short path from a PLC's memory to every other program on the system.
-
-## What's next
-
-I want the open pull requests merged. After that, a board that QNX supports, with real
-inputs and outputs.
-
 ## Limitations
 
 - Tested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.
-- No timing numbers: the QNX non-commercial licence doesn't allow publishing them.
+- No comparison with other operating systems and no numbers about QNX itself.
 - OPC UA, S7comm and EtherCAT are off.
 - Educational prototype, not for controlling real machinery.
 
@@ -136,10 +123,12 @@ inputs and outputs.
 **Design.** One installer, one settings file, and a tank page that shows the PLC's state.
 
 **Potential Impact.** A PLC lab with no hardware for QNX courses like UKM's, in English and Malay, and an upstream
-issue or pull request for every port patch.
+issue or pull request for every port patch. The hog test above is why a PLC belongs on a real-time OS.
 
-**Innovation.** PLC I/O as files under `/dev/openplc` on a fixed-priority channel (`_NTO_CHF_FIXED_PRIORITY`), `slm`
-start and restart, a service without root under `on -u` with four abilities, and `ThreadCtl` run masks for PLC threads.
+**Innovation & AI Creativity.** PLC I/O as files under `/dev/openplc` on a fixed-priority channel (`_NTO_CHF_FIXED_PRIORITY`), `slm`
+start and restart, a service without root under `on -u` with four abilities, and `ThreadCtl` run masks for PLC threads. The AI part stays outside
+the control loop: the advisor is a separate process under its own user. It explains the tank in English and Malay,
+cannot write an output, and the PLC never waits for it.
 <!-- huraian akhir -->
 
 ## Built with

@@ -54,7 +54,7 @@
       "id": "devfs",
       "jenis": "biasa",
       "tajuk": "PLC inputs and outputs as QNX files",
-      "kriteria": "Innovation",
+      "kriteria": "Innovation & AI Creativity",
       "lead": "The qnx_resmgr plugin is a QNX resource manager inside the runtime. Any program, even a shell script, can be a sensor.",
       "poin": [
         "resmgr_attach with io_read and io_write handlers serves status, ix, qx, iw and qw.",
@@ -125,7 +125,7 @@
       "kriteria": "Potential Impact",
       "lead": "Lecturers and students in QNX courses, and OpenPLC users who want their programs on QNX.",
       "poin": [
-        "UKM is the first university in ASEAN to bring QNX Everywhere into its curriculum, as an elective for Industry 5.0. A course like that needs a PLC to practise on.",
+        "UKM is the first university in ASEAN to bring QNX Everywhere into its curriculum, as an elective. A course like that needs a PLC to practise on.",
         "No lab hardware: QNX in QEMU on a laptop, and a codelab in English and in Bahasa Melayu.",
         "OpenPLC users: an Editor program uploads over the same REST API and is compiled on the QNX target, where slm restarts the runtime.",
         "Open upstream pull requests: qnx-ports/aports#983 (pyserial, with a QNX list_ports patch), qnx-ports/aports#984 (pymodbus), qnx-ports/psutil#2 (process fixes for QNX 8.0) and qnx/qnx-agent-skills#6 (resource manager skill). Issue: qnx-ports/aports#985 (openssl -addext crash)."
@@ -136,7 +136,7 @@
       "id": "qnx",
       "jenis": "biasa",
       "tajuk": "QNX-specific",
-      "kriteria": "Innovation",
+      "kriteria": "Innovation & AI Creativity",
       "lead": "The port uses what QNX offers, not a Linux copy. Each mechanism lives in a file you can read.",
       "poin": [
         "Resource manager: PLC I/O as files under /dev/openplc, served on a fixed-priority channel (_NTO_CHF_FIXED_PRIORITY). plugins/qnx_resmgr/qnx_resmgr_dev.c",

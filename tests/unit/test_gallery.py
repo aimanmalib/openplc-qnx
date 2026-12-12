@@ -194,7 +194,7 @@ class CommittedDeck(unittest.TestCase):
         k = json.loads((ROOT / "deck" / "kandungan.json").read_text(encoding="utf-8"))
         self.assertLessEqual(len(k["slaid"]), 12)
         criteria = {s.get("kriteria") for s in k["slaid"]}
-        for name in ("Technological Implementation", "Design", "Potential Impact", "Innovation"):
+        for name in ("Technological Implementation", "Design", "Potential Impact", "Innovation & AI Creativity"):
             self.assertIn(name, criteria)
         text = json.dumps(k)
         self.assertIn("not for controlling real machinery", text)

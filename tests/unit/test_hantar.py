@@ -66,18 +66,37 @@ class FormText(unittest.TestCase):
 
     def test_description_has_the_devpost_and_required_sections(self):
         headings = re.findall(r"^## (.+)$", self.desc, re.M)
+        # ADR 0055: "What I learned" and "What's next" made room for the CPU hog run (the 900-word limit).
         for h in ("Who it is for", "What it does", "How I built it", "Evidence of QNX use", "Challenges I ran into",
-                  "What I learned", "What's next", "Limitations"):
+                  "Tested on the target", "Upstream", "Limitations"):
             self.assertIn(h, headings)
         # ADR 0026: the text follows the event rules, which ask for no section on tools.
         self.assertNotIn("Use of AI tools", headings)
-        innovation = self.desc.split("**Innovation.**", 1)[1]
+        innovation = self.desc.split("**Innovation & AI Creativity.**", 1)[1]
         for mechanism in ("/dev/openplc", "_NTO_CHF_FIXED_PRIORITY", "slm", "on -u", "ThreadCtl"):
             self.assertIn(mechanism, innovation)
-        for c in ("Technological Implementation", "Design", "Potential Impact", "Innovation"):
+        for c in ("Technological Implementation", "Design", "Potential Impact", "Innovation & AI Creativity"):
             self.assertIn(f"**{c}.**", self.desc)
-        # ADR 0028: the description names no tools and uses the short label for the fourth criterion.
-        self.assertIsNone(re.search(r"\bAI\b", self.desc))
+        # ADR 0055 (revises ADR 0028): the fourth criterion uses its full official name, and "AI" appears only
+        # under it, about the advisor, a product feature outside the control loop. No tool is named.
+        before = self.desc.split("**Innovation & AI Creativity.**", 1)[0]
+        self.assertIsNone(re.search(r"\bAI\b", before))
+        self.assertIn("advisor", innovation)
+        self.assertIn("outside", innovation)
+        self.assertIn("cannot write an output", innovation)
+
+    def test_hog_run_numbers_come_from_the_load_log(self):
+        # ADR 0055: each number in the hog bullet is a line in results/qnx/beban-trace.log.
+        log = (REPO / "results" / "qnx" / "beban-trace.log").read_text()
+        bullet = next(l for l in self.desc.split("\n- ") if l.startswith("I ran") and "CPU hogs" in l)
+        hogs, prio = re.search(r"I ran (\d+) CPU hogs at priority (\d+)", bullet).groups()
+        self.assertIn(f"PASS {hogs} hog(s) running at priority {prio}", log)
+        rest, dev = re.search(r"REST server \((\d+)\) and below the PLC's `/dev/openplc` thread \((\d+)\)", bullet).groups()
+        self.assertIn(f"above the REST server ({rest}), below the /dev/openplc service ({dev})", log)
+        runs = re.search(r"put on a CPU (\d+) times", bullet).group(1)
+        self.assertIn(f"scan task TASK0 was put on a CPU {runs} times under load", log)
+        lo, hi, a, b = re.search(r"between (\d+) and (\d+), inside its (\d+) to (\d+) limits", " ".join(bullet.split())).groups()
+        self.assertIn(f"PASS under the hog: level stayed in {a}..{b} ({lo}..{hi})", log)
 
     def test_other_qnx_ports_are_credited_in_the_readme_and_the_description(self):
         readme = (REPO / "README.md").read_text()

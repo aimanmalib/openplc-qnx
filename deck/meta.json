@@ -27,7 +27,7 @@
   "links": []
  },
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nInnovation\nPLC inputs and outputs as QNX files\n\nThe qnx_resmgr plugin is a QNX resource manager inside the runtime. Any program, even a shell script, can be a sensor.\n\nresmgr_attach with io_read and io_write handlers serves status, ix, qx, iw and qw.\nIts channel uses a fixed priority, so a busy client cannot raise the service thread above the PLC threads.\nBad paths, values and writes to outputs each get their own error code.\nCommands from the codelab, output from the fresh image run",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nInnovation & AI Creativity\nPLC inputs and outputs as QNX files\n\nThe qnx_resmgr plugin is a QNX resource manager inside the runtime. Any program, even a shell script, can be a sensor.\n\nresmgr_attach with io_read and io_write handlers serves status, ix, qx, iw and qw.\nIts channel uses a fixed priority, so a busy client cannot raise the service thread above the PLC threads.\nBad paths, values and writes to outputs each get their own error code.\nCommands from the codelab, output from the fresh image run",
   "links": []
  },
  {
@@ -47,7 +47,7 @@
   "links": []
  },
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nPotential Impact\nWho it helps\n\nLecturers and students in QNX courses, and OpenPLC users who want their programs on QNX.\n\nUKM is the first university in ASEAN to bring QNX Everywhere into its curriculum, as an elective for Industry 5.0. A course like that needs a PLC to practise on.\nNo lab hardware: QNX in QEMU on a laptop, and a codelab in English and in Bahasa Melayu.\nOpenPLC users: an Editor program uploads over the same REST API and is compiled on the QNX target, where slm restarts the runtime.\nOpen upstream pull requests: qnx-ports/aports#983 (pyserial, with a QNX list_ports patch), qnx-ports/aports#984 (pymodbus), qnx-ports/psutil#2 (process fixes for QNX 8.0) and qnx/qnx-agent-skills#6 (resource manager skill). Issue: qnx-ports/aports#985 (openssl -addext crash).\n\nSource: BlackBerry and UKM press release, 11 June 2026: https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nPotential Impact\nWho it helps\n\nLecturers and students in QNX courses, and OpenPLC users who want their programs on QNX.\n\nUKM is the first university in ASEAN to bring QNX Everywhere into its curriculum, as an elective. A course like that needs a PLC to practise on.\nNo lab hardware: QNX in QEMU on a laptop, and a codelab in English and in Bahasa Melayu.\nOpenPLC users: an Editor program uploads over the same REST API and is compiled on the QNX target, where slm restarts the runtime.\nOpen upstream pull requests: qnx-ports/aports#983 (pyserial, with a QNX list_ports patch), qnx-ports/aports#984 (pymodbus), qnx-ports/psutil#2 (process fixes for QNX 8.0) and qnx/qnx-agent-skills#6 (resource manager skill). Issue: qnx-ports/aports#985 (openssl -addext crash).\n\nSource: BlackBerry and UKM press release, 11 June 2026: https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere",
   "links": [
    {
     "href": "https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere",
@@ -59,7 +59,7 @@
   ]
  },
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nInnovation\nQNX-specific\n\nThe port uses what QNX offers, not a Linux copy. Each mechanism lives in a file you can read.\n\nResource manager: PLC I/O as files under /dev/openplc, served on a fixed-priority channel (_NTO_CHF_FIXED_PRIORITY). plugins/qnx_resmgr/qnx_resmgr_dev.c\nslm starts the runtime at boot and restarts the REST server after a crash. port/qnx/install-qnx.sh\nAbilities: started with on -u and four abilities, the runtime needs no root process (six cases tested). scripts/qnx-nonroot.sh\nA QNX branch pins PLC task threads with ThreadCtl run masks, tested on its own. patches/0008",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nInnovation & AI Creativity\nQNX-specific\n\nThe port uses what QNX offers, not a Linux copy. Each mechanism lives in a file you can read.\n\nResource manager: PLC I/O as files under /dev/openplc, served on a fixed-priority channel (_NTO_CHF_FIXED_PRIORITY). plugins/qnx_resmgr/qnx_resmgr_dev.c\nslm starts the runtime at boot and restarts the REST server after a crash. port/qnx/install-qnx.sh\nAbilities: started with on -u and four abilities, the runtime needs no root process (six cases tested). scripts/qnx-nonroot.sh\nA QNX branch pins PLC task threads with ThreadCtl run masks, tested on its own. patches/0008",
   "links": []
  },
  {
