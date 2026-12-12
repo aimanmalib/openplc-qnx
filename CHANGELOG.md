@@ -7,6 +7,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Pages landing page with counts read from `results/`, a share card, and the tank page as a static replay of readings recorded on the QNX target (`docs/demo/`, ADR 0059).
+
 - `demo/tank/tests/scan_stats.py` (ADR 0050, L3): the load test counts late scans before and under the 4 CPU hogs from
   the runtime's own scan counter and prints `late scans: N of M` (`results/qnx/beban-trace.log`: 0 of 1624, 0 of 5398;
   38 of 38 checks).

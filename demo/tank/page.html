@@ -148,6 +148,26 @@
     .level-figure output { font-size: clamp(2.5rem, 13vw, 3.5rem); }
     .trend { margin-bottom: 0; }
   }
+  /* Hosted replay only (docs/demo/, ADR 0059): the bar is hidden on the live page. */
+  .replay { width: 100%; max-width: 1040px; margin: var(--s5) auto 0; padding: 0 var(--s5); }
+  .replay-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3) var(--s5); align-items: center;
+    padding: var(--s4) var(--s5); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+  .replay h2 { font-size: 1rem; margin: 0; font-weight: 650; }
+  .replay p { margin: var(--s1) 0 0; color: var(--quiet); max-width: 72ch; font-size: .9375rem; }
+  .replay-controls { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: flex-end; }
+  .replay-pick { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .replay button { font: inherit; font-size: .875rem; font-weight: 600; padding: var(--s2) var(--s3); min-height: 44px;
+    border: 0; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .replay-pick button + button { border-left: 1px solid var(--rule); }
+  .replay-pick button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .replay-play { border: 1px solid var(--rule) !important; border-radius: 6px; min-width: 88px; }
+  .replay button:disabled { color: var(--quiet); cursor: default; }
+  .replay[hidden] { display: none; }
+  @media (max-width: 700px) {
+    .replay { padding: 0 var(--s4); }
+    .replay-in { grid-template-columns: minmax(0, 1fr); padding: var(--s4); }
+    .replay-controls { justify-content: flex-start; }
+  }
   @media (max-width: 420px) {
     .alarms li { grid-template-columns: 16px minmax(0, 1fr); }
     .alarms button { grid-column: 2; justify-self: start; margin-top: var(--s2); }
@@ -165,6 +185,22 @@
     <button type="button" data-lang="ms" lang="ms">BM</button>
   </div>
 </header>
+<section class="replay" id="replay" aria-labelledby="replay-heading" hidden>
+  <div class="replay-in">
+    <div>
+      <h2 id="replay-heading" data-t="replay_heading"></h2>
+      <p data-t="replay_intro"></p>
+      <p id="replay-note" role="status"></p>
+    </div>
+    <div class="replay-controls">
+      <div class="replay-pick" role="group" data-t-label="replay_choose">
+        <button type="button" data-recording="normal" data-t="replay_normal"></button>
+        <button type="button" data-recording="hog" data-t="replay_hog"></button>
+      </div>
+      <button type="button" class="replay-play" id="replay-play" disabled></button>
+    </div>
+  </div>
+</section>
 <main>
   <section class="vessel" aria-labelledby="level-label" data-view="2d">
     <div class="view-switch" id="view-switch" role="group" data-t-label="view_switch" hidden>
@@ -237,6 +273,7 @@ const TANK = { top: 27, bottom: 377 };
 let lang = localStorage.getItem("tank-lang") || CONFIG.default_lang;
 if (!TEKS[lang]) lang = CONFIG.default_lang;
 let state = {}, stopFailed = false;
+const SOURCE = window.TANK_SOURCE || null;  // the hosted replay (replay.js); null = the live /api/tank
 const trend = [];        // [time in ms, level or null], the last CONFIG.trend_s seconds
 const alarms = new Map(); // key -> {active, acked}; acknowledgement lives in this page only
 let alarmsDrawn = "";
@@ -375,7 +412,7 @@ function renderWatchdog(wd) {
   const known = { armed: "wd_armed", waiting: "wd_waiting", idle: "wd_idle", off: "wd_none" };  // off = it exited
   row.dataset.on = String(Boolean(wd) && wd.state === "armed");
   row.classList.toggle("is-alarm", tripped);
-  $("wd-text").textContent = t(!wd ? "wd_none" : tripped ? "wd_tripped" : known[wd.state] || "unknown");
+  $("wd-text").textContent = t(wd === undefined ? "not_recorded" : !wd ? "wd_none" : tripped ? "wd_tripped" : known[wd.state] || "unknown");
 }
 
 function applyLang() {
@@ -391,6 +428,7 @@ function applyLang() {
   drawMarks();
   drawTrendMarks();
   render();
+  document.dispatchEvent(new Event("tank:lang"));
 }
 
 function setRow(row, on, text, alarm) {
@@ -422,12 +460,14 @@ function render() {
   $("stop-notice").hidden = !held && !stopFailed;
   $("stop-notice").textContent = stopFailed ? t("stop_failed") : t("stop_held");
   renderWatchdog(s.watchdog);
+  if (SOURCE) btn.disabled = true;  // a recording cannot be changed
   renderAlarms();
   drawTrend();
   renderAdvisor(s.advisor);
   const unacked = [...alarms].filter(([, rec]) => !rec.acked).map(([key]) => key);
   document.dispatchEvent(new CustomEvent("tank:render", { detail: { state: s, lang, unacked } }));
-  if (s.at) $("updated").textContent = t("updated", { time: s.at.toLocaleTimeString(lang === "ms" ? "ms-MY" : "en-GB") });
+  if (s.reading) $("updated").textContent = t("replay_reading", s.reading);
+  else if (s.at) $("updated").textContent = t("updated", { time: s.at.toLocaleTimeString(lang === "ms" ? "ms-MY" : "en-GB") });
 }
 
 function renderAdvisor(a) {
@@ -435,13 +475,19 @@ function renderAdvisor(a) {
   const tone = !said ? "off" : CONFIG.advisor.alarm.includes(a.key) ? "alarm"
     : CONFIG.advisor.check.includes(a.key) ? "check" : "normal";
   $("advice").dataset.tone = tone;
-  $("advice").textContent = said || t("advisor_off");
+  $("advice").textContent = said || t(a === undefined ? "not_recorded" : "advisor_off");
   $("advice-source").hidden = !said;
   $("advice-source").textContent = said ? t(a.source && a.source[lang] === "model" ? "advisor_source_model" : "advisor_source_rule")
-    + ". " + t("advisor_age", { age: a.age_s }) : "";
+    + (typeof a.age_s === "number" ? ". " + t("advisor_age", { age: a.age_s }) : "") : "";
 }
 
 async function poll() {
+  if (SOURCE) {  // replay: one recorded reading per step; null while paused or loading
+    const s = SOURCE.read();
+    if (s) { state = s; sample(state); render(); }
+    setTimeout(poll, SOURCE.every_ms);
+    return;
+  }
   try {
     const r = await fetch("/api/tank", { cache: "no-store" });
     state = Object.assign(await r.json(), { at: new Date() });
@@ -468,7 +514,9 @@ $("stop-btn").addEventListener("click", async () => {
 document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
   lang = b.dataset.lang; localStorage.setItem("tank-lang", lang); applyLang();
 }));
-window.TANK_PAGE = { config: CONFIG, t, rerender: () => render() };  // read by hmi3d.js (the 3D view)
+// read by hmi3d.js (the 3D view) and replay.js (reset when another recording is picked)
+window.TANK_PAGE = { config: CONFIG, t, rerender: () => render(),
+  reset: () => { trend.length = 0; alarms.clear(); state = {}; render(); } };
 applyLang();
 poll();
 </script>

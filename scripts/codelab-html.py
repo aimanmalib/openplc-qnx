@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Turn the codelab pages (Markdown in the qnx/codelabs format) into static HTML for GitHub Pages.
 
-    codelab-html.py                 write every page listed in codelab/site/site.json + docs/index.html
+    codelab-html.py                 write every page listed in codelab/site/site.json (docs/index.html: scripts/landing.py)
     codelab-html.py --check         exit 1 when a written page differs from what the sources give
 
 Words, links and page paths live in codelab/site/site.json, the look in codelab/site/codelab.css.
@@ -267,29 +267,8 @@ def render_page(page, site, out_path, other_exists):
             f"{SCRIPT}\n</body>\n</html>\n")
 
 
-def render_index(site, written):
-    out_path = ROOT / "docs" / "index.html"
-    idx = site["index"]
-    items = []
-    for page in site["pages"]:
-        if page["output"] not in written:
-            continue
-        meta, title, _ = parse((ROOT / page["source"]).read_text())
-        href = os.path.relpath(ROOT / page["output"], out_path.parent).replace(os.sep, "/")
-        items.append(f'<li lang="{page["lang"]}"><a href="{href}">{inline(title)}</a>'
-                     f'<p>{inline(meta.get("summary", ""))}</p></li>')
-    return (head("en", idx["title"], idx["intro"], css_for(out_path)) +
-            f'<body>\n<header class="top"><span class="mark">{html.escape(site["project"])}</span>'
-            f'<nav><a href="{html.escape(site["repo_url"])}">{html.escape(site["labels"]["en"]["source"])}</a></nav></header>\n'
-            f'<div class="page single"><div class="title"><h1>{html.escape(idx["title"])}</h1>\n'
-            f'<p class="summary">{html.escape(idx["intro"])}</p>\n'
-            f'<p class="warn">{html.escape(site["disclaimer"]["en"])}</p></div>\n'
-            f'<main><h2>{html.escape(idx["codelabs_heading"])}</h2>\n<ul class="labs">{"".join(items)}</ul></main></div>\n'
-            f'<footer class="foot"><div class="foot-in"><p>{html.escape(site["labels"]["en"]["built_for"])}</p></div></footer>\n</body>\n</html>\n')
-
-
 def build(site):
-    """Return {output path relative to ROOT: html} for every page whose source exists, plus docs/index.html."""
+    """Return {output path relative to ROOT: html} for every page whose source exists (docs/index.html: scripts/landing.py)."""
     present = {p["output"] for p in site["pages"] if (ROOT / p["source"]).is_file()}
     pages = {}
     for page in site["pages"]:
@@ -297,7 +276,6 @@ def build(site):
             print(f"skip {page['source']}: not written yet", file=sys.stderr)
             continue
         pages[page["output"]] = render_page(page, site, ROOT / page["output"], page["other"] in present)
-    pages["docs/index.html"] = render_index(site, present)
     return pages
 
 

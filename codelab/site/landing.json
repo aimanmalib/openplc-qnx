@@ -1,0 +1,41 @@
+{
+  "_note": "Words, links and proof rows of the landing page docs/index.html (scripts/landing.py, ADR 0059). Change text here, then run the script again. Each proof row reads its number from the named results file with the pattern; the page never carries a number typed here.",
+  "site_url": "https://aimanmalib.github.io/openplc-qnx/",
+  "title": "OpenPLC on QNX 8.0",
+  "headline": "An open-source PLC, running natively on QNX 8.0",
+  "lede": "I ported OpenPLC Runtime v4 to QNX 8.0. It builds on the target with QNX's own clang, and a small resource manager shows the PLC's inputs and outputs as files under /dev/openplc.",
+  "description": "OpenPLC Runtime v4 ported to QNX 8.0: built on the target, PLC inputs and outputs as files under /dev/openplc, a recorded tank demo and two codelabs in English and Malay.",
+  "replay_link": "Watch the recorded run",
+  "video_link": "Video, {seconds} s",
+  "shot_alt": "The tank demo page served by the QNX target, in its 3D view: a pump, a tank with its level, and the PLC's readouts",
+  "shot_caption": "The tank page, served by the QNX target. The replay plays readings recorded there.",
+  "nav": {"replay": "Replay", "codelab": "Codelab", "source": "Source"},
+  "proof_heading": "Tested on the QNX target",
+  "proof_intro": "Each line is a test I ran on QNX 8.0 in QEMU. The count comes from its log.",
+  "proof_columns": ["Test", "Result", "Log"],
+  "proof": [
+    {"test": "End-to-end: upload the tank program, run it, read and write through /dev/openplc",
+     "file": "results/qnx/T3.md", "pattern": "(\\d+) of (\\d+) steps passed", "result": "{0} of {1} steps passed"},
+    {"test": "Attacks on the PLC by other local users, including one with the service's own abilities",
+     "file": "results/qnx/serangan.md", "pattern": "(\\d+) of (\\d+) attacks refused", "result": "{0} of {1} refused"},
+    {"test": "Heartbeat watchdog: a frozen PLC core gets safe outputs and a restart",
+     "file": "results/qnx/watchdog.log", "pattern": "result: (\\d+) of (\\d+) checks passed", "result": "{0} of {1} checks passed"},
+    {"test": "CPU hogs above the web server, with a kernel trace: the runtime's own scan counter",
+     "file": "results/qnx/beban-trace.md", "pattern": "under the hog: late scans: (\\d+) of (\\d+)", "result": "{0} of {1} scans late"}
+  ],
+  "who_heading": "Who it is for",
+  "who": [
+    {"name": "Students and teachers", "text": "A PLC lab with no hardware, for QNX courses, in English and Malay. Two codelabs take you from a fresh QNX image to a running tank."},
+    {"name": "QNX developers", "text": "A real control program to read: a resource manager at /dev/openplc, a fixed-priority channel, a service under slm, and users that may read the PLC but not write it."},
+    {"name": "OpenPLC users", "text": "The same Editor workflow. Every port patch has an upstream issue or pull request."}
+  ],
+  "learn_heading": "Learn it",
+  "learn_intro": "Both codelabs run in QEMU on the QNX Quick Start Target Image.",
+  "more_heading": "Look closer",
+  "more": [
+    {"text": "Evidence for every claim", "href": "{repo}/blob/main/EVIDENCE.md"},
+    {"text": "Slides (PDF)", "href": "deck.pdf"},
+    {"text": "Source and patches", "href": "{repo}"}
+  ],
+  "footer": "Built in Malaysia for the QNX Global Hackathon 2026. Licence GPL-3.0-only."
+}

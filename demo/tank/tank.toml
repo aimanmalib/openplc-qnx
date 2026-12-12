@@ -86,3 +86,12 @@ key_step_deg = 6
 pump_turns_per_s = 1.2   # impeller speed while the pump runs (still when the visitor asks for reduced motion)
 blink_hz = 1             # unacknowledged alarm blink
 max_pixel_ratio = 2
+
+[replay]
+# The hosted replay (docs/demo/, scripts/demo-static.py, ADR 0059): readings recorded on the QNX target,
+# one per step. "file" is the path under docs/demo/; "from" is the committed recording it is copied from.
+step_ms = 1000
+recordings = [
+  { id = "normal", file = "data/normal.jsonl", from = "docs/demo/data/normal.jsonl" },
+  { id = "hog", file = "data/hog.jsonl", from = "results/qnx/hog-record.jsonl" },
+]

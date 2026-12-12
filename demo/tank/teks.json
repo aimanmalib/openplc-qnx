@@ -68,7 +68,20 @@
     "view3d_pump_off": "The pump is off.",
     "view3d_pump_unknown": "The pump state is unknown.",
     "view3d_alarm": "The tank is in high level alarm.",
-    "view3d_safe": "The watchdog holds the outputs safe."
+    "view3d_safe": "The watchdog holds the outputs safe.",
+    "replay_heading": "Recorded on the QNX target",
+    "replay_intro": "This page is a replay. Each reading was taken on QNX 8.0 in QEMU while the tank demo ran there. Nothing on this page talks to a PLC.",
+    "replay_choose": "Recording",
+    "replay_normal": "Normal run",
+    "replay_hog": "CPU hog run",
+    "replay_play": "Play",
+    "replay_pause": "Pause",
+    "replay_loading": "Loading the recording.",
+    "replay_failed": "The recording did not load. Reload the page to try again.",
+    "replay_note_normal": "{readings} readings from the tank page. From reading {from} to {to} the stop input was held, and the PLC kept the pump off.",
+    "replay_note_hog": "{readings} readings while {hogs} CPU hogs ran above the web server. The web server got no CPU, so an observer read /dev/openplc directly. The stop input, watchdog and advisor are not in this recording.",
+    "replay_reading": "Reading {n} of {total}",
+    "not_recorded": "Not in this recording"
   },
   "ms": {
     "lang_name": "Bahasa Melayu",
@@ -138,6 +151,19 @@
     "view3d_pump_off": "Pam mati.",
     "view3d_pump_unknown": "Keadaan pam tidak diketahui.",
     "view3d_alarm": "Tangki dalam penggera paras tinggi.",
-    "view3d_safe": "Watchdog menahan output dalam keadaan selamat."
+    "view3d_safe": "Watchdog menahan output dalam keadaan selamat.",
+    "replay_heading": "Dirakam pada sasaran QNX",
+    "replay_intro": "Halaman ini ulang tayang. Setiap bacaan diambil atas QNX 8.0 dalam QEMU semasa demo tangki berjalan di situ. Tiada apa di halaman ini bercakap dengan PLC.",
+    "replay_choose": "Rakaman",
+    "replay_normal": "Larian biasa",
+    "replay_hog": "Larian beban CPU",
+    "replay_play": "Main",
+    "replay_pause": "Jeda",
+    "replay_loading": "Memuatkan rakaman.",
+    "replay_failed": "Rakaman tidak dapat dimuatkan. Muat semula halaman untuk mencuba lagi.",
+    "replay_note_normal": "{readings} bacaan dari halaman tangki. Dari bacaan {from} hingga {to} input henti ditahan, dan PLC memastikan pam mati.",
+    "replay_note_hog": "{readings} bacaan semasa {hogs} proses beban CPU berjalan di atas pelayan web. Pelayan web tidak mendapat CPU, jadi seorang pemerhati membaca /dev/openplc terus. Input henti, watchdog dan penasihat tiada dalam rakaman ini.",
+    "replay_reading": "Bacaan {n} daripada {total}",
+    "not_recorded": "Tiada dalam rakaman ini"
   }
 }
