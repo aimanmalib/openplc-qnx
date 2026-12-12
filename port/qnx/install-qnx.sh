@@ -259,12 +259,10 @@ except psutil.NoSuchProcess: pass'
   src=$(python3 -c 'import os, psutil; print(os.path.dirname(psutil.__file__))') \
     || fail "python3-psutil is not installed"
   site=$("$OPENPLC_VENV/bin/python3" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
-  rm -rf "$site/psutil"
-  cp -R "$src" "$site/psutil" || fail "could not copy psutil into $site"
-  (cd "$site" && patch -p1 < "$HERE/psutil-qnx.patch" >/dev/null) \
-    || fail "psutil-qnx.patch does not apply to the installed psutil (version changed?)"
-  "$OPENPLC_VENV/bin/python3" -c "$check" || fail "psutil still fails after psutil-qnx.patch"
-  echo "    patched copy in $site/psutil"
+  used=$(sh "$HERE/psutil-patch.sh" "$src" "$site") \
+    || fail "no psutil patch applies to the installed psutil (version changed?)"
+  "$OPENPLC_VENV/bin/python3" -c "$check" || fail "psutil still fails after $used"
+  echo "    patched copy in $site/psutil ($used)"
 }
 
 # The runtime makes its HTTPS certificate with `openssl req ... -addext`, and that option

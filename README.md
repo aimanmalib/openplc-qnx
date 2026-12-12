@@ -161,7 +161,8 @@ next to the pinned install, runs T3, then makes v4.3.2 active again; CI checks t
 applies to both tags (ADR 0034).
 
 Outside the patches: `port/qnx/psutil-qnx.patch` fixes the QNX psutil package the REST server
-needs, and the installer writes the HTTPS certificate with a config file because the image's
+needs (`psutil-qnx-alpha3.patch` for the package qnx-ports/aports#951 moved to; the installer picks the
+one that applies, [`results/qnx/psutil-pick.log`](results/qnx/psutil-pick.log), ADR 0052), and the installer writes the HTTPS certificate with a config file because the image's
 `openssl` command crashes on `-addext`
 ([`results/qnx/openssl-addext.log`](results/qnx/openssl-addext.log), reported as
 [qnx-ports/aports#985](https://github.com/qnx-ports/aports/issues/985)). The reasons are in `docs/decisions/` (ADR 0010 to 0017).

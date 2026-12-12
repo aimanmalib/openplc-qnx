@@ -1,0 +1,36 @@
+diff --git a/psutil/_psqnx.py b/psutil/_psqnx.py
+index c2060a8c..83cff611 100644
+--- a/psutil/_psqnx.py
++++ b/psutil/_psqnx.py
+@@ -415,10 +415,10 @@ class Process:
+ 
+     @wrap_exceptions
+     def cpu_times(self):
+-        rawtuple = self.proc_basic_info()
++        rawtuple = self._proc_basic_info()
+         return ntp.pcputimes(
+-            rawtuple[pidtaskinfo_map['utime'] / CLOCK_TICKS],
+-            rawtuple[pidtaskinfo_map['stime'] / CLOCK_TICKS],
++            rawtuple[procbasicinfo_map['utime'] / CLOCK_TICKS],
++            rawtuple[procbasicinfo_map['stime'] / CLOCK_TICKS],
+             # children user / system times are not retrievable (set to 0)
+             0.0,
+             0.0,
+@@ -426,7 +426,7 @@ class Process:
+ 
+     @wrap_exceptions
+     def create_time(self, monotonic=False):
+-        return self.self.proc_basic_info()[procbasicinfo_map['start_time']]
++        return self._proc_basic_info()[procbasicinfo_map['start_time']]
+ 
+     @wrap_exceptions
+     def num_ctx_switches(self):
+@@ -435,7 +435,7 @@ class Process:
+ 
+     @wrap_exceptions
+     def num_threads(self):
+-        return self.self.proc_basic_info()[procbasicinfo_map['num_threads']]
++        return self._proc_basic_info()[procbasicinfo_map['num_threads']]
+ 
+     @wrap_exceptions
+     def open_files(self):

@@ -44,6 +44,10 @@ records the version, that value and the file's sha256.
   upstream commit `0a611ea` (BSD-3-Clause, author named in the patch).
 - The packaged projects keep their own licences: pyserial and pymodbus are
   BSD-3-Clause. The recipes download their sources from the upstream URLs; no source is stored here.
+- `tests/fixtures/psutil/_psqnx.py.r1` is `psutil/_psqnx.py` from qnx-ports/psutil tag
+  `qnx-release-7.2.2-r1`, and `r1-to-alpha3.diff` the upstream change to tag `qnx-7.2.2_alpha3`, kept
+  as test data for `port/qnx/psutil-patch.sh`. psutil is BSD-3-Clause; its licence is
+  `tests/fixtures/psutil/LICENSE`. `port/qnx/psutil-qnx*.patch` change that file under the same licence.
 
 ## QNX
 

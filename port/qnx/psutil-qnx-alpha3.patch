@@ -1,0 +1,66 @@
+QNX psutil fixes for the python3-psutil package built from qnx-ports/psutil tag
+qnx-7.2.2_alpha3 (5b4c8c0f6fcd6b05e43d94fb776a1e972dd4f9af), which qnx-ports/aports#951
+made the package source on 8 Dec 2026 (SPDX: BSD-3-Clause, the psutil licence). That tag
+fixes the self.self AttributeError; the other fixes in psutil-qnx.patch are still needed
+(results/qnx/psutil-upstream-sebelum.log). The code after this patch is the same as after
+psutil-qnx.patch on the older package. port/qnx/psutil-patch.sh picks the one that applies.
+
+--- a/psutil/_psqnx.py
++++ b/psutil/_psqnx.py
+@@ -277,13 +277,22 @@ def wrap_exceptions(fun):
+         try:
+             return fun(self, *args, **kwargs)
+         except ProcessLookupError as err:
+-            if cext.proc_is_zombie(pid):
++            # The QNX C module has no proc_is_zombie(): calling it raised
++            # AttributeError, which process_iter() does not catch.
++            is_zombie = getattr(cext, "proc_is_zombie", None)
++            if is_zombie is not None and is_zombie(pid):
+                 raise ZombieProcess(pid, name, ppid) from err
+             raise NoSuchProcess(pid, name) from err
+         except PermissionError as err:
+             raise AccessDenied(pid, name) from err
+         except cext.ZombieProcessError as err:
+             raise ZombieProcess(pid, name, ppid) from err
++        except FileNotFoundError as err:
++            # The /proc/<pid> entries go away when the process exits between
++            # listing the PIDs and reading them (process_iter() hits this).
++            if not os.path.exists(f"{self._procfs_path}/{pid}"):
++                raise NoSuchProcess(pid, name) from err
++            raise
+ 
+     return wrapper
+ 
+@@ -361,7 +370,7 @@ class Process:
+ 
+     @wrap_exceptions
+     def ppid(self):
+-        self._ppid = self._proc_basic_info()[procbasicinfo_map['parent']]
++        self._ppid = self._proc_basic_info()[procbasicinfo_map['parent_pid']]
+         return self._ppid
+ 
+     @wrap_exceptions
+@@ -415,10 +424,11 @@ class Process:
+ 
+     @wrap_exceptions
+     def cpu_times(self):
++        # utime and stime come from debug_process_t in nanoseconds.
+         rawtuple = self._proc_basic_info()
+         return ntp.pcputimes(
+-            rawtuple[procbasicinfo_map['utime'] / CLOCK_TICKS],
+-            rawtuple[procbasicinfo_map['stime'] / CLOCK_TICKS],
++            rawtuple[procbasicinfo_map['utime']] / 1e9,
++            rawtuple[procbasicinfo_map['stime']] / 1e9,
+             # children user / system times are not retrievable (set to 0)
+             0.0,
+             0.0,
+@@ -426,7 +436,8 @@ class Process:
+ 
+     @wrap_exceptions
+     def create_time(self, monotonic=False):
+-        return self._proc_basic_info()[procbasicinfo_map['start_time']]
++        # start_time is nanoseconds since the Unix epoch; psutil returns seconds.
++        return self._proc_basic_info()[procbasicinfo_map['start_time']] / 1e9
+ 
+     @wrap_exceptions
+     def num_ctx_switches(self):

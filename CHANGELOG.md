@@ -7,6 +7,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `port/qnx/psutil-patch.sh` and `port/qnx/psutil-qnx-alpha3.patch` (ADR 0052): qnx-ports/aports#951 moved the
+  QNX python3-psutil package to tag `qnx-7.2.2_alpha3`, where `psutil-qnx.patch` no longer applies and the install
+  stopped. The installer now tries each patch on a fresh copy and keeps the one that applies; checked on the
+  target for both packages (`scripts/qnx-psutil-pick.sh`, `results/qnx/psutil-pick.log`) and by
+  `tests/unit/test_psutil_patch_pick.py`.
 - An `Upstream:` line in every port patch: issues Autonomy-Logic/openplc-runtime #298 to #305 for 0001, 0003–0006,
   0008, 0009 and 0010; 0002 and 0007 point to Zen-cronic's PRs #293 and #288. The README patch table and the
   submission text link them; `tests/unit/test_upstream_table.py` keeps the three in step.
