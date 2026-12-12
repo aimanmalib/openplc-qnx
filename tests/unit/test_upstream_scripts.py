@@ -179,19 +179,24 @@ class ExtraPatchesTest(UpstreamFixture):
 
 
 class NextPinTest(unittest.TestCase):
-    """patches/v4.4.0.upstream: another tag than UPSTREAM, and its extra folder holds patches."""
+    """patches/v4.4.*.upstream: another tag than UPSTREAM, and the extra folder they name holds patches."""
 
-    def test_next_pin(self):
-        pins = {}
-        for name in ("UPSTREAM", "patches/v4.4.0.upstream"):
-            text = (REPO / name).read_text(encoding="utf-8")
-            pins[name] = dict(line.split("=", 1) for line in text.splitlines() if "=" in line and not line.startswith("#"))
-        nxt = pins["patches/v4.4.0.upstream"]
-        self.assertEqual(nxt["tag"], "v4.4.0")
-        self.assertRegex(nxt["commit"], r"^[0-9a-f]{40}$")
-        self.assertNotEqual(nxt["tag"], pins["UPSTREAM"]["tag"])
-        self.assertNotIn("extra_patches", pins["UPSTREAM"])
-        self.assertTrue(sorted((REPO / "patches" / nxt["extra_patches"]).glob("*.patch")))
+    @staticmethod
+    def read_pin(name):
+        text = (REPO / name).read_text(encoding="utf-8")
+        return dict(line.split("=", 1) for line in text.splitlines() if "=" in line and not line.startswith("#"))
+
+    def test_next_pins(self):
+        pinned = self.read_pin("UPSTREAM")
+        self.assertNotIn("extra_patches", pinned)
+        for tag in ("v4.4.0", "v4.4.1"):
+            with self.subTest(tag=tag):
+                nxt = self.read_pin(f"patches/{tag}.upstream")
+                self.assertEqual(nxt["tag"], tag)
+                self.assertRegex(nxt["commit"], r"^[0-9a-f]{40}$")
+                self.assertRegex(nxt["tag_object"], r"^[0-9a-f]{40}$")
+                self.assertNotEqual(nxt["tag"], pinned["tag"])
+                self.assertTrue(sorted((REPO / "patches" / nxt["extra_patches"]).glob("*.patch")))
 
 
 class SasaranTest(unittest.TestCase):
