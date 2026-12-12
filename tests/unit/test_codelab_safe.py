@@ -80,16 +80,19 @@ class StepChecker(unittest.TestCase):
         steps = ce.split_steps("noise\n" + self.OUT)
         self.assertEqual(sorted(steps), [4, 5])
         self.assertEqual(steps[5], ["x"])
+        titles = {}
+        ce.split_steps(self.OUT, titles)
+        self.assertEqual(titles, {4: "Read", 5: "Owner"})
 
     def test_in_order_pass(self):
         report, ok = ce.check({"steps": {"4": ["ready$", "^0$", "^1$", "Invalid argument$", "^7 refused$"]}}, self.OUT)
         self.assertTrue(ok)
-        self.assertEqual(report, ["PASS step 4: 5 expected lines"])
+        self.assertEqual(report, ["PASS step 4 (Read): 5 expected lines"])
 
     def test_out_of_order_and_missing_fail(self):
         report, ok = ce.check({"steps": {"4": ["^1$", "^0$"], "6": ["x"]}}, self.OUT)
         self.assertFalse(ok)
-        self.assertEqual(report, ["FAIL step 4: nothing matches '^0$'", "FAIL step 6: no output"])
+        self.assertEqual(report, ["FAIL step 4 (Read): nothing matches '^0$'", "FAIL step 6: no output"])
 
 
 if __name__ == "__main__":

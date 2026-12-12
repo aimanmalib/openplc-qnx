@@ -13,16 +13,18 @@ import json
 import re
 import sys
 
-STEP = re.compile(r"^== step (\d+): ")
+STEP = re.compile(r"^== step (\d+): (.*?) \(line \d+\)$")
 
 
-def split_steps(text):
-    """{step number: [output lines]} of an emitted codelab script's output."""
+def split_steps(text, titles=None):
+    """{step number: [output lines]} of an emitted codelab script's output; fills titles {step: title}."""
     steps, current = {}, None
     for line in text.splitlines():
         mark = STEP.match(line)
         if mark:
             current = steps.setdefault(int(mark.group(1)), [])
+            if titles is not None:
+                titles[int(mark.group(1))] = mark.group(2)
         elif current is not None:
             current.append(line.rstrip("\r"))
     return steps
@@ -43,7 +45,8 @@ def check_step(lines, patterns):
 
 def check(expect, text):
     """(report lines, ok) for the output text against the expectation dict."""
-    steps = split_steps(text)
+    titles = {}
+    steps = split_steps(text, titles)
     report, ok = [], True
     for key, patterns in sorted(expect["steps"].items(), key=lambda kv: int(kv[0])):
         n = int(key)
@@ -53,9 +56,9 @@ def check(expect, text):
             continue
         missing = check_step(steps[n], patterns)
         if missing is None:
-            report.append(f"PASS step {n}: {len(patterns)} expected lines")
+            report.append(f"PASS step {n} ({titles[n]}): {len(patterns)} expected lines")
         else:
-            report.append(f"FAIL step {n}: nothing matches {missing!r}")
+            report.append(f"FAIL step {n} ({titles[n]}): nothing matches {missing!r}")
             ok = False
     return report, ok
 
