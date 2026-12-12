@@ -63,19 +63,20 @@ Buka shell root sekali dengan `sudo -i` dan jalankan setiap arahan di situ.
 Duration: 5:00
 
 Seluruh resource manager ialah satu fail kurang 200 baris, `codelab/src/safe-state/safeout.c`.
-Salin ke folder kerja:
+Salin ke folder kerja di bawah
+`/tmp`, yang boleh dimasuki `qnxuser` juga (langkah kemudian menjalankan arahan sebagai `qnxuser`):
 
 <!-- t5: replace get_code -->
 ```sh
-mkdir -p ~/safe-state
-cp ~/openplc-qnx/codelab/src/safe-state/safeout.c ~/safe-state/
+mkdir -p /tmp/safe-state
+cp ~/openplc-qnx/codelab/src/safe-state/safeout.c /tmp/safe-state/
 ```
 
 Bina dalam mesin tetamu dengan amaran sebagai ralat:
 
 <!-- t5: target -->
 ```sh
-cd ~/safe-state
+cd /tmp/safe-state
 cc -Wall -Wextra -Werror -o safeout safeout.c
 ls safeout
 ```
@@ -274,7 +275,7 @@ pulang bila laluan itu wujud.
 
 <!-- t5: target -->
 ```sh
-cd ~/safe-state
+cd /tmp/safe-state
 ./safeout &
 safeout_pid=$!
 waitfor /dev/safeout
@@ -320,7 +321,7 @@ Mulakannya dengan `qnxuser` sebagai pemilik, kemudian cuba menulis sebagai root,
 
 <!-- t5: target -->
 ```sh
-cd ~/safe-state
+cd /tmp/safe-state
 ./safeout -u "$(id -u qnxuser)" &
 safeout_pid=$!
 waitfor /dev/safeout
@@ -385,7 +386,7 @@ Kemudian bunuh penulis itu seolah-olah ia rosak:
 
 <!-- t5: target -->
 ```sh
-cd ~/safe-state
+cd /tmp/safe-state
 ./safeout -u "$(id -u qnxuser)" -t 2 &
 safeout_pid=$!
 waitfor /dev/safeout

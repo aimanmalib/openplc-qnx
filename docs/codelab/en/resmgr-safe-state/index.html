@@ -158,11 +158,11 @@ figcaption { font-size: .9rem; color: var(--quiet); margin-top: var(--s2); max-w
 <section class="step" id="step-2" aria-labelledby="step-2-t">
 <div class="step-head"><span class="n" aria-hidden="true">2</span><h2 id="step-2-t">Get the code and build it</h2><span class="d">5 min</span></div>
 <div class="prose">
-<p>The whole resource manager is one file of under 200 lines, <code>codelab/src/safe-state/safeout.c</code>. Copy it into a work folder:</p>
-<div class="code has-copy"><pre data-lang="sh"><code>mkdir -p ~/safe-state
-cp ~/openplc-qnx/codelab/src/safe-state/safeout.c ~/safe-state/</code></pre></div>
+<p>The whole resource manager is one file of under 200 lines, <code>codelab/src/safe-state/safeout.c</code>. Copy it into a work folder under <code>/tmp</code>, where <code>qnxuser</code> can enter too (later steps run commands as <code>qnxuser</code>):</p>
+<div class="code has-copy"><pre data-lang="sh"><code>mkdir -p /tmp/safe-state
+cp ~/openplc-qnx/codelab/src/safe-state/safeout.c /tmp/safe-state/</code></pre></div>
 <p>Build it on the guest with warnings as errors:</p>
-<div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
+<div class="code has-copy"><pre data-lang="sh"><code>cd /tmp/safe-state
 cc -Wall -Wextra -Werror -o safeout safeout.c
 ls safeout</code></pre></div>
 <section class="see">
@@ -326,7 +326,7 @@ static void arm(void);</code></pre></div>
     return EOK;
 }</code></pre></div>
 <p>Start it with no options: no owner check and no heartbeat. <code>$!</code> keeps its process ID for <code>kill</code>, and <code>waitfor</code> returns when the path exists.</p>
-<div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
+<div class="code has-copy"><pre data-lang="sh"><code>cd /tmp/safe-state
 ./safeout &amp;
 safeout_pid=$!
 waitfor /dev/safeout
@@ -359,7 +359,7 @@ kill "$safeout_pid"</code></pre></div>
     return iofunc_open_default(ctp, msg, &amp;attr, extra);
 }</code></pre></div>
 <p>Start it with <code>qnxuser</code> as the owner, then try to write as root, as <code>qnxuser</code> (<code>on -u</code> runs a command as another user), and read as <code>qnxuser</code>:</p>
-<div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
+<div class="code has-copy"><pre data-lang="sh"><code>cd /tmp/safe-state
 ./safeout -u "$(id -u qnxuser)" &amp;
 safeout_pid=$!
 waitfor /dev/safeout
@@ -408,7 +408,7 @@ static int on_deadline(message_context_t *ctp, int code, unsigned flags, void *h
 <div class="step-head"><span class="n" aria-hidden="true">7</span><h2 id="step-7-t">Watch the safe state</h2><span class="d">8 min</span></div>
 <div class="prose">
 <p>Start it with an owner and a two second heartbeat. The writer is a loop that writes <code>1</code> every second as <code>qnxuser</code>, like a PLC refreshing its output on every scan. Then kill the writer as if it had crashed:</p>
-<div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
+<div class="code has-copy"><pre data-lang="sh"><code>cd /tmp/safe-state
 ./safeout -u "$(id -u qnxuser)" -t 2 &amp;
 safeout_pid=$!
 waitfor /dev/safeout

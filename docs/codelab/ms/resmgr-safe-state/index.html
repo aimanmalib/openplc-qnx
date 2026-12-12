@@ -159,11 +159,11 @@ figcaption { font-size: .9rem; color: var(--quiet); margin-top: var(--s2); max-w
 <section class="step" id="step-2" aria-labelledby="step-2-t">
 <div class="step-head"><span class="n" aria-hidden="true">2</span><h2 id="step-2-t">Dapatkan kod dan binanya</h2><span class="d">5 min</span></div>
 <div class="prose">
-<p>Seluruh resource manager ialah satu fail kurang 200 baris, <code>codelab/src/safe-state/safeout.c</code>. Salin ke folder kerja:</p>
-<div class="code has-copy"><pre data-lang="sh"><code>mkdir -p ~/safe-state
-cp ~/openplc-qnx/codelab/src/safe-state/safeout.c ~/safe-state/</code></pre></div>
+<p>Seluruh resource manager ialah satu fail kurang 200 baris, <code>codelab/src/safe-state/safeout.c</code>. Salin ke folder kerja di bawah <code>/tmp</code>, yang boleh dimasuki <code>qnxuser</code> juga (langkah kemudian menjalankan arahan sebagai <code>qnxuser</code>):</p>
+<div class="code has-copy"><pre data-lang="sh"><code>mkdir -p /tmp/safe-state
+cp ~/openplc-qnx/codelab/src/safe-state/safeout.c /tmp/safe-state/</code></pre></div>
 <p>Bina dalam mesin tetamu dengan amaran sebagai ralat:</p>
-<div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
+<div class="code has-copy"><pre data-lang="sh"><code>cd /tmp/safe-state
 cc -Wall -Wextra -Werror -o safeout safeout.c
 ls safeout</code></pre></div>
 <section class="see">
@@ -327,7 +327,7 @@ static void arm(void);</code></pre></div>
     return EOK;
 }</code></pre></div>
 <p>Mulakannya tanpa pilihan: tiada semakan pemilik dan tiada denyut jantung. <code>$!</code> menyimpan ID prosesnya untuk <code>kill</code>, dan <code>waitfor</code> pulang bila laluan itu wujud.</p>
-<div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
+<div class="code has-copy"><pre data-lang="sh"><code>cd /tmp/safe-state
 ./safeout &amp;
 safeout_pid=$!
 waitfor /dev/safeout
@@ -360,7 +360,7 @@ kill "$safeout_pid"</code></pre></div>
     return iofunc_open_default(ctp, msg, &amp;attr, extra);
 }</code></pre></div>
 <p>Mulakannya dengan <code>qnxuser</code> sebagai pemilik, kemudian cuba menulis sebagai root, sebagai <code>qnxuser</code> (<code>on -u</code> menjalankan arahan sebagai pengguna lain), dan membaca sebagai <code>qnxuser</code>:</p>
-<div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
+<div class="code has-copy"><pre data-lang="sh"><code>cd /tmp/safe-state
 ./safeout -u "$(id -u qnxuser)" &amp;
 safeout_pid=$!
 waitfor /dev/safeout
@@ -409,7 +409,7 @@ static int on_deadline(message_context_t *ctp, int code, unsigned flags, void *h
 <div class="step-head"><span class="n" aria-hidden="true">7</span><h2 id="step-7-t">Lihat keadaan selamat</h2><span class="d">8 min</span></div>
 <div class="prose">
 <p>Mulakannya dengan pemilik dan denyut jantung dua saat. Penulisnya ialah gelung yang menulis <code>1</code> setiap saat sebagai <code>qnxuser</code>, seperti PLC yang menyegarkan outputnya pada setiap imbasan. Kemudian bunuh penulis itu seolah-olah ia rosak:</p>
-<div class="code has-copy"><pre data-lang="sh"><code>cd ~/safe-state
+<div class="code has-copy"><pre data-lang="sh"><code>cd /tmp/safe-state
 ./safeout -u "$(id -u qnxuser)" -t 2 &amp;
 safeout_pid=$!
 waitfor /dev/safeout

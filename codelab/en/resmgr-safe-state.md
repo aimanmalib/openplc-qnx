@@ -59,19 +59,20 @@ Open a root shell once with `sudo -i` and run every command there.
 Duration: 5:00
 
 The whole resource manager is one file of under 200 lines, `codelab/src/safe-state/safeout.c`. Copy
-it into a work folder:
+it into a work folder under `/tmp`, where `qnxuser` can enter too (later steps run commands as
+`qnxuser`):
 
 <!-- t5: replace get_code -->
 ```sh
-mkdir -p ~/safe-state
-cp ~/openplc-qnx/codelab/src/safe-state/safeout.c ~/safe-state/
+mkdir -p /tmp/safe-state
+cp ~/openplc-qnx/codelab/src/safe-state/safeout.c /tmp/safe-state/
 ```
 
 Build it on the guest with warnings as errors:
 
 <!-- t5: target -->
 ```sh
-cd ~/safe-state
+cd /tmp/safe-state
 cc -Wall -Wextra -Werror -o safeout safeout.c
 ls safeout
 ```
@@ -267,7 +268,7 @@ Start it with no options: no owner check and no heartbeat. `$!` keeps its proces
 
 <!-- t5: target -->
 ```sh
-cd ~/safe-state
+cd /tmp/safe-state
 ./safeout &
 safeout_pid=$!
 waitfor /dev/safeout
@@ -313,7 +314,7 @@ command as another user), and read as `qnxuser`:
 
 <!-- t5: target -->
 ```sh
-cd ~/safe-state
+cd /tmp/safe-state
 ./safeout -u "$(id -u qnxuser)" &
 safeout_pid=$!
 waitfor /dev/safeout
@@ -379,7 +380,7 @@ it had crashed:
 
 <!-- t5: target -->
 ```sh
-cd ~/safe-state
+cd /tmp/safe-state
 ./safeout -u "$(id -u qnxuser)" -t 2 &
 safeout_pid=$!
 waitfor /dev/safeout

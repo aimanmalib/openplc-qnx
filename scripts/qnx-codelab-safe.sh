@@ -28,14 +28,14 @@ log="$RESULTS_QNX/$name.log"
 out=$(mktemp)
 trap 'rm -f "$out"' EXIT
 
-cleanup_target() { printf 'slay -f safeout >/dev/null 2>&1 || true\nrm -rf ~/safe-state\n' | qnx_root >/dev/null 2>&1 || true; }
+cleanup_target() { printf 'slay -f safeout >/dev/null 2>&1 || true\nrm -rf /tmp/safe-state\n' | qnx_root >/dev/null 2>&1 || true; }
 
 run_page() {
   (cd "$REPO_ROOT" && python3 scripts/codelab-arahan.py "$PAGE" --check)
   qnx_ssh "rm -rf '$DIR' && mkdir -p '$DIR'"
   git -C "$REPO_ROOT" show "HEAD:$SRC" | qnx_ssh "cat > '$DIR/safeout.c'"
   {
-    printf 't5_replace_get_code() {\n  mkdir -p ~/safe-state\n  cp %s/safeout.c ~/safe-state/\n}\n' "$DIR"
+    printf 't5_replace_get_code() {\n  mkdir -p /tmp/safe-state\n  cp %s/safeout.c /tmp/safe-state/\n}\n' "$DIR"
     (cd "$REPO_ROOT" && python3 scripts/codelab-arahan.py "$PAGE" --emit)
   } | qnx_ssh "cat > '$DIR/codelab.sh'"
   # "sudo -i" prints the image's welcome text first; the log starts at the first "== step" line.
