@@ -231,7 +231,7 @@ curriculum, as an elective
 A course like that needs a PLC to practise on. This one needs no lab hardware. The codelab goes from a
 fresh QNX image to a running tank program in 12 steps, in English and Malay.
 
-I don't publish timing numbers. The QNX non-commercial licence doesn't allow publishing benchmark results.
+I don't publish timing numbers. The QNX non-commercial licence doesn't allow publishing them.
 
 ## Adopt
 

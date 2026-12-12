@@ -125,7 +125,7 @@ inputs and outputs.
 ## Limitations
 
 - Tested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.
-- No timing numbers: the QNX non-commercial licence doesn't allow publishing benchmark results.
+- No timing numbers: the QNX non-commercial licence doesn't allow publishing them.
 - OPC UA, S7comm and EtherCAT are off.
 - Educational prototype, not for controlling real machinery.
 
