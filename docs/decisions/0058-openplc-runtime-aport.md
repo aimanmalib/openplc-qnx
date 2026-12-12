@@ -39,5 +39,5 @@ PyJWT and their dependencies. None of them is in the QNX 8.0.5 `core`/`extra` re
 - `scripts/qnx-aports.sh openplc-runtime` builds and checks it like the Python aports
   (`results/qnx/apk-openplc-runtime.log`, smoke check in `tests/apk/smoke.py`).
 - The pull request to qnx-ports/aports waits for the install on a fresh image with a test program
-  RUNNING, and for flag `QNX-PRPORT5`.
+  `RUNNING`, and for flag `QNX-PRPORT5`.
 - Way back: drop the folder; the installer path is unchanged.

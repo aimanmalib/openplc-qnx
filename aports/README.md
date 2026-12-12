@@ -45,7 +45,7 @@ and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log
 - Results on the target: `results/qnx/apk-openplc-runtime.log` (fetch, checksums, the 10 patches
   apply, `abuild -r`, smoke check). `scripts/qnx-aport-run.sh` installs the built package on the lab
   image, runs `openplc-runtime setup` and `run` with an empty data directory, and puts T3 through it:
-  upload of the tank program, compile on the target, RUNNING, Modbus, stop and start, 21 of 21
+  upload of the tank program, compile on the target, the PLC running, Modbus, stop and start, 21 of 21
   (`results/qnx/T3-apk.md`, `results/qnx/aport-run.log`). Then it removes the package and what it
   made, puts back the lab's psutil version and starts the lab install again.
 - Not opened as a pull request yet: it goes to qnx-ports/aports after an install on a fresh image.
