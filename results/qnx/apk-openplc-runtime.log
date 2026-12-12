@@ -1,7 +1,7 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: ebd780094c9a53330c27aae2bff754c6d3da8586
-# utc: 2026-12-12T13:54:23Z
+# repo: 7cf52bb6c9b74b44a3639b023ecb0e5c17a69ec2
+# utc: 2026-12-12T14:03:53Z
 # aport: aports/extra/openplc-runtime (built and checked on the target; not published)
 packages: openplc-runtime (4.4.1-r0)
 > apk search -e openplc-runtime | grep . || echo 'not in the configured apk repositories'
@@ -60,11 +60,11 @@ build() {
 	openssl
 	python3
 	python3-pip
-	python3-psutil
+	python3-psutil>=7.2.2_alpha3
 	python3-pymodbus
 	python3-pyserial
 >>> openplc-runtime*: Create openplc-runtime-4.4.1-r0.apk
->>> openplc-runtime: Build complete at Sat, 12 Dec 2026 13:55:33 +0000
+>>> openplc-runtime: Build complete at Sat, 12 Dec 2026 14:05:32 +0000
 > echo "shared objects: $(find pkg -name "*.so*" | wc -l)"
 shared objects: 0
 > .PKGINFO of openplc-runtime-4.4.1-r0.apk
@@ -78,7 +78,7 @@ depend = make
 depend = openssl
 depend = python3
 depend = python3-pip
-depend = python3-psutil
+depend = python3-psutil>=7.2.2_alpha3
 depend = python3-pymodbus
 depend = python3-pyserial
 > sudo -n apk add -q --repository "$HOME/packages/extra" openplc-runtime

@@ -61,10 +61,17 @@ for n in $names; do
   echo "> .PKGINFO of $(basename "$a")"
   tar -xzf "$a" -O .PKGINFO 2>/dev/null | grep -E '^(pkgname|pkgver|arch|license|depend) ='
 done
+before=$(apk info -v 2>/dev/null | sort)
 c "sudo -n apk add -q --repository \"\$HOME/packages/extra\" $names" &&
 c "cd / && python3 \"$WORK/tests/apk/smoke.py\" $PKG"; smoke=$?
 c "sudo -n apk del -q $names"
 sudo -n apk del -q ".makedepends-$PKG" 2>/dev/null   # abuild -K keeps the build dependencies
+# A package's depends may have upgraded one the target had: put that version back.
+echo "$before" > "$WORK/before.txt"
+for v in $(apk info -v 2>/dev/null | sort | comm -13 - "$WORK/before.txt"); do
+  n=$(echo "$v" | sed 's/-[^-]*-r[0-9]*$//')
+  apk info -e "$n" >/dev/null && c "sudo -n apk add -q '$n=${v#"$n"-}'"
+done
 abuild -m clean >/dev/null 2>&1; rm -f "$blog"
 exit "$smoke"
 R
