@@ -12,6 +12,8 @@
 # results/qnx/beban-trace.md (the same checks as a table). States and COUNTS only: no times, no
 # rates, no timestamps (QDL 4.6(i)). The trace file (.kev) stays under ~/.local/state/openplc-qnx/kev
 # and is never committed. traceprinter is not on the QSTI; scripts/kev_count.py reads the file.
+# Late scans (L3): the runtime's own scan counter (scan_stats.py), read over REST before and after
+# the hog, printed as "late scans: N of M" (INFO, published even when N > 0).
 # Settings by env: FLOOD_PRIO (default 13, above the hog's 12), FLOOD_WORKERS, FLOOD_S (covers
 # the whole run), plus the HOG_*/SAMPLE_S/TRACE_* settings of demo/tank/tests/cpu-hog.sh.
 # The lab admin comes from OPENPLC_QNX_ADMIN_FILE, as in scripts/qnx-t3.sh. See scripts/lib-qnx.sh.
@@ -51,10 +53,29 @@ rc=0
 
   crashes() { echo "slog2info 2>/dev/null | grep -c 'terminated by uncaught signal' || true" | qnx_root 2>/dev/null | tr -dc '0-9'; }
   crash0=$(crashes)
+  # L3: a REST bearer token for the hog script's late-scan readings (scan_stats.py). It goes to the
+  # target on the root script's stdin, never on a command line or into a log.
+  token=$(python3 - "$REPO_ROOT/scripts" "${QNX_HTTPS_URL:-}" "$ADMIN_FILE" <<'PY' 2>/dev/null || true
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from rtclient import Runtime
+admin = json.load(open(sys.argv[3]))
+rt = Runtime(sys.argv[2], timeout=20)
+if rt.login(admin["user"], admin["password"]) == 200:
+    print(rt.token)
+PY
+  )
   echo
-  printf "TANK_DIR='%s/demo/tank' TRACE_KEV='%s' sh '%s/demo/tank/tests/cpu-hog.sh'\n" \
-    "$OPENPLC_PORT_DIR" "$T_KEV" "$OPENPLC_PORT_DIR" | qnx_root > "$work/hog.log" 2>&1 || rc=$?
+  printf "STATS_TOKEN='%s' TANK_DIR='%s/demo/tank' TRACE_KEV='%s' sh '%s/demo/tank/tests/cpu-hog.sh'\n" \
+    "$token" "$OPENPLC_PORT_DIR" "$T_KEV" "$OPENPLC_PORT_DIR" | qnx_root > "$work/hog.log" 2>&1 || rc=$?
   cat "$work/hog.log"
+  # fail closed: both stretches must carry a count from the runtime's own scan counter
+  if [ "$(grep -c '^INFO .*: late scans: [0-9][0-9]* of [0-9][0-9]* ' "$work/hog.log" || true)" = 2 ]; then
+    echo "PASS late scans counted before and under the hog from the runtime's own scan counter"
+  else
+    login="REST login worked"; [ -n "$token" ] || login="no REST login"
+    echo "FAIL no late-scan count for both stretches ($login)"; rc=1
+  fi
   rpid=$(sed -n 's/^INFO REST server pid \([0-9][0-9]*\) .*/\1/p' "$work/hog.log" | head -n 1)
   hpids=$(sed -n 's/^INFO hog pids: //p' "$work/hog.log" | head -n 1)
 

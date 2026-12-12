@@ -14,8 +14,9 @@
 # ends by itself after HOG_S, so a lost SSH session cannot leave the target loaded.
 #
 # Settings by env (scenario-lib.sh has the rest): HOG_PRIO, HOG_N (default: one per CPU), HOG_S,
-# OBS_PRIO, NORMAL_S, SAMPLE_S, WEB_WAIT_S, RESMGR_CONF, TRACE_KEV, TRACE_S, TRACE_ARGS. Prints PASS/FAIL/INFO lines, states only, no times
-# (QDL 4.6(i)); exits 1 on any FAIL.
+# OBS_PRIO, NORMAL_S, SAMPLE_S, WEB_WAIT_S, RESMGR_CONF, TRACE_KEV, TRACE_S, TRACE_ARGS,
+# STATS_TOKEN (a REST bearer token: late-scan counts from the runtime, scan_stats.py). Prints
+# PASS/FAIL/INFO lines, states only, no times (QDL 4.6(i)); exits 1 on any FAIL.
 # Educational prototype, not for controlling real machinery.
 HOG_PRIO=${HOG_PRIO:-12}; HOG_S=${HOG_S:-60}; OBS_PRIO=${OBS_PRIO:-30}
 NORMAL_S=${NORMAL_S:-30}; SAMPLE_S=${SAMPLE_S:-40}; WEB_WAIT_S=${WEB_WAIT_S:-5}
@@ -46,6 +47,17 @@ except Exception:
 PY
 }
 
+# stats: "SCANS LATE" from the runtime's own scan counter (scan_stats.py, ADR 0050); empty when
+# STATS_TOKEN is not set or the REST server did not answer. late LABEL BEFORE AFTER: one INFO line
+# "late scans: N of M" for the stretch between two readings, a FAIL when either reading is missing.
+stats() { [ -n "${STATS_TOKEN:-}" ] && "$PYTHON" "${0%/*}/scan_stats.py" read --port "$OPENPLC_HTTPS_PORT" 2>>"$tmp/stats.err"; }
+late() {
+  [ -n "${STATS_TOKEN:-}" ] || return 0
+  if n=$("$PYTHON" "${0%/*}/scan_stats.py" diff "$2" "$3" 2>>"$tmp/stats.err"); then
+    echo "INFO $1: late scans: $n (the runtime's own scan counter; a late scan ended after its next cycle was due)"
+  else bad "$1: no late-scan count: $(tail -n 1 "$tmp/stats.err")"; fi
+}
+
 tmp=$(mktemp -d) || exit 1
 plant=
 finish() {
@@ -72,7 +84,10 @@ t1=$(field trips)
 if [ "$(field state)" = armed ]; then ok "watchdog armed"; else bad "watchdog state '$(field state)' before the hog"; fi
 echo 0 > "$D/ix/0.3"
 start_plant "$OBS_PRIO"
+s0=$(stats)
 sample "$NORMAL_S"; regulates "before the hog"
+s1=$(stats)
+late "before the hog" "$s0" "$s1"
 
 echo "## $HOG_N busy process(es) at priority $HOG_PRIO, one per CPU"
 # TRACE_KEV set (scripts/qnx-load-trace.sh): a kernel trace of the loaded stretch, in limited mode
@@ -99,6 +114,9 @@ echo "## after the hog"
 i=0; got=none
 while [ "$i" -lt 10 ] && [ "$got" = none ]; do got=$(web); i=$((i + 1)); done
 if [ "$got" = answer ]; then ok "the REST server answers again"; else bad "the REST server did not come back"; fi
+# the REST server gets no CPU under the hog, so the second reading waits for it to answer again
+s2=$(stats)
+late "under the hog" "$s1" "$s2"
 sample "$NORMAL_S"; regulates "after the hog"
 if [ "$(field state)" = armed ] && [ "$(field trips)" = "$t1" ]; then ok "watchdog armed, no trip in the whole run"
 else bad "watchdog state '$(field state)', trips $t1 -> $(field trips)"; fi
