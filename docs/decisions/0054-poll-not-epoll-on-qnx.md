@@ -54,7 +54,7 @@ All on the QSTI (QNX 8.0, x86_64), Python 3.14 of the runtime's venv. Counts onl
 
 ## Consequences
 
-- With the fix, the load test of ADR 0050 passed 37 of 37 checks in 5 of 5 runs on the lab VM: no thread blocked on the epoll channel, no signal in slm's log, free memory the same at the start and the end.
+- With the fix, the load test of ADR 0050 passed 37 of 37 checks in 6 of 6 runs on the lab VM: no thread blocked on the epoll channel, no signal in slm's log, free memory the same at the start and the end.
 - A Python plugin that creates `select.epoll` by name still meets the defect. None of the runtime's
   plugins in v4.4.0 does.
 - Selectors with very many file descriptors are slower with poll than with epoll. The runtime's
