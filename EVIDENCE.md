@@ -40,6 +40,7 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | After that kill, upload and T3 work on the same PLC core: 21 of 21 (patch 0009, ADR 0032) | `results/qnx/T3-after-kill.log:8`, `results/qnx/T3-after-kill.md:10` |
 | A REST stop reaches `STOPPED` with the Modbus plugin on, before and after that kill; the scan watchdog does not trip (ADR 0046); 9 of 9 checks | `results/qnx/upload-selepas-kill.log:14`, `:23`, `:25`, `:28` |
 | The same patches plus `patches/v4.4.0/` on upstream v4.4.0: T3 21 of 21 (ADR 0034) | `results/qnx/T3-v4.4.0.log:2`, `results/qnx/T3-v4.4.0.md:10` |
+| The same patches plus `patches/v4.4.0/` on upstream v4.4.1: T3 21 of 21 (ADR 0034) | `results/qnx/T3-v4.4.1.log:2`, `results/qnx/T3-v4.4.1.md:10`, `results/qnx/e2e-v4.4.1.log:2` |
 | The psutil QNX fix | `results/qnx/install-psutil-fix.log:34` |
 | Heartbeat watchdog (ADR 0040): `slm` runs openplc-wd; it is armed on the running plc_main | `results/qnx/watchdog.log:24`, `:25` |
 | A frozen core (`kill -STOP`): trip, outputs safe, the plant sees the pump off, plc_main stopped with `SIGKILL` | `results/qnx/watchdog.log:27`, `:29`, `:30` |

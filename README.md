@@ -157,9 +157,10 @@ and #288, so I confirmed those on my QNX target in a comment instead of opening 
 The same nine patches also apply to upstream v4.4.0. That release needs one more, kept apart in
 `patches/v4.4.0/`: its `compile-clean.sh` calls `sync` with operands, and QNX `sync` takes none, so
 every upload failed to compile ([#305](https://github.com/Autonomy-Logic/openplc-runtime/issues/305)). With it, T3 passes 21 of 21 on v4.4.0 too
-([`results/qnx/T3-v4.4.0.md`](results/qnx/T3-v4.4.0.md)). `scripts/qnx-upstream-next.sh` builds v4.4.0
-next to the pinned install, runs T3, then makes v4.3.2 active again; CI checks that the series still
-applies to both tags (ADR 0034).
+([`results/qnx/T3-v4.4.0.md`](results/qnx/T3-v4.4.0.md)), and 21 of 21 on v4.4.1, released on 10 December, with the same
+ten patches ([`results/qnx/T3-v4.4.1.md`](results/qnx/T3-v4.4.1.md), run log [`results/qnx/e2e-v4.4.1.log`](results/qnx/e2e-v4.4.1.log)).
+`scripts/qnx-upstream-next.sh` builds a newer tag next to the pinned install, runs T3, then makes
+v4.3.2 active again; CI checks that the series still applies to all three tags (ADR 0034).
 
 Outside the patches: `port/qnx/psutil-qnx.patch` fixes the QNX psutil package the REST server
 needs (`psutil-qnx-alpha3.patch` for the package qnx-ports/aports#951 moved to; the installer picks the
@@ -301,7 +302,7 @@ changes upstream. Each cell for their work comes from their own README or pull r
 | | [Zen-cronic](https://github.com/Autonomy-Logic/openplc-runtime/pull/288) | [tsang326/openplc-qnx](https://github.com/tsang326/openplc-qnx) | This entry |
 |---|---|---|---|
 | Started | 3 December (issue #287, PR #288) | 4 December (first commit) | 29 November (commit `242e291`) |
-| OpenPLC version | v4.4.0 (`4bae930`) and `development` | v4.4.0 | v4.3.2 (`9fb5e1a`) pinned; T3 also on v4.4.0 (`4bae930`) |
+| OpenPLC version | v4.4.0 (`4bae930`) and `development` | v4.4.0 | v4.3.2 (`9fb5e1a`) pinned; T3 also on v4.4.0 (`4bae930`) and v4.4.1 (`fe0ccce`) |
 | CPU | x86_64 and aarch64le built, x86_64 run | aarch64le | x86_64 |
 | Built where | on a Linux host with `qcc` | on a Linux host with `qcc` | on the QNX target with its own clang |
 | I/O | a test plugin that reads files (not in the PR) | a native Modbus TCP plugin | `/dev/openplc` resource manager, Modbus TCP, REST, debug WebSocket |
@@ -320,7 +321,8 @@ English and Bahasa Melayu takes a student from a fresh image to a running tank.
 
 Upstream is pinned at `v4.3.2`, the last tag before v4.4.0 added a licensing module with a hardware ID
 reader ([136 commits](https://github.com/Autonomy-Logic/openplc-runtime/compare/v4.3.2...v4.4.0)). The
-same patches plus one run on v4.4.0 as well: T3 21 of 21 (`results/qnx/T3-v4.4.0.md`).
+same patches plus one run on v4.4.0 and v4.4.1 as well: T3 21 of 21 on each (`results/qnx/T3-v4.4.0.md`,
+`results/qnx/T3-v4.4.1.md`).
 
 ## Upstream
 
@@ -329,7 +331,7 @@ Each patch names its upstream issue or pull request: openplc-runtime #298 to #30
 patch is deleted here.
 
 Upstream: [Autonomy-Logic/openplc-runtime](https://github.com/Autonomy-Logic/openplc-runtime) at tag
-`v4.3.2` (commit `9fb5e1a`), pinned in `UPSTREAM`. Tested on v4.3.2 and v4.4.0 (`patches/v4.4.0.upstream`).
+`v4.3.2` (commit `9fb5e1a`), pinned in `UPSTREAM`. Tested on v4.3.2, v4.4.0 and v4.4.1 (`patches/v4.4.0.upstream`, `patches/v4.4.1.upstream`).
 This repository holds patches and scripts only.
 
 What I sent upstream from this work, and where each one stands (state from `gh pr view` and `gh issue view`, 12 December):
