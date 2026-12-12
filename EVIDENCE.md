@@ -70,6 +70,9 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | CPU hog (ADR 0045): one busy process per CPU running at priority 12, above the web server; the web server gives no answer, the tank level stayed in its band, the scan count grows | `results/qnx/beban-cpu.log:31`, `:32`, `:34`, `:37` |
 | Under the hog the watchdog stays armed with no trip; the web server answers again after it; 25 of 25 checks | `results/qnx/beban-cpu.log:39`, `:41`, `:51` |
 | The `/dev/openplc` service thread runs at its fixed priority 20, above the hog (it starved at 10) | `results/qnx/beban-cpu.log:21` |
+| Load test (ADR 0050): the CPU hog plus a Modbus and REST flood from uid 1000 at priority 13; the tank level stayed in its band and the watchdog stayed armed with no trip | `results/qnx/beban-trace.log:37`, `:42`, `:57` |
+| The REST server ran through the whole run with the same pid, and slm logged no component terminated by a signal | `results/qnx/beban-trace.log:51`, `:54` |
+| The kernel trace (tracelogger, read by `scripts/kev_count.py`) shows the scan task TASK0 put on a CPU after every hog was on a CPU, and heartbeat pulses from plc_main to openplc-wd; 36 of 36 checks | `results/qnx/beban-trace.log:64`, `:68`, `:73` |
 | Third-party OpenPLC programs: 8 of 11 compiled and ran on the target | `results/qnx/compat.log:82`, `results/qnx/compat.md:15` |
 | The README animation was recorded from the target | `results/qnx/tank-gif.log:30` |
 | OpenPLC Editor 4.3.5 builds the tank program, uploads it to the runtime on the QNX target and shows live values: every step passed, 50 s clip; the work folder is outside HOME and every recorded frame's screen text is checked for host paths (ADR 0036) | `results/qnx/editor-clip.log:1`, `:25`, `:28` |

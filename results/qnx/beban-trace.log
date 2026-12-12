@@ -1,0 +1,73 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 313eee9c137ec4ab64b3347c9676b416debb76ff
+# utc: 2026-12-12T03:53:28Z
+# CPU hog above the web server + Modbus/REST flood from a non-root user + kernel trace (ADR 0050).
+# States and counts only, no times. Educational prototype, not for controlling real machinery.
+
+## install the committed tree, reload the slm supervisor
+==> HTTPS certificate
+==> data directories, plugins.conf and control script
+==> start at boot: add the slm supervisor block in /usr/etc/startup/post_startup.sh
+==> done. Next: sudo openplc-ctl start, then open https://<guest>:8443
+stopped
+started (pid 8343580); https://<guest>:8443
+
+## upload the tank program with /dev/openplc on
+status reads all RUNNING: yes
+
+## flood from the login user at priority 13, 4 worker(s)
+
+## before the hog
+INFO REST server pid 8343580 at priority 10; this observer at priority 30; 4 CPU(s)
+PASS plc_main runs the /dev/openplc service thread at its fixed priority 20
+PASS hog priority 12 is above the REST server (10), below the /dev/openplc service (20), the observer and plant (30)
+PASS the REST server answers HTTPS
+PASS watchdog armed
+PASS plant.py --io devfs started (plant: running, io=devfs)
+PASS before the hog: pump seen on and off
+PASS before the hog: level stayed in 200..900 (312..793)
+PASS before the hog: alarm qx/0.1 stayed 0
+PASS before the hog: plc RUNNING throughout
+## 4 busy process(es) at priority 12, one per CPU
+PASS 4 hog(s) running at priority 12
+INFO hog pids: 9900076 9900077 9900078 9900081
+PASS the REST server gets no CPU: no HTTPS answer while the hog runs
+PASS under the hog: pump seen on and off
+PASS under the hog: level stayed in 200..900 (306..798)
+PASS under the hog: alarm qx/0.1 stayed 0
+PASS under the hog: plc RUNNING throughout
+PASS scan cycles counted under the hog (the count grew)
+PASS the hog still ran when the sample ended
+PASS watchdog stayed armed, no trip under the hog
+PASS tracelogger wrote a kernel trace of the loaded stretch
+## after the hog
+PASS the REST server answers again
+PASS after the hog: pump seen on and off
+PASS after the hog: level stayed in 200..900 (320..786)
+PASS after the hog: alarm qx/0.1 stayed 0
+PASS after the hog: plc RUNNING throughout
+PASS watchdog armed, no trip in the whole run
+PASS the REST server ran through the whole run (same pid, no restart)
+PASS plant.py ran through the whole run
+cpu hog: 0 failure(s)
+PASS slm logged no component terminated by a signal during the run
+
+## the flood
+PASS flood ran as uid 1000 (not root) at priority 13: Modbus 3033 sent, 2973 answered; REST 3033 sent, 2969 answered
+
+## kernel trace of the loaded stretch (scripts/kev_count.py)
+INFO kernel trace: 640854 events on 4 CPU(s), counts only
+PASS the trace names one plc_main process and one openplc-wd process
+PASS plc_main scan task TASK0 was put on a CPU 3996 times under load
+PASS plc_main thread plc_dispatch was put on a CPU 3996 times under load
+PASS plc_main sent 2000 heartbeat pulses to openplc-wd under load
+PASS openplc-wd was put on a CPU 2400 times and received 2400 pulses
+INFO REST server threads put on a CPU 842 times under load
+PASS 4 of 4 hog processes were put on a CPU in the trace
+PASS after every hog was on a CPU, TASK0 was put on a CPU 3965 more times
+INFO after every hog was on a CPU, the REST server's threads were put on a CPU 147 times
+INFO flood process threads put on a CPU 1728 times under load
+
+exit=0
+result: 36 of 36 checks passed
