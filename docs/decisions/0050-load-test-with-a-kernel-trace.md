@@ -65,6 +65,7 @@ laptop, not reachable from the build host. No QNX header or tool may be copied i
   the hog and the flood, the watchdog does not trip, and the trace shows the scan task and the
   heartbeat pulses continuing after every hog was on a CPU.
 - The intermittent signal 11 in the REST server's process under this load is open; finding it is the next lab task.
+  Found: QNX 8.0's epoll used from several threads at once (ADR 0054).
   The PLC core kept scanning and slm restarted the server, which is the separation the port is built
   on, but a crash is a defect, not a feature.
 

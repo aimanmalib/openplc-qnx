@@ -1,0 +1,20 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: 97fa7e455cc468a86201d3f29ecf38bf27e08601
+# utc: 2026-12-12T08:14:48Z
+# epoll and poll from 8 threads at once, 300 loops each, 3 runs per case (ADR 0054).
+# The runtime's Python as the login user. States and counts only, no times.
+
+# python 3.14.0 qnx8
+
+## the QNX defect: epoll
+INFO epoll-open-close: ok 0, blocked 3, SIGSEGV 0, SIGABRT 0, other 0
+INFO epoll-reuse: ok 3, blocked 0, SIGSEGV 0, SIGABRT 0, other 0
+INFO default-open-close without port/qnx/python: ok 0, blocked 3, SIGSEGV 0, SIGABRT 0, other 0
+
+## the port: poll
+PASS poll-open-close: ok 3, blocked 0, SIGSEGV 0, SIGABRT 0, other 0
+PASS poll-reuse: ok 3, blocked 0, SIGSEGV 0, SIGABRT 0, other 0
+PASS default-open-close with port/qnx/python (as openplc-ctl starts the runtime): ok 3, blocked 0, SIGSEGV 0, SIGABRT 0, other 0
+PASS with port/qnx/python the default selector is PollSelector
+result: 4 of 4 checks passed
