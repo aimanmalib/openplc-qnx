@@ -7,6 +7,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A social preview card at 1280 x 640 (`docs/gallery/social/`, ADR 0048) from the `social` block of
+  `deck/gallery.json`; each count on it is checked against its committed log.
 - A 3:2 image gallery for the submission form (`docs/gallery/devpost/`, ADR 0047): 8 cards at 1500 x 1000 from
   the `devpost` block of `deck/gallery.json`, with new cards for the scan watchdog, the advisor and the
   refused attacks; captions fit the form's limit.

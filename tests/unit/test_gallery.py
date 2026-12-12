@@ -141,6 +141,46 @@ class DevpostSet(unittest.TestCase):
             self.assertIn("The %d attacks" % len(rows), card["caption"])
 
 
+class SocialCard(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg = gallery.load()
+        cls.sc = cls.cfg["social"]
+
+    def test_one_image_at_two_by_one_is_committed(self):
+        w, h = self.sc["size"]
+        self.assertEqual(w, h * 2)
+        self.assertEqual(png_size(ROOT / self.sc["out"] / ("%s.png" % self.sc["id"])), (w, h))
+
+    def test_readme_is_current(self):
+        self.assertEqual((ROOT / self.sc["out"] / "README.md").read_text(encoding="utf-8"), gallery.social_readme(self.cfg),
+                         "run scripts/gallery.py after editing deck/gallery.json")
+
+    def test_every_number_on_the_card_is_a_checked_fact(self):
+        for fact in self.sc["facts"]:
+            if re.search(r"\d", fact["text"].replace("/dev/openplc", "")):
+                self.assertIn("log", fact, fact["text"])
+
+    def test_a_fact_that_is_not_in_its_log_fails(self):
+        cfg = json.loads(json.dumps(self.cfg))
+        fact = next(f for f in cfg["social"]["facts"] if "log" in f)
+        fact["match"] = "^result: 99 of 99"
+        with self.assertRaises(gallery.GalleryError):
+            gallery.social_html(cfg)
+
+    def test_crop_is_inside_the_image(self):
+        x, y, w, h = self.sc["crop"]
+        iw, ih = png_size(ROOT / self.sc["image"])
+        self.assertLessEqual(x + w, iw)
+        self.assertLessEqual(y + h, ih)
+
+    def test_page_has_no_links_or_timing_figures(self):
+        page = gallery.social_html(self.cfg)
+        text = re.sub(r"<style>.*?</style>|data:[^\"]+", "", page, flags=re.S)
+        self.assertNotRegex(text, r"https?://")
+        self.assertNotRegex(text, r"\b\d+(\.\d+)?\s?(ms|us|µs)\b")
+
+
 class CommittedDeck(unittest.TestCase):
     def test_pdf_is_the_one_jana_describes(self):
         jana = json.loads((ROOT / "deck" / "JANA.json").read_text(encoding="utf-8"))

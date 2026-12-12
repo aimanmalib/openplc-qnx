@@ -309,5 +309,42 @@
         "caption": "Twelve steps, in English and in Bahasa Melayu. Step 7 follows one write through the resource manager's handlers."
       }
     ]
+  },
+  "social": {
+    "_note": "The social preview card (repository settings, link previews): one PNG at 1280 x 640 in docs/gallery/social/. Text stays inside the safe margin; a fact with a log and a match is checked against that committed log, so the card cannot claim more than the log shows. crop is the part of the image shown (x, y, width, height in its pixels), scaled to view_w.",
+    "size": [
+      1280,
+      640
+    ],
+    "out": "docs/gallery/social",
+    "id": "openplc-qnx-og",
+    "logo": "brand/logo-512.png",
+    "name": "openplc-qnx",
+    "line": "OpenPLC Runtime v4, ported to QNX 8.0 and built on the target",
+    "facts": [
+      {
+        "text": "The PLC's inputs and outputs as files under /dev/openplc"
+      },
+      {
+        "text": "A scan watchdog that drives outputs safe",
+        "log": "results/qnx/watchdog.log",
+        "match": "^result: 17 of 17 checks passed"
+      },
+      {
+        "text": "34 of 34 attacks refused",
+        "log": "results/qnx/serangan.log",
+        "match": "^result: 34 of 34 attacks refused"
+      }
+    ],
+    "image": "docs/codelab/en/img/tank-on-qnx.png",
+    "alt": "The tank demo page served by the QNX target",
+    "source": "deck/gallery.json · docs/codelab/en/img/tank-on-qnx.png",
+    "crop": [
+      118,
+      8,
+      1045,
+      850
+    ],
+    "view_w": 520
   }
 }
