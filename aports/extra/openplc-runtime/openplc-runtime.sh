@@ -18,7 +18,11 @@ OPENPLC_PERSISTENT_DATA_DIR=${OPENPLC_PERSISTENT_DATA_DIR:-/var/lib/openplc-runt
 export OPENPLC_RUNTIME_DIR OPENPLC_PERSISTENT_DATA_DIR
 
 fail() { echo "openplc-runtime: $*" >&2; exit 1; }
-[ "$(id -u)" = 0 ] || fail "run as root (sudo openplc-runtime ${1:-run})"
+case "${1:-}" in
+	setup|run) ;;
+	*) echo "usage: openplc-runtime setup|run" >&2; exit 2 ;;
+esac
+[ "$(id -u)" = 0 ] || fail "run as root (sudo openplc-runtime $1)"
 cd "$PREFIX" || fail "$PREFIX is missing"
 
 setup() {
@@ -59,8 +63,4 @@ run() {
 	exec "$VENV/bin/python3" -m webserver.app
 }
 
-case "${1:-}" in
-	setup) setup ;;
-	run) run ;;
-	*) echo "usage: openplc-runtime setup|run" >&2; exit 2 ;;
-esac
+"$1"

@@ -36,6 +36,9 @@ and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log
 - Found with the smoke check: the QNX `install` command ignores `-m` when its source is a
   symlink, and abuild links local sources into `$srcdir`, so the launcher was packaged 0644. The
   recipe sets the mode with `chmod` after `install`.
+- abuild warns `so dependency missing` for `libc++`, `qnx-gcc-libs`, `qnx-io-sock` and
+  `qnx-microkernel`: `plc_main` links QNX system libraries that no package in the configured
+  repositories provides. `ldd` resolves all of them on the target (smoke check).
 - Not opened as a pull request yet: it goes to qnx-ports/aports after the build log and an install
   on a fresh image pass.
 
