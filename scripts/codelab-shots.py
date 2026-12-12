@@ -17,7 +17,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-PAGES = {"index": "index.html", "codelab-en": "codelab/en/index.html", "codelab-ms": "codelab/ms/index.html"}
+PAGES = {"index": "index.html", "codelab-en": "codelab/en/index.html", "codelab-ms": "codelab/ms/index.html",
+         "safe-en": "codelab/en/resmgr-safe-state/index.html", "safe-ms": "codelab/ms/resmgr-safe-state/index.html"}
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):

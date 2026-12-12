@@ -41,7 +41,9 @@
   },
   "pages": [
     {"lang": "en", "source": "codelab/en/run-openplc-on-qnx.md", "output": "docs/codelab/en/index.html", "other": "docs/codelab/ms/index.html"},
-    {"lang": "ms", "source": "codelab/ms/run-openplc-on-qnx.md", "output": "docs/codelab/ms/index.html", "other": "docs/codelab/en/index.html"}
+    {"lang": "ms", "source": "codelab/ms/run-openplc-on-qnx.md", "output": "docs/codelab/ms/index.html", "other": "docs/codelab/en/index.html"},
+    {"lang": "en", "source": "codelab/en/resmgr-safe-state.md", "output": "docs/codelab/en/resmgr-safe-state/index.html", "other": "docs/codelab/ms/resmgr-safe-state/index.html"},
+    {"lang": "ms", "source": "codelab/ms/resmgr-safe-state.md", "output": "docs/codelab/ms/resmgr-safe-state/index.html", "other": "docs/codelab/en/resmgr-safe-state/index.html"}
   ],
   "upstream": {
     "_note": "qnx/codelabs copy of the English page (scripts/codelab-upstream.py). Only the markdown/<id>/ folder goes into the pull request.",

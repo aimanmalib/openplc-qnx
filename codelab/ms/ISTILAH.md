@@ -1,6 +1,6 @@
 # Jadual istilah codelab BM
 
-Codelab BM (`run-openplc-on-qnx.md`) menyebut setiap istilah teknikal dalam dua bahasa pada sebutan pertama:
+Codelab BM (`run-openplc-on-qnx.md`, `resmgr-safe-state.md`) menyebut setiap istilah teknikal dalam dua bahasa pada sebutan pertama:
 istilah Inggeris bercetak condong, dengan padanan BM. Susunannya ikut ayat: BM dahulu bila padanan BM ialah kata
 yang dipakai selepas itu (`tampalan (*patch*)`), Inggeris dahulu bila pelajar akan jumpa istilah Inggeris itu
 sebagai nama (`*resource manager* (pengurus sumber)`). Selepas itu teks memakai lajur "Dalam teks".
@@ -15,6 +15,7 @@ Arahan, output, nama fail dan nama API tidak diterjemah: pembaca menyalinnya ke 
 | driver | pemacu | pemacu |
 | forward (port) | majukan port | pemajuan port |
 | guest | mesin tetamu | mesin tetamu |
+| heartbeat | denyut jantung | denyut jantung |
 | handler | pengendali | pengendali |
 | hook | cangkuk | cangkuk |
 | installer | pemasang | pemasang |
@@ -28,6 +29,7 @@ Arahan, output, nama fail dan nama API tidak diterjemah: pembaca menyalinnya ke 
 | permission error | ralat kebenaran | ralat kebenaran |
 | plugin | pemalam | plugin (nama dalam dokumen huluan) |
 | preemptive | boleh dicelah | preemptive |
+| pulse (QNX) | pulse (denyut mesej) | pulse (nama dalam dokumen QNX) |
 | priority inheritance | warisan keutamaan | warisan keutamaan |
 | resource manager | pengurus sumber | resource manager (nama dalam dokumen QNX) |
 | scan cycle | kitaran imbasan | kitaran imbasan |
@@ -37,6 +39,8 @@ Arahan, output, nama fail dan nama API tidak diterjemah: pembaca menyalinnya ke 
 | shared library | pustaka kongsi | pustaka kongsi |
 | shell | shell | shell |
 | System Launch and Monitor (SLM) | — | nama komponen QNX |
+| timer | pemasa | pemasa |
+| trip | tersandung | tersandung, trip (nama dalam output) |
 | thread | bebenang | thread |
 | upload | muat naik | muat naik |
 | user networking (QEMU) | rangkaian pengguna | rangkaian pengguna |

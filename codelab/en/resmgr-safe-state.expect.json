@@ -1,0 +1,11 @@
+{
+  "_note": "What each step of codelab/en/resmgr-safe-state.md must print on the QNX target (scripts/qnx-codelab-safe.sh, scripts/codelab-expect.py). Per step: Python regular expressions, matched in order, one output line each.",
+  "steps": {
+    "2": ["^safeout$"],
+    "4": ["^safeout: /dev/safeout ready$", "^0$", "^1$", "write error: Invalid argument$", "^7 refused$"],
+    "5": ["^safeout: /dev/safeout ready$", "rw-r--r-- +1 qnxuser ", "/dev/safeout: Permission denied$", "^root refused$", "^owner wrote 1$", "^1$"],
+    "7": ["^safeout: /dev/safeout ready$", "^1$", "^safeout: no write for 2 s, output forced to 0$", "^0 tripped$"],
+    "8": ["write error: Resource busy$", "^1 refused while tripped$", "^1$", "^0 tripped$"],
+    "9": ["/dev/safeout.*No such file or directory", "^safeout stopped$"]
+  }
+}

@@ -453,6 +453,8 @@ kill "$PLANT_PID" 2>/dev/null || true
 ## Next steps
 Duration: 2:00
 
+- Write a resource manager of your own in the one-hour follow-up,
+  [A safe-state output as a QNX resource manager](https://aimanmalib.github.io/openplc-qnx/codelab/en/resmgr-safe-state/).
 - Read the upstream [OpenPLC Runtime](https://github.com/Autonomy-Logic/openplc-runtime) plugin
   documentation and write a plugin of your own.
 - Read about resource managers in the QNX documentation and the
