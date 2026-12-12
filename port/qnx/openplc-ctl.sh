@@ -83,6 +83,10 @@ ctl_run() {
   chmod "${OPENPLC_DATA_DIR_MODE:-0700}" "$OPENPLC_PERSISTENT_DATA_DIR" || fail "could not chmod $OPENPLC_PERSISTENT_DATA_DIR"
   # Upstream's webserver/config.py reads both; without them it keeps its database in /run.
   export OPENPLC_RUNTIME_DIR OPENPLC_PERSISTENT_DATA_DIR
+  # Crash reports (ADR 0054): a Python stack in the log on a fatal signal; a core file only when the
+  # conf raises the limit (slm starts us with 0; root may raise it, and the server inherits it).
+  [ "${OPENPLC_FAULTHANDLER:-yes}" = yes ] && export PYTHONFAULTHANDLER=1
+  ulimit -c "${OPENPLC_CORE_LIMIT:-0}" || fail "could not set the core file limit to $OPENPLC_CORE_LIMIT"
   echo $$ > "$PIDFILE"
   cd "$OPENPLC_PREFIX"
   case "${OPENPLC_SERVICE_USER:-root}" in
