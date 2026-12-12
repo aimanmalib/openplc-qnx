@@ -67,6 +67,14 @@ rc=0
     rc=1
   fi
 
+  # ADR 0054: openplc-ctl makes poll the server's default selector; an epoll instance shows in pidin
+  # as a connection of the process to itself.
+  if [ -n "$rpid" ]; then
+    self=$(echo "pidin -p $rpid fds | grep -c '<python3>' || true" | qnx_root 2>/dev/null | tr -dc '0-9')
+    if [ "${self:-x}" = 0 ]; then echo "PASS the REST server holds no epoll instance (poll selector, ADR 0054)"
+    else echo "FAIL the REST server holds ${self:-an unknown number of} epoll connection(s) to itself"; rc=1; fi
+  fi
+
   echo
   echo "## the flood"
   wait "$flood_ssh" || true
