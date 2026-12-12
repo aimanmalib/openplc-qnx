@@ -110,7 +110,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e12"></a>E12 | 34 attacks as another user, as the advisor and as the service user with its abilities: all refused, and the PLC kept running on the same core with the watchdog armed; the run on the old build found two holes, now fixed | [serangan.md](results/qnx/serangan.md), [serangan.log](results/qnx/serangan.log), [serangan-sebelum.log](results/qnx/serangan-sebelum.log) |
 | <a name="e13"></a>E13 | Lab checker: `openplc-ctl check tank` drives the inputs through `/dev/openplc` and passes 9 of 9 steps in English and Malay; a wrong expectation and a second writer both fail as they should: 14 of 14 checks | [check-tank.log](results/qnx/check-tank.log) |
 | <a name="e14"></a>E14 | CPU hog: one busy process per CPU at a priority above the web server; the web server stops answering, the tank stays in its band, the scan count grows and the watchdog never trips; the first run found the `/dev/openplc` service below the hog, now at 20: 25 of 25 checks | [beban-cpu.log](results/qnx/beban-cpu.log) |
-| <a name="e15"></a>E15 | Load with a kernel trace: the CPU hog plus a Modbus and REST flood from an ordinary user above it; the tank stays in its band, the watchdog never trips, and the kernel trace shows the scan task and its heartbeat pulses continuing after every hog was on a CPU: 37 of 37 checks, the REST server holding no epoll ([E17](#e17)) | [beban-trace.md](results/qnx/beban-trace.md), [beban-trace.log](results/qnx/beban-trace.log) |
+| <a name="e15"></a>E15 | Load with a kernel trace: the CPU hog plus a Modbus and REST flood from an ordinary user above it; the tank stays in its band, the watchdog never trips, and the kernel trace shows the scan task and its heartbeat pulses continuing after every hog was on a CPU, and the runtime counts 0 late scans of 5398 under the hogs: 38 of 38 checks, the REST server holding no epoll ([E17](#e17)) | [beban-trace.md](results/qnx/beban-trace.md), [beban-trace.log](results/qnx/beban-trace.log) |
 | <a name="e16"></a>E16 | One-hour codelab in C: a resource manager refuses root's write (`EACCES`), forces its output off when its writer is killed and refuses `1` until a reset; 6 of 6 run steps checked on the target | [codelab-safe.log](results/qnx/codelab-safe.log) |
 | <a name="e17"></a>E17 | Selectors from 8 threads at once on QNX 8.0, without OpenPLC: opening and closing an epoll in each thread, 6 of 6 runs ended with threads blocked; with poll, as the port now starts the runtime, 9 of 9 runs finished; the load test checks the REST server holds no epoll, and a control shows the check sees one epoll and no poll; 6 of 6 load runs in a row passed 37 of 37 | [epoll-threads.log](results/qnx/epoll-threads.log), [beban-trace.md](results/qnx/beban-trace.md), [beban-trace-ulang.log](results/qnx/beban-trace-ulang.log) |
 
@@ -220,9 +220,10 @@ port the web server and the advisor run as other users. They can read the PLC st
 write its outputs. I tested what that gives you on the QNX target:
 
 - I ran 4 CPU hogs at priority 12, above the REST server (10) and below the PLC's `/dev/openplc`
-  thread (20). The REST server stopped answering. The PLC's scan task was put on a CPU 3999 times,
-  the watchdog never tripped, and the tank level stayed between 301 and 782, inside its 200 to 900
-  limits ([E15](#e15)).
+  thread (20). The REST server stopped answering. The PLC's scan task was put on a CPU 3997 times,
+  the watchdog never tripped, and the tank level stayed between 303 and 786, inside its 200 to 900
+  limits. The runtime's own scan counter: 0 of 5398 scans finished late, after their next cycle was
+  due ([E15](#e15)).
 - I killed the REST server with `kill -9`. The PLC kept running and the end-to-end test still passed
   21 of 21 ([E4](#e4)).
 - Other users tried 34 attacks on the PLC, including a user with the service's own abilities. QNX

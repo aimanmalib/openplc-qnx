@@ -59,6 +59,26 @@ laptop, not reachable from the build host. No QNX header or tool may be copied i
    passing runs, free memory at the start and at the end of a run was the same. Which process holds the
    memory is not known yet; the lab VM was restarted each time.
 
+## Late scans (L3, 12 Dec 2026)
+
+The judges asked for a measure of our own software under the hogs, published as a count. The source is
+the OpenPLC runtime's own scan counter, not a QNX timing tool: `scan_cycle_manager.c` counts every scan
+of each task (`scan_count`) and every scan that ended after its next cycle was due (`overruns`), and the
+REST server returns both in `GET /api/status?include_stats=true`. `demo/tank/tests/scan_stats.py` reads
+those two counters only, summed over the program's tasks; the scan and cycle times in the same reply are
+dropped and never printed (QDL 4.6(i)).
+
+- The runtime's UNIX socket takes one client and the REST server holds it, so the count goes through
+  REST. The REST server runs at priority 10 and gets no CPU under the hog, so `cpu-hog.sh` reads the
+  counters at three points: before the normal sample, just before the hogs start, and once the REST
+  server answers again after them. The "under the hog" stretch therefore also holds the few scans
+  between the hogs ending and the first answer.
+- `qnx-load-trace.sh` logs in on the host and hands the bearer token to the target script on its stdin
+  (never on a command line or in a log). Either count missing = FAIL (fail closed).
+- Each stretch prints `INFO <stretch>: late scans: N of M`. It is INFO, not PASS/FAIL: the count is
+  published as it is, also when N > 0. First run: 0 of 1624 before the hog, 0 of 5398 under it.
+- Public text gives the count only: no scan or cycle time, no comparison with another OS.
+
 ## Consequences
 
 - `results/qnx/beban-trace.log` and `results/qnx/beban-trace.md`: the tank stays in its band under
@@ -72,4 +92,5 @@ laptop, not reachable from the build host. No QNX header or tool may be copied i
 ## Undo
 
 Drop `scripts/qnx-load-trace.sh`, `scripts/kev_count.py`, `demo/tank/tests/flood.py` and the
-`TRACE_KEV` block in `cpu-hog.sh`. `qnx_install_tank` can stay: `qnx-cpuhog.sh` uses it.
+`TRACE_KEV` block in `cpu-hog.sh`. The late-scan count alone: drop `demo/tank/tests/scan_stats.py`, the
+`stats`/`late` lines in `cpu-hog.sh` and the token block in `qnx-load-trace.sh`. `qnx_install_tank` can stay: `qnx-cpuhog.sh` uses it.

@@ -41,9 +41,8 @@ Technologies.
 <!-- huraian mula -->
 ## Who it is for
 
-OpenPLC is the open-source PLC runtime that schools and small machine builders use. The upstream repository has 492
-stars and 115 forks. In OpenPLC the scan loop, the web UI, the Modbus server and the plugins all run on one
-general-purpose OS. While porting it, I found that one stuck log reader could stall the whole runtime. Patch 0009
+OpenPLC is the open-source PLC runtime that schools and small machine builders use. Upstream has 492 stars and
+115 forks. In OpenPLC the scan loop, web UI, Modbus server and plugins all run on one general-purpose OS. While porting it, I found that one stuck log reader could stall the whole runtime. Patch 0009
 fixes that.
 
 QNX already runs controllers that must not stop, and it keeps each part in its own process. In this port the web
@@ -51,8 +50,9 @@ server and the advisor run as other users. They can read the PLC state. They can
 that gives you on the QNX target:
 
 - I ran 4 CPU hogs at priority 12, above the REST server (10) and below the PLC's `/dev/openplc` thread (20). The REST
-  server stopped answering. The PLC's scan task was put on a CPU 3999 times, the watchdog never tripped, and the tank
-  level stayed between 301 and 782, inside its 200 to 900 limits.
+  server stopped answering. The PLC's scan task was put on a CPU 3997 times, the watchdog never tripped, and the tank
+  level stayed between 303 and 786, inside its 200 to 900 limits. The runtime's own scan counter: 0 of 5398 scans
+  finished late.
 - I killed the REST server with kill -9. The PLC kept running and the end-to-end test still passed 21 of 21.
 - Other users tried 34 attacks on the PLC, including a user with the service's own abilities. QNX refused all 34.
 - When the scan stops, a watchdog moves the outputs to a safe state. 17 of 17 checks pass.
@@ -106,8 +106,8 @@ for two Python packages the Modbus plugin needs. When a release includes a fix, 
 
 ## Challenges I ran into
 
-QSTI refuses root SSH logins and has no OpenRC, so everything runs as `qnxuser` with `sudo` under `slm`. The image's
-psutil broke the REST server's process checks, and QNX refuses `SCHED_OTHER` at priority 0.
+QSTI has no root SSH and no OpenRC, so everything runs as `qnxuser` under `slm`. Its psutil broke the REST server's
+process checks, and QNX refuses `SCHED_OTHER` at priority 0.
 
 ## Limitations
 

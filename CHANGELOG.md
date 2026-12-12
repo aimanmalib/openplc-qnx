@@ -7,6 +7,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `demo/tank/tests/scan_stats.py` (ADR 0050, L3): the load test counts late scans before and under the 4 CPU hogs from
+  the runtime's own scan counter and prints `late scans: N of M` (`results/qnx/beban-trace.log`: 0 of 1624, 0 of 5398;
+  38 of 38 checks).
 - `port/qnx/tests/fixed_priority.c` and `scripts/qnx-fixed-priority.sh` (ADR 0056): what `_NTO_CHF_FIXED_PRIORITY` does
   to the thread that receives, checked on the target (`results/qnx/fixed-priority.log`, 8 of 8). The resource manager
   skill in `docs/upstream/` now states that result.
