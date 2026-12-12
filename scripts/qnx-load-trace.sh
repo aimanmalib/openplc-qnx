@@ -68,11 +68,18 @@ rc=0
   fi
 
   # ADR 0054: openplc-ctl makes poll the server's default selector; an epoll instance shows in pidin
-  # as a connection of the process to itself.
-  if [ -n "$rpid" ]; then
-    self=$(echo "pidin -p $rpid fds | grep -c '<python3>' || true" | qnx_root 2>/dev/null | tr -dc '0-9')
-    if [ "${self:-x}" = 0 ]; then echo "PASS the REST server holds no epoll instance (poll selector, ADR 0054)"
-    else echo "FAIL the REST server holds ${self:-an unknown number of} epoll connection(s) to itself"; rc=1; fi
+  # as a connection of the process to itself. scripts/pidin_fds.py fails closed: no pidin block for
+  # the pid (pidin failed, empty output, no pid) is a FAIL, never a count of 0.
+  if [ -z "$rpid" ]; then
+    echo "FAIL no REST server pid in the hog log, so its selector was not checked"; rc=1
+  else
+    echo "pidin -p $rpid fds" | qnx_root > "$work/fds.txt" 2>/dev/null || true
+    if self=$(tr -d '\r' < "$work/fds.txt" | python3 "$(dirname "$0")/pidin_fds.py" "$rpid" 2>"$work/fds.err"); then
+      if [ "$self" = 0 ]; then echo "PASS the REST server holds no epoll instance (poll selector, ADR 0054)"
+      else echo "FAIL the REST server holds $self epoll connection(s) to itself"; rc=1; fi
+    else
+      echo "FAIL could not read the REST server's fds with pidin: $(head -n 1 "$work/fds.err")"; rc=1
+    fi
   fi
 
   echo

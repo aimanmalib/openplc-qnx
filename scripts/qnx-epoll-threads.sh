@@ -35,6 +35,19 @@ run_case() {
       END { printf "ok %d, blocked %d, SIGSEGV %d, SIGABRT %d, other %d\n", ok, bl, sv, ab, ot }'
 }
 
+# pidin_control LABEL SELECTOR-CODE: start the runtime's Python holding one selector, read its fds
+# with pidin and print what scripts/pidin_fds.py counts (or "unreadable"). The control for the
+# REST server's check in scripts/qnx-load-trace.sh: an epoll instance must count, poll must not.
+pidin_control() {
+  # shellcheck disable=SC2016  # $! and $p expand on the target
+  printf '%s -c "import select, time; s = %s; time.sleep(30)" >/dev/null 2>&1 &\np=$!\nsleep 3\necho "PID $p"\npidin -p $p fds\nkill $p\n' \
+    "'$py'" "$2" | qnx_root > "$work/ctl.txt" 2>/dev/null || true
+  local pid
+  pid=$(tr -d '\r' < "$work/ctl.txt" | sed -n 's/^PID \([0-9][0-9]*\)$/\1/p')
+  tr -d '\r' < "$work/ctl.txt" | grep -v '^PID ' | python3 "$REPO_ROOT/scripts/pidin_fds.py" "${pid:-0}" 2>/dev/null \
+    || echo unreadable
+}
+
 {
   qnx_log_header
   echo "# epoll and poll from $THREADS threads at once, $LOOPS loops each, $REPEATS runs per case (ADR 0054)."
@@ -59,6 +72,14 @@ run_case() {
     "ok $REPEATS,"*) echo "PASS default-open-close with port/qnx/python (as openplc-ctl starts the runtime): $res" ;;
     *) echo "FAIL default-open-close with port/qnx/python (as openplc-ctl starts the runtime): $res" ;;
   esac
+  echo
+  echo "## control for the load test's pidin check (scripts/pidin_fds.py)"
+  n=$(pidin_control epoll 'select.epoll()')
+  case $n in ''|unreadable|0) echo "FAIL a process holding one epoll shows $n connection(s) to itself in pidin" ;;
+    *) echo "PASS a process holding one epoll shows $n connection(s) to itself in pidin" ;; esac
+  n=$(pidin_control poll 'select.poll()')
+  [ "$n" = 0 ] && echo "PASS a process holding a poll object shows 0 connections to itself in pidin" \
+    || echo "FAIL a process holding a poll object shows $n connection(s) to itself in pidin"
   res=$(qnx_ssh "PYTHONPATH='$shim' '$py' -c 'import selectors; print(selectors.DefaultSelector.__name__)'" | tr -d '\r')
   [ "$res" = PollSelector ] && echo "PASS with port/qnx/python the default selector is PollSelector" \
     || echo "FAIL with port/qnx/python the default selector is $res, not PollSelector"
