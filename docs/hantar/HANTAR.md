@@ -25,7 +25,8 @@ Technologies.
 - Repository: https://github.com/aimanmalib/openplc-qnx
 - Upstream project (referenced by URL, not forked): https://github.com/Autonomy-Logic/openplc-runtime
 - Upstream pull request: https://github.com/qnx-ports/aports/pull/983 (pyserial). Also open:
-  https://github.com/qnx-ports/aports/pull/984 (pymodbus) and https://github.com/qnx-ports/psutil/pull/2 (psutil)
+  https://github.com/qnx-ports/aports/pull/984 (pymodbus), https://github.com/qnx-ports/psutil/pull/2 (psutil),
+  https://github.com/qnx/qnx-agent-skills/pull/6 (resource manager skill). Issue: https://github.com/qnx-ports/aports/issues/985
 - Codelab (English): https://aimanmalib.github.io/openplc-qnx/codelab/en/ (live when the repository opens; the
   same codelab is `codelab/en/run-openplc-on-qnx.md` in the repository)
 - Codelab (Bahasa Melayu): https://aimanmalib.github.io/openplc-qnx/codelab/ms/ (live when the repository opens;
@@ -91,9 +92,9 @@ fail in the Editor, not the port.
 
 ## Upstream
 
-Open pull requests: qnx-ports/aports#983 (pyserial, with a QNX `list_ports` patch), qnx-ports/aports#984 (pymodbus)
-and qnx-ports/psutil#2 (four process fixes for QNX 8.0). Still a draft: a lesson for `qnx/qnx-agent-skills`
-(`docs/upstream/`).
+Open pull requests: qnx-ports/aports#983 (pyserial, with a QNX `list_ports` patch), qnx-ports/aports#984 (pymodbus),
+qnx-ports/psutil#2 (four process fixes) and qnx/qnx-agent-skills#6 (a resource manager skill). Issue:
+qnx-ports/aports#985 (`openssl req -addext` crash).
 
 ## Challenges I ran into
 

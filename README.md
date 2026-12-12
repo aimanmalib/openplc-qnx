@@ -154,7 +154,9 @@ applies to both tags (ADR 0034).
 
 Outside the patches: `port/qnx/psutil-qnx.patch` fixes the QNX psutil package the REST server
 needs, and the installer writes the HTTPS certificate with a config file because the image's
-`openssl` command crashes on `-addext`. The reasons are in `docs/decisions/` (ADR 0010 to 0017).
+`openssl` command crashes on `-addext`
+([`results/qnx/openssl-addext.log`](results/qnx/openssl-addext.log), reported as
+[qnx-ports/aports#985](https://github.com/qnx-ports/aports/issues/985)). The reasons are in `docs/decisions/` (ADR 0010 to 0017).
 
 ## QNX-native I/O: `/dev/openplc`
 
@@ -295,16 +297,18 @@ Upstream: [Autonomy-Logic/openplc-runtime](https://github.com/Autonomy-Logic/ope
 `v4.3.2` (commit `9fb5e1a`), pinned in `UPSTREAM`. Tested on v4.3.2 and v4.4.0 (`patches/v4.4.0.upstream`).
 This repository holds patches and scripts only.
 
-What I sent upstream from this work, and where each one stands (state from `gh pr view`, 12 December):
+What I sent upstream from this work, and where each one stands (state from `gh pr view` and `gh issue view`, 12 December):
 
-| Pull request | What it adds | From here | State |
+| Upstream | What it adds | From here | State |
 |---|---|---|---|
 | [qnx-ports/aports#983](https://github.com/qnx-ports/aports/pull/983) | `extra/python3-pyserial`, with a QNX `list_ports` patch | [`aports/extra/python3-pyserial`](aports/extra/python3-pyserial) | open |
 | [qnx-ports/aports#984](https://github.com/qnx-ports/aports/pull/984) | `extra/python3-pymodbus` 3.16.3 | [`aports/extra/python3-pymodbus`](aports/extra/python3-pymodbus) | open |
 | [qnx-ports/psutil#2](https://github.com/qnx-ports/psutil/pull/2) | fixes `ppid`, `cpu_times`, `create_time` and `process_iter` on QNX 8.0 | [`docs/upstream/psutil/`](docs/upstream/psutil) | open |
+| [qnx/qnx-agent-skills#6](https://github.com/qnx/qnx-agent-skills/pull/6) | skill `qnx-resmgr-file-per-point`: a resource manager with one file per I/O point | [`docs/upstream/qnx-agent-skills-lesson.md`](docs/upstream/qnx-agent-skills-lesson.md) | open |
+| [qnx-ports/aports#985](https://github.com/qnx-ports/aports/issues/985) (issue) | `openssl req -addext` crashes with a segmentation fault; the config-file form works | [`results/qnx/openssl-addext.log`](results/qnx/openssl-addext.log) | open |
 
 `python3-dotenv` needed no pull request: [qnx-ports/aports#947](https://github.com/qnx-ports/aports/pull/947)
-landed first. Still a draft here: a resource manager lesson for `qnx/qnx-agent-skills` (`docs/upstream/`).
+landed first.
 
 ## Limitations
 
