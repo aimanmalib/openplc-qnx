@@ -1,0 +1,28 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.4.1 fe0ccceb95406c3ad35ad9aa6490966b8cd09be7
+# repo: 719fdc0b5efbbd137ebf27fad418e4193aa964c0
+# utc: 2026-12-12T14:15:13Z
+# T3 end-to-end on the QNX target. Educational prototype, not for controlling real machinery.
+
+[14:15:16Z] PASS runtime answers /api/version: {"version": "v4.4.1"}
+[14:15:18Z] PASS log in as the lab admin, JWT issued: create the first admin: HTTP 201, log in: HTTP 200
+[14:15:18Z] PASS upload program.zip: HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[14:15:35Z] PASS compile on the runtime: status=SUCCESS exit_code=0
+[14:15:35Z] PASS start, status RUNNING: STATUS:RUNNING
+[14:15:36Z] PASS debug WebSocket: program MD5 matches the payload: GET_MD5 0a181c286e28035cd8b416dcd1ada085 (payload 0a181c286e28035cd8b416dcd1ada085), byte order little
+[14:15:37Z] PASS level below LOW_LEVEL: pump on: inputs level=150 stop_input=False; want {'pump': True, 'level': 150, 'stop_input': False}; got {'pump': True, 'alarm': False, 'level': 150, 'stop_input': False}
+[14:15:37Z] PASS debug WebSocket reads the variables: GET_LIST {'level': 150, 'stop_input': 0, 'pump': 1, 'alarm': 0, 'low_level': 300, 'high_level': 800, 'alarm_level': 950}, scan counter 82
+[14:15:37Z] PASS level between thresholds: pump stays on: inputs level=550 stop_input=None; want {'pump': True, 'level': 550}; got {'pump': True, 'alarm': False, 'level': 550, 'stop_input': False}
+[14:15:38Z] PASS level above HIGH_LEVEL: pump off: inputs level=875 stop_input=None; want {'pump': False, 'alarm': False, 'level': 875}; got {'pump': False, 'alarm': False, 'level': 875, 'stop_input': False}
+[14:15:39Z] PASS level between thresholds: pump stays off: inputs level=550 stop_input=None; want {'pump': False, 'level': 550}; got {'pump': False, 'alarm': False, 'level': 550, 'stop_input': False}
+[14:15:40Z] PASS level above ALARM_LEVEL: alarm on: inputs level=975 stop_input=None; want {'alarm': True, 'pump': False, 'level': 975}; got {'pump': False, 'alarm': True, 'level': 975, 'stop_input': False}
+[14:15:41Z] PASS stop input set at low level: pump off: inputs level=150 stop_input=True; want {'pump': False, 'level': 150, 'stop_input': True}; got {'pump': False, 'alarm': False, 'level': 150, 'stop_input': True}
+[14:15:41Z] PASS stop input cleared: pump on: inputs level=None stop_input=False; want {'pump': True, 'stop_input': False}; got {'pump': True, 'alarm': False, 'level': 150, 'stop_input': False}
+[14:15:42Z] PASS Modbus write to a spare coil (FC5, read back FC1): coil 7 (%QX0.7): set -> True, cleared -> False
+[14:15:42Z] PASS debug WebSocket writes LOW_LEVEL: forced 301, released; reads 301 (initial 300)
+[14:15:45Z] PASS stop, status STOPPED: STATUS:STOPPED
+[14:15:46Z] PASS start again, status RUNNING: STATUS:RUNNING
+[14:15:46Z] PASS debug WebSocket after restart: MD5 still matches: GET_MD5 0a181c286e28035cd8b416dcd1ada085 (payload 0a181c286e28035cd8b416dcd1ada085), byte order little
+[14:15:46Z] PASS stop then start begins from the initial state: LOW_LEVEL before stop 301, after start 300 (initial 300); scan counter before 361, after 427
+[14:15:49Z] PASS final stop: STATUS:STOPPED
+exit=0

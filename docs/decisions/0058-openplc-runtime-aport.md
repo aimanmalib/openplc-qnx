@@ -29,9 +29,10 @@ PyJWT and their dependencies. None of them is in the QNX 8.0.5 `core`/`extra` re
   launcher: the HTTPS certificate from a config file (openssl `-addext` crash), `/run` linked to
   `/var/run`, poll as the default Python selector (ADR 0054). Lab-only parts of the installer stay
   out: slm supervision, the watchdog, the non-root service user, the `qnx_resmgr` plugin.
-- psutil comes from `python3-psutil`. The bugs our installer patches in a venv copy (ADR 0052) are
-  in qnx-ports/psutil#2; the fresh-image install shows whether the runtime reaches RUNNING with the
-  package as it is.
+- psutil comes from `python3-psutil>=7.2.2_alpha3`, unpatched. The older `7.2.2_alpha-r0` stops the
+  REST server at start-up (`self.self` in `create_time`). With alpha3 the four bugs left (ADR 0052,
+  qnx-ports/psutil#2) are not on the path T3 takes: the packaged runtime passed T3 21 of 21
+  (`results/qnx/T3-apk.md`). The installer keeps its patched venv copy, which also covers them.
 
 ## Consequences
 

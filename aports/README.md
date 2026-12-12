@@ -26,7 +26,10 @@ and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log
   the parts the runtime uses at run time in `/usr/lib/openplc-runtime` (core sources, scripts,
   REST server, `build/plc_main`), not the tests, docs, Docker and Windows files.
 - Run-time dependencies: the compiler and `bash` (upload compile), `python3-pyserial` and
-  `python3-pymodbus` (the two pull requests above), `python3-psutil`, `openssl`.
+  `python3-pymodbus` (the two pull requests above), `openssl`, and `python3-psutil>=7.2.2_alpha3`. With
+  the older `7.2.2_alpha-r0` the REST server stops at start-up (`AttributeError: 'Process' object has no
+  attribute 'self'` in `create_time`); `7.2.2_alpha3` (qnx-ports/aports#951) has that fix, and the
+  runtime runs with it as packaged.
 - Flask and the other REST server requirements are not packaged for QNX. `openplc-runtime setup`
   (`openplc-runtime.sh`) installs the pinned `requirements.txt` with pip into the runtime's own
   venv, as upstream's `start_openplc.sh` does, makes the Modbus plugins' venvs and writes the HTTPS
@@ -39,8 +42,13 @@ and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log
 - abuild warns `so dependency missing` for `libc++`, `qnx-gcc-libs`, `qnx-io-sock` and
   `qnx-microkernel`: `plc_main` links QNX system libraries that no package in the configured
   repositories provides. `ldd` resolves all of them on the target (smoke check).
-- Not opened as a pull request yet: it goes to qnx-ports/aports after the build log and an install
-  on a fresh image pass.
+- Results on the target: `results/qnx/apk-openplc-runtime.log` (fetch, checksums, the 10 patches
+  apply, `abuild -r`, smoke check). `scripts/qnx-aport-run.sh` installs the built package on the lab
+  image, runs `openplc-runtime setup` and `run` with an empty data directory, and puts T3 through it:
+  upload of the tank program, compile on the target, RUNNING, Modbus, stop and start, 21 of 21
+  (`results/qnx/T3-apk.md`, `results/qnx/aport-run.log`). Then it removes the package and what it
+  made, puts back the lab's psutil version and starts the lab install again.
+- Not opened as a pull request yet: it goes to qnx-ports/aports after an install on a fresh image.
 
 ## What the gate does on the target
 

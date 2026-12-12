@@ -205,8 +205,10 @@ instead of reading in a loop; the tank advisor waits this way for the pump and t
   service runs this way (ADR 0035).
 - `port/qnx/openplc-ctl.sh`: service control with `on -d`, `on -A ... -u`, `ln -sP` and `slmctl`.
 - `port/qnx/install-qnx.sh`: start at boot with a second System Launch and Monitor (`slm`) instance.
-- `aports/extra/`: two `APKBUILD` recipes (`python3-pyserial`, `python3-pymodbus`) built natively on the target
-  with `abuild`. A third, `python3-dotenv`, is now in `qnx-ports/aports` (#947), so I dropped my copy.
+- `aports/extra/`: three `APKBUILD` recipes built natively on the target with `abuild`: `python3-pyserial`,
+  `python3-pymodbus` and `openplc-runtime` (upstream v4.4.1 with the 10 patches; the installed package passed
+  T3 21 of 21, [T3-apk.md](results/qnx/T3-apk.md)). `python3-dotenv` is now in `qnx-ports/aports` (#947), so I
+  dropped my copy.
 - `results/qnx/`: every target log starts with the target's `uname -a`.
 
 ## Who it is for
@@ -256,7 +258,8 @@ What adopting it takes today:
   `https://<guest>:8443`. Nothing in the user's program changes.
 - **Packages:** `python3-dotenv` is already in [qnx-ports/aports](https://github.com/qnx-ports/aports)
   (#947). The `pyserial` and `pymodbus` recipes in [`aports/`](aports/README.md) built on the target with
-  `abuild`, and both are open pull requests to `qnx-ports/aports` (see [Upstream](#upstream)).
+  `abuild`, and both are open pull requests to `qnx-ports/aports` (see [Upstream](#upstream)). The
+  `openplc-runtime` recipe packages the runtime itself (ADR 0058).
 
 ## Reproduce: install and run
 
