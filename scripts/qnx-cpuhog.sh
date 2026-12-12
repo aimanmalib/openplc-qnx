@@ -30,22 +30,7 @@ rc=0
   echo "# A CPU hog above the web server; the PLC keeps the tank in its band (ADR 0045). States only, no times."
   echo "# Educational prototype, not for controlling real machinery."
   echo
-  echo "## install the committed tree, reload the slm supervisor"
-  qnx_push_repo
-  printf "sh '%s/port/qnx/install-qnx.sh' </dev/null\n" "$OPENPLC_PORT_DIR" | qnx_root > "$work/install.log" 2>&1 \
-    || { tail -n 20 "$work/install.log"; echo "exit=1"; exit 1; }
-  grep -E "^==>" "$work/install.log" | tail -n 4 || true
-  echo "openplc-ctl reload" | qnx_root 2>&1 | tail -n 3 || rc=$?
-
-  echo
-  echo "## upload the tank program with /dev/openplc on"
-  qnx_tank_bundle "" "$work/bundle.zip" || die "could not build the tank bundle"
-  qnx_https_tunnel
-  python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$ADMIN_FILE" \
-    --payload "$work/bundle.zip" --hold 5 --every 5 > "$work/upload.log" 2>&1 || rc=$?
-  # Only the verdict: the helper's own lines carry elapsed seconds, and this log has no times.
-  grep -E "all RUNNING: (yes|no)|FAIL|[Ee]rror" "$work/upload.log" | sed "s/^.*all RUNNING/status reads all RUNNING/" | tail -n 3 || true
-
+  qnx_install_tank "$work" "$ADMIN_FILE" || { rc=$?; [ -s "$work/upload.log" ] || { echo "exit=1"; exit 1; }; }
   echo
   printf "TANK_DIR='%s/demo/tank' sh '%s/demo/tank/tests/cpu-hog.sh'\n" "$OPENPLC_PORT_DIR" "$OPENPLC_PORT_DIR" \
     | qnx_root 2>&1 || rc=$?

@@ -14,7 +14,7 @@
 # ends by itself after HOG_S, so a lost SSH session cannot leave the target loaded.
 #
 # Settings by env (scenario-lib.sh has the rest): HOG_PRIO, HOG_N (default: one per CPU), HOG_S,
-# OBS_PRIO, NORMAL_S, SAMPLE_S, WEB_WAIT_S, RESMGR_CONF. Prints PASS/FAIL/INFO lines, states only, no times
+# OBS_PRIO, NORMAL_S, SAMPLE_S, WEB_WAIT_S, RESMGR_CONF, TRACE_KEV, TRACE_S, TRACE_ARGS. Prints PASS/FAIL/INFO lines, states only, no times
 # (QDL 4.6(i)); exits 1 on any FAIL.
 # Educational prototype, not for controlling real machinery.
 HOG_PRIO=${HOG_PRIO:-12}; HOG_S=${HOG_S:-60}; OBS_PRIO=${OBS_PRIO:-30}
@@ -75,10 +75,25 @@ start_plant "$OBS_PRIO"
 sample "$NORMAL_S"; regulates "before the hog"
 
 echo "## $HOG_N busy process(es) at priority $HOG_PRIO, one per CPU"
+# TRACE_KEV set (scripts/qnx-load-trace.sh): a kernel trace of the loaded stretch, in limited mode
+# (TRACE_ARGS: no kernel-call or interrupt classes), at this script's priority so the hog cannot
+# starve it. Its output goes to a file: no pipe while the hog runs.
+tpid=
+if [ -n "${TRACE_KEV:-}" ]; then
+  rm -f "$TRACE_KEV"
+  # shellcheck disable=SC2086  # TRACE_ARGS is a list of options
+  tracelogger -s "${TRACE_S:-$SAMPLE_S}" ${TRACE_ARGS:--F 1 -F 2} -f "$TRACE_KEV" > "$tmp/trace.out" 2>&1 &
+  tpid=$!
+fi
 # hog_watch.py: the loaded stretch without pipes (the pipe manager runs at 10 and stalls too)
 "$PYTHON" "${0%/*}/hog_watch.py" --prio "$HOG_PRIO" --n "$HOG_N" --seconds "$HOG_S" --sample "$SAMPLE_S" \
   --web-wait "$WEB_WAIT_S" --port "$OPENPLC_HTTPS_PORT" --devfs "$D" --wd-state "$st" --tmp "$tmp" \
   --low "$LOW" --high "$HIGH" --margin "$MARGIN" --python "$PYTHON" || fails=$((fails + 1))
+if [ -n "$tpid" ]; then
+  if wait "$tpid" && [ -s "$TRACE_KEV" ]; then ok "tracelogger wrote a kernel trace of the loaded stretch"
+  else bad "tracelogger: $(tail -n 2 "$tmp/trace.out")"; fi
+  chmod 644 "$TRACE_KEV" 2>/dev/null
+fi
 
 echo "## after the hog"
 i=0; got=none

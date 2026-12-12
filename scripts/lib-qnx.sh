@@ -124,3 +124,25 @@ PY
   rm -f "$tmp"
   return "$rc"
 }
+
+# qnx_install_tank WORK ADMIN_FILE: install the committed tree on the target (install-qnx.sh, then
+# openplc-ctl reload) and upload the tank program with /dev/openplc on (no Modbus master). Prints the
+# install steps and the upload verdict only (the helper's own lines carry elapsed seconds); returns
+# non-zero when the reload or the upload failed. Leaves the HTTPS tunnel open (QNX_HTTPS_URL).
+qnx_install_tank() {
+  local work=$1 admin=$2 rc=0
+  echo "## install the committed tree, reload the slm supervisor"
+  qnx_push_repo
+  printf "sh '%s/port/qnx/install-qnx.sh' </dev/null\n" "$OPENPLC_PORT_DIR" | qnx_root > "$work/install.log" 2>&1 \
+    || { tail -n 20 "$work/install.log"; return 1; }
+  grep -E "^==>" "$work/install.log" | tail -n 4 || true
+  echo "openplc-ctl reload" | qnx_root 2>&1 | tail -n 3 || rc=$?
+  echo
+  echo "## upload the tank program with /dev/openplc on"
+  qnx_tank_bundle "" "$work/bundle.zip" || die "could not build the tank bundle"
+  qnx_https_tunnel
+  python3 "$REPO_ROOT/scripts/runtime-check.py" --url "$QNX_HTTPS_URL" --admin-file "$admin" \
+    --payload "$work/bundle.zip" --hold 5 --every 5 > "$work/upload.log" 2>&1 || rc=$?
+  grep -E "all RUNNING: (yes|no)|FAIL|[Ee]rror" "$work/upload.log" | sed "s/^.*all RUNNING/status reads all RUNNING/" | tail -n 3 || true
+  return "$rc"
+}
