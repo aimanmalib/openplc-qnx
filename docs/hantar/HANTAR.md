@@ -31,6 +31,8 @@ Technologies.
   same codelab is `codelab/en/run-openplc-on-qnx.md` in the repository)
 - Codelab (Bahasa Melayu): https://aimanmalib.github.io/openplc-qnx/codelab/ms/ (live when the repository opens;
   `codelab/ms/run-openplc-on-qnx.md`)
+- One-hour codelab in C (English and Bahasa Melayu): https://aimanmalib.github.io/openplc-qnx/codelab/en/resmgr-safe-state/
+  (live when the repository opens; `codelab/en/resmgr-safe-state.md`, `codelab/ms/resmgr-safe-state.md`)
 - Video (150 s, YouTube): https://youtu.be/apQ8tsXQMLM
 
 ## About the project

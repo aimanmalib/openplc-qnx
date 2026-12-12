@@ -18,6 +18,7 @@ switches the pump, and a web page that draws both.
 - Video (150 s): [https://youtu.be/apQ8tsXQMLM](https://youtu.be/apQ8tsXQMLM)
 - Codelab (English): [Run an open-source PLC on QNX 8.0 (no hardware needed)](codelab/en/run-openplc-on-qnx.md)
 - Codelab (Bahasa Melayu): [Jalankan PLC sumber terbuka atas QNX 8.0 (tanpa perkakasan)](codelab/ms/run-openplc-on-qnx.md)
+- One-hour codelab in C: [A safe-state output as a QNX resource manager](codelab/en/resmgr-safe-state.md) ([Bahasa Melayu](codelab/ms/resmgr-safe-state.md))
 - Evidence for every claim: [`EVIDENCE.md`](EVIDENCE.md)
 - Slides: [`docs/deck.pdf`](docs/deck.pdf) · pictures with captions: [`docs/gallery/`](docs/gallery/README.md)
 
@@ -36,7 +37,7 @@ to a line in a target log.
 | Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, and the same Editor workflow for OpenPLC users. | [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
 | Innovation & AI Creativity | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. An advisor outside the PLC loop, run as a user that is not root, reads those files and explains the tank in English and Malay, by rules or through an optional language model; its write opens are refused and the PLC keeps running when it is killed. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c), [advisor](demo/advisor/README.md), [`results/qnx/advisor.log`](results/qnx/advisor.log) · evidence [E8](#e8) |
 | Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log), [`results/qnx/serangan.md`](results/qnx/serangan.md) · evidence [E8](#e8), [E9](#e9), [E12](#e12), [E14](#e14), [E15](#e15) |
-| Best Codelab | 12 steps in English and Bahasa Melayu. The English commands ran in order on a fresh image (T5). | [English](codelab/en/run-openplc-on-qnx.md), [Bahasa Melayu](codelab/ms/run-openplc-on-qnx.md), [`results/qnx/T5.log`](results/qnx/T5.log) · evidence [E6](#e6) |
+| Best Codelab | Two codelabs in English and Bahasa Melayu. The first, 12 steps, installs and runs the PLC; its English commands ran in order on a fresh image (T5). The second, one hour in C, builds a resource manager that only its owner may write and that forces its output off when the writes stop; every step ran on the target and was checked. | [English](codelab/en/run-openplc-on-qnx.md), [Bahasa Melayu](codelab/ms/run-openplc-on-qnx.md), [`results/qnx/T5.log`](results/qnx/T5.log), [safe-state codelab](codelab/en/resmgr-safe-state.md), [`results/qnx/codelab-safe.log`](results/qnx/codelab-safe.log) · evidence [E6](#e6), [E16](#e16) |
 
 ## Verify in 3 steps
 
@@ -110,6 +111,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e13"></a>E13 | Lab checker: `openplc-ctl check tank` drives the inputs through `/dev/openplc` and passes 9 of 9 steps in English and Malay; a wrong expectation and a second writer both fail as they should: 14 of 14 checks | [check-tank.log](results/qnx/check-tank.log) |
 | <a name="e14"></a>E14 | CPU hog: one busy process per CPU at a priority above the web server; the web server stops answering, the tank stays in its band, the scan count grows and the watchdog never trips; the first run found the `/dev/openplc` service below the hog, now at 20: 25 of 25 checks | [beban-cpu.log](results/qnx/beban-cpu.log) |
 | <a name="e15"></a>E15 | Load with a kernel trace: the CPU hog plus a Modbus and REST flood from an ordinary user above it; the tank stays in its band, the watchdog never trips, and the kernel trace shows the scan task and its heartbeat pulses continuing after every hog was on a CPU: 36 of 36 checks | [beban-trace.md](results/qnx/beban-trace.md), [beban-trace.log](results/qnx/beban-trace.log) |
+| <a name="e16"></a>E16 | One-hour codelab in C: a resource manager refuses root's write (`EACCES`), forces its output off when its writer is killed and refuses `1` until a reset; 6 of 6 run steps checked on the target | [codelab-safe.log](results/qnx/codelab-safe.log) |
 
 ## Why QNX for a PLC
 

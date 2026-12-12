@@ -65,6 +65,7 @@ of this port's own scripts on my target; they are not an evaluation of QNX.
 | 30 minute run: every status read `RUNNING` | `results/qnx/T4.log:94` |
 | 30 minute run: no watchdog fault in the runtime log | `results/qnx/T4.log:105` |
 | The English codelab's commands pass on a fresh image | `results/qnx/T5.log:460`, `:470` |
+| The one-hour codelab: only the owner may write (root refused, `EACCES`), the output goes to its safe state after its writer is killed and stays there until a reset; 6 of 6 run steps checked on the target | `results/qnx/codelab-safe.log:44`, `:45`, `:48` |
 | Lab checker (ADR 0044): `openplc-ctl check tank` drives the inputs through `/dev/openplc`, 9 of 9 steps pass in English and in Malay | `results/qnx/check-tank.log:183`, `:184`, `:201` |
 | The checker does not pass what it is given: a step with a wrong expectation is not passed and shows want and got; the plant simulator writing the level is named, then the check passes once it stops; 14 of 14 checks | `results/qnx/check-tank.log:206`, `:216`, `:231`, `:233` |
 | CPU hog (ADR 0045): one busy process per CPU running at priority 12, above the web server; the web server gives no answer, the tank level stayed in its band, the scan count grows | `results/qnx/beban-cpu.log:31`, `:32`, `:34`, `:37` |
