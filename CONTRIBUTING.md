@@ -11,6 +11,10 @@ Thank you for looking at this port. It is an educational prototype, not for cont
 - Do not add QNX software, headers, images or long quotes from QNX documentation. The QNX licence
   does not allow it.
 
+## Security
+
+Do not report a vulnerability in a public issue. Follow [docs/SECURITY.md](docs/SECURITY.md).
+
 ## Patches
 
 - One purpose per patch, with a [Conventional Commits](https://www.conventionalcommits.org/) subject.

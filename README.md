@@ -320,6 +320,7 @@ landed first.
 - Without root, `on` stays as a root parent that only waits for the server. The service user owns the install
   directory and `core/` (not their files), because an upload recreates `core/generated` (ADR 0035).
 - Educational prototype, not for controlling real machinery.
+- Security scope, known limits and how to report a problem: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Licence and credits
 
