@@ -371,13 +371,15 @@ bacanya. Baca nilai itu dengan `cat`, dan salin ke `/dev/openplc/iw/0` dari gelu
 `plugins/qnx_resmgr/qnx_resmgr.c` sebagai contoh.
 
 **4. Tanya penasihat.** `demo/advisor/advisor.py` ialah proses berasingan yang membaca fail tangki
-dan menerangkan dalam bahasa Inggeris dan Bahasa Melayu apa yang sedang berlaku pada tangki. Ia
-berjalan sebagai pengguna bukan root, tanpa *ability* QNX (keupayaan), dan hanya membaca
+dan menerangkan dalam bahasa Inggeris dan bahasa Melayu apa yang sedang berlaku pada tangki. Ia
+berjalan sebagai pengguna bukan root, tanpa keupayaan (*ability*) QNX, dan hanya membaca
 `/dev/openplc`: program PLC yang memutuskan, penasihat hanya menerangkan, dan imbasan PLC tidak pernah
-menunggunya. Mula-mula muat naik tangki sekali lagi supaya fail tangki boleh dibaca oleh semua
-pengguna (hanya root boleh menulis input, dan tiada siapa boleh menulis output). Kemudian mulakan
-simulator, cuba satu tulisan sebagai pengguna penasihat, dan biarkan penasihat berjalan:
+menunggunya. Mula-mula muat naik program tangki sekali lagi, kali ini dengan fail tangki yang boleh
+dibaca oleh semua pengguna (hanya root boleh menulis input, dan tiada siapa boleh menulis output).
+Kemudian mulakan simulator, cuba menulis ke satu fail sebagai pengguna penasihat, dan biarkan
+penasihat berjalan:
 
+<!-- t5: skip advisor exercise, not in the T5 run; scripts/qnx-advisor.sh runs the advisor on the target -->
 ```sh
 cd ~/openplc-qnx
 sed 's/"0660"/"0664"/' plugins/qnx_resmgr/qnx_resmgr.json > /tmp/qnx_resmgr-read.json
@@ -403,12 +405,13 @@ Hentikan penasihat dengan `kill "$ADVISOR_PID"` selepas anda membaca panelnya pa
 Tetapannya ada dalam `demo/advisor/advisor.toml` dan ayatnya dalam `demo/advisor/teks.json`;
 `demo/advisor/README.md` menunjukkan mod pilihan yang menyusun ayat dengan model bahasa.
 
-**5. Semak program anda.** `openplc-ctl check tank` menjadi penderia: ia menulis paras dan input henti
-setiap langkah ke `/dev/openplc`, menunggu PLC mengimbas, dan mencetak `PASS` atau `FAIL` bagi langkah
-itu, bersama apa yang dimahu dan apa yang didapati. Langkah, perkataan yang dicetak dan hadnya ada
-dalam `demo/tank/check.toml`, jadi pensyarah boleh menulis fail makmal untuk program lain tanpa
-menyentuh kod (`openplc-ctl check /laluan/ke/makmal.toml`). Hentikan simulator dahulu: dua penulis
-pada satu input tidak boleh kedua-duanya betul, dan penyemak memberitahu jika anda terlupa.
+**5. Semak program anda.** `openplc-ctl check tank` bertindak sebagai sensor: ia menulis paras dan input
+henti setiap langkah ke `/dev/openplc`, menunggu PLC mengimbas, dan mencetak `PASS` atau `FAIL` bagi
+langkah itu, bersama nilai yang dijangka dan nilai yang diperoleh. Langkah-langkah, perkataan yang
+dicetak dan had masanya disimpan dalam `demo/tank/check.toml`, jadi pensyarah boleh menulis fail
+makmal untuk program lain tanpa menyentuh kod (`openplc-ctl check /laluan/ke/makmal.toml`). Hentikan
+simulator dahulu: jika dua proses menulis ke input yang sama, kedua-duanya tidak boleh betul serentak,
+dan penyemak akan memberitahu anda jika anda terlupa.
 
 <!-- t5: skip lab checker exercise, the simulator is still running here; scripts/qnx-lab-check.sh runs it on the target -->
 ```sh
@@ -425,11 +428,11 @@ paras melepasi 800.
 
 Dalam latihan 4, `--probe-write` mencetak `refused (EACCES)` untuk output pam dan input henti.
 Halaman tangki menunjukkan ayat penasihat dalam panel Penasihat. Selepas `kill "$ADVISOR_PID"` panel itu
-menyatakan penasihat tidak berjalan, dan paras terus bergerak antara tanda: PLC tidak memerlukannya.
+menyatakan penasihat tidak berjalan, dan paras terus naik dan turun antara dua ambang: PLC tidak memerlukannya.
 
-Dalam latihan 5, setiap langkah membaca `PASS` dan baris terakhir berkata `9 of 9 steps passed`;
-dengan `--lang ms` langkah yang sama membaca `LULUS`. Jika anda menukar ambang dalam latihan 1,
-langkah yang melintasinya gagal sehingga anda menukar `demo/tank/check.toml` juga.
+Dalam latihan 5, setiap langkah menunjukkan `PASS` dan baris terakhir menyatakan `9 of 9 steps passed`;
+dengan `--lang ms` langkah yang sama menunjukkan `LULUS`. Jika anda menukar ambang dalam latihan 1,
+langkah yang melepasi ambang itu akan gagal sehingga anda turut menukar `demo/tank/check.toml`.
 
 ## Penyelesaian masalah
 Duration: 3:00

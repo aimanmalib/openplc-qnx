@@ -9,6 +9,7 @@ Arahan, output, nama fail dan nama API tidak diterjemah: pembaca menyalinnya ke 
 
 | Inggeris | BM | Dalam teks |
 |---|---|---|
+| ability | keupayaan | keupayaan |
 | bundle | berkas | berkas |
 | cross-compile | kompil silang | kompil silang |
 | driver | pemacu | pemacu |
@@ -31,6 +32,7 @@ Arahan, output, nama fail dan nama API tidak diterjemah: pembaca menyalinnya ke 
 | resource manager | pengurus sumber | resource manager (nama dalam dokumen QNX) |
 | scan cycle | kitaran imbasan | kitaran imbasan |
 | scheduler | penjadual | penjadual |
+| sensor | sensor | sensor |
 | shadow image | imej bayangan | imej bayangan |
 | shared library | pustaka kongsi | pustaka kongsi |
 | shell | shell | shell |
