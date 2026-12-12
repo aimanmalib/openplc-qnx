@@ -1,0 +1,40 @@
+# uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
+# repo: d3c0029daf59373472c9bb333ad94e3aef48e52d
+# utc: 2026-12-12T01:51:03Z
+# apk: libcrypto3-3.6.3-r0 libssl3-3.6.3-r0 openssl-3.6.3-r0 openssl-dev-3.6.3-r0 
+
+## openssl version -a
+$ openssl version -a
+OpenSSL 3.0.20 7 Apr 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)
+built on: Tue Aug 11 18:45:36 2026 UTC
+platform: BSD-x86_64
+options:  bn(64,64)
+compiler: gcc -fPIC -pthread -Os -fstack-clash-protection -Wformat -Werror=format-security -Qunused-arguments -Os -fstack-clash-protection -Wformat -Werror=format-security -Qunused-arguments -Wa,--noexecstack -DL_ENDIAN -DOPENSSL_PIC -D_THREAD_SAFE -D_REENTRANT -DOPENSSL_BUILDING_OPENSSL -DNDEBUG
+OPENSSLDIR: "/etc/ssl"
+ENGINESDIR: "/usr/lib/engines-3"
+MODULESDIR: "/usr/lib/ossl-modules"
+Seeding source: os-specific
+CPUINFO: N/A
+exit 0
+
+## -addext (crashes)
+$ openssl req -x509 -newkey rsa:4096 -sha256 -nodes -keyout key.pem -out cert.pem -days 1 -subj /CN=localhost -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+-----
+bash: line 1: 345747485 segmentation violation     (core dumped) openssl req -x509 -newkey rsa:4096 -sha256 -nodes -keyout key.pem -out cert.pem -days 1 -subj /CN=localhost -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+exit 139
+
+## config file (works)
+$ printf '%s\n' '[req]' 'distinguished_name=dn' 'x509_extensions=v3' 'prompt=no' '[dn]' 'CN=localhost' '[v3]' 'subjectAltName=DNS:localhost,IP:127.0.0.1' > san.cnf
+
+## -config san.cnf
+$ openssl req -x509 -newkey rsa:4096 -sha256 -nodes -keyout key.pem -out cert.pem -days 1 -config san.cnf
+-----
+exit 0
+
+## SAN in the certificate
+$ openssl req -x509 -newkey rsa:4096 -sha256 -nodes -keyout key.pem -out cert.pem -days 1 -config san.cnf >/dev/null 2>&1; openssl x509 -in cert.pem -noout -ext subjectAltName
+X509v3 Subject Alternative Name: 
+    DNS:localhost, IP Address:127.0.0.1
+exit 0
+
