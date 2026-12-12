@@ -1,7 +1,7 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 0b95aeff5e13054b89a8f02d827f89ce434c357a
-# utc: 2026-12-11T19:51:04Z
+# repo: 3bbe5e53f62df5653e219161d46851d738b91a3c
+# utc: 2026-12-12T02:39:59Z
 # Educational prototype, not for controlling real machinery.
 # Tank page served by the QNX target, captured for the codelab.
 
@@ -10,26 +10,28 @@
 ==> data directories, plugins.conf and control script
 ==> start at boot: add the slm supervisor block in /usr/etc/startup/post_startup.sh
 ==> done. Next: sudo openplc-ctl start, then open https://<guest>:8443
-running (pid 218812448, supervised by slm /dev/slm-openplc)
-[19:51:52Z] runtime version: {"version": "v4.3.2"}
-[19:51:52Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
-[19:51:53Z] log in as the stored admin: HTTP 200
-[19:51:53Z] login: JWT received
-[19:51:55Z] upload program.zip (99693 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
-[19:52:11Z] compilation: SUCCESS exit_code=0
-[19:52:11Z] start-plc: HTTP 200 {"status": "START:OK"}
-[19:52:11Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
-[19:52:16Z] status after   5.1 s: STATUS:RUNNING
-[19:52:16Z] hold: 1 status reads over 5.0 s, all RUNNING: yes
+running (pid 348000288, supervised by slm /dev/slm-openplc)
+[02:40:51Z] runtime version: {"version": "v4.3.2"}
+[02:40:52Z] capabilities: HTTP 200 {"minEditorVersion": "4.3.3", "projectSnapshot": true, "runtimeVersion": "v4.3.2"}
+[02:40:53Z] log in as the stored admin: HTTP 200
+[02:40:53Z] login: JWT received
+[02:40:55Z] upload program.zip (99693 bytes): HTTP 200 {"CompilationStatus": "COMPILING", "ProjectSnapshotWarning": "", "UploadFileFail": ""}
+[02:41:08Z] compilation: SUCCESS exit_code=0
+[02:41:08Z] start-plc: HTTP 200 {"status": "START:OK"}
+[02:41:08Z] status: {"status": "STATUS:RUNNING", "switchPosition": "run"}
+[02:41:13Z] status after   5.2 s: STATUS:RUNNING
+[02:41:13Z] hold: 1 status reads over 5.0 s, all RUNNING: yes
 
-## plant.py and web.py --io devfs on the target for 150 s
+## plant.py and web.py --io devfs on the target for 170 s
+channel 2: open failed: connect failed: Connection refused
+curl: (56) Recv failure: Connection reset by peer
 channel 2: open failed: connect failed: Connection refused
 curl: (56) Recv failure: Connection reset by peer
 channel 2: open failed: connect failed: Connection refused
 curl: (56) Recv failure: Connection reset by peer
 page answers through the tunnel
 page state: runtime RUNNING | watchdog armed | safe False
-screenshots in /tmp/a05tk/tmp.4pl25XxmWI/shots; 0 width problems
-wrote docs/codelab/en/img/tank-on-qnx.png and docs/img/tank-{1280,390,320-ms}.png
+screenshots in /tmp/a068y/tmp.a3WIKkXGWM/shots; 0 width problems
+wrote docs/codelab/en/img/tank-on-qnx.png and docs/img/tank-{1280,390,320-ms,3d-1280,3d-390}.png
 plant.py and web.py stopped
 exit=0
