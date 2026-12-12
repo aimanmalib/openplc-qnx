@@ -71,6 +71,9 @@ package() {
 	EOF
 
 	install -Dm755 "$srcdir"/openplc-runtime.sh "$pkgdir"/usr/bin/openplc-runtime
+	# abuild links local sources into $srcdir, and the QNX install command keeps the mode of
+	# the link's target (0644 here) instead of applying -m when its source is a symlink.
+	chmod 755 "$pkgdir"/usr/bin/openplc-runtime
 }
 
 sha512sums="

@@ -33,6 +33,9 @@ and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log
   certificate from a config file (`openssl req -addext` crashes on QNX 8.0). `openplc-runtime run`
   starts the REST server with poll as Python's default selector (ADR 0054).
 - `options="!check"`: upstream's tests need pytest and the Flask packages.
+- Found with the smoke check: the QNX `install` command ignores `-m` when its source is a
+  symlink, and abuild links local sources into `$srcdir`, so the launcher was packaged 0644. The
+  recipe sets the mode with `chmod` after `install`.
 - Not opened as a pull request yet: it goes to qnx-ports/aports after the build log and an install
   on a fresh image pass.
 
