@@ -4,11 +4,12 @@ Three Python packages the OpenPLC runtime uses (`pyserial>=3.5`, `python-dotenv`
 were not in the QNX apk repositories when I checked (QNX 8.0.5 `core`/`extra` on the target, and
 the `qnx-ports/aports` tree of 30 Nov 2026), and no open pull request added them. Since then
 `python3-dotenv` was added upstream in qnx-ports/aports#947 (merged 7 Dec 2026), so I removed my
-recipe for it. The two that remain are candidates for pull requests. These aports
+recipe for it. The two that remain are now open pull requests. These aports
 build them natively on the QNX target with `abuild`, in the layout of `qnx-ports/aports`
 (`extra/<pkgname>/APKBUILD`).
 
-They are drafts for a future contribution. **No pull request has been opened yet**, and the built
+Pull requests (opened 12 Dec 2026, one package each, same files as this folder):
+`python3-pyserial` = qnx-ports/aports#983, `python3-pymodbus` = qnx-ports/aports#984. The built
 packages stay on my lab target. Educational prototype, not for controlling real machinery.
 
 How to check them: `scripts/qnx-aports.sh` (one log per package, `results/qnx/apk-<pkgname>.log`)
@@ -56,11 +57,11 @@ and `tests/apk/smoke.py python3-dotenv` still checks the upstream package.
   the `pymodbus.simulator` entry point, which needs `aiohttp` at run time.
 - Result and the cause of every failure: see "pymodbus upstream suite" below.
 
-## Open items before any pull request
+## Notes for the pull requests
 
 - `# Maintainer:` is empty on purpose: no packager identity is configured on the target, and the
   name on a contribution is the owner's decision.
-- One package per review, dependency first (`python3-pyserial` before anything that uses it).
+- One package per review, dependency first (`python3-pyserial` #983 before `python3-pymodbus` #984).
 - Commit subjects in the house form: `extra/python3-pyserial: new aport`.
 
 ## pymodbus upstream suite
