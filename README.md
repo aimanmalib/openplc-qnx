@@ -3,7 +3,7 @@
 <h1 align="center">openplc-qnx</h1>
 
 <p align="center"><b>OpenPLC Runtime v4 ported to QNX 8.0</b> · <i>an open-source PLC, built and running natively on QNX</i><br>
-<a href="https://youtu.be/apQ8tsXQMLM">▶ Video, 150 s</a> · <a href="demo/tank/README.md">Tank demo</a> · <a href="#verify-in-3-steps">Run it</a> · <a href="EVIDENCE.md">Evidence</a> · <a href="docs/deck.pdf">Slides (PDF)</a> · <a href="codelab/en/run-openplc-on-qnx.md">Codelab</a> · <a href="#limitations">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://youtu.be/u3mHDdgZCHU">▶ Video, 135 s</a> · <a href="demo/tank/README.md">Tank demo</a> · <a href="#verify-in-3-steps">Run it</a> · <a href="EVIDENCE.md">Evidence</a> · <a href="docs/deck.pdf">Slides (PDF)</a> · <a href="codelab/en/run-openplc-on-qnx.md">Codelab</a> · <a href="#limitations">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 <a href="https://github.com/aimanmalib/openplc-qnx/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/openplc-qnx/actions/workflows/ci.yml/badge.svg" alt="CI: host tests, shellcheck, patches apply"></a> <img src="https://img.shields.io/badge/licence-GPL--3.0--only-12261F" alt="Licence: GPL-3.0-only"> <img src="https://img.shields.io/badge/QNX-8.0%20QSTI%20x86__64-E8A23A" alt="Target: QNX 8.0 QSTI x86_64"> <img src="https://img.shields.io/badge/upstream-v4.3.2-12261F" alt="Upstream tag v4.3.2"><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a> for the QNX Global Hackathon 2026</p>
 
@@ -15,7 +15,7 @@ clang, and a small resource manager shows the PLC's inputs and outputs as files 
 The animation is the tank demo running on the QNX target: a simulated tank, a PLC program that
 switches the pump, and a web page that draws both.
 
-- Video (150 s): [https://youtu.be/apQ8tsXQMLM](https://youtu.be/apQ8tsXQMLM)
+- Video (135 s): [https://youtu.be/u3mHDdgZCHU](https://youtu.be/u3mHDdgZCHU)
 - Codelab (English): [Run an open-source PLC on QNX 8.0 (no hardware needed)](codelab/en/run-openplc-on-qnx.md)
 - Codelab (Bahasa Melayu): [Jalankan PLC sumber terbuka atas QNX 8.0 (tanpa perkakasan)](codelab/ms/run-openplc-on-qnx.md)
 - One-hour codelab in C: [A safe-state output as a QNX resource manager](codelab/en/resmgr-safe-state.md) ([Bahasa Melayu](codelab/ms/resmgr-safe-state.md))

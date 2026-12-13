@@ -34,7 +34,7 @@ Technologies.
   `codelab/ms/run-openplc-on-qnx.md`)
 - One-hour codelab in C (English and Bahasa Melayu): https://aimanmalib.github.io/openplc-qnx/codelab/en/resmgr-safe-state/
   (live when the repository opens; `codelab/en/resmgr-safe-state.md`, `codelab/ms/resmgr-safe-state.md`)
-- Video (150 s, YouTube): https://youtu.be/apQ8tsXQMLM
+- Video (135 s, YouTube): https://youtu.be/u3mHDdgZCHU
 
 ## About the project
 
