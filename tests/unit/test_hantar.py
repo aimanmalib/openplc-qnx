@@ -135,6 +135,12 @@ class FormText(unittest.TestCase):
         for count in re.findall(r"\b(\d+ of \d+)\b", self.desc):
             self.assertIn(count, readme, count)
 
+    def test_linux_baseline_sits_on_one_line(self):
+        # Line-based checks (and a reader skimming the raw file) need the Linux count
+        # and its denominator together; a soft wrap between them hid it once.
+        line = re.compile(r"Linux[^.\n]{0,40}\d+ of the same \d+", re.IGNORECASE)
+        self.assertTrue(any(line.search(row) for row in self.desc.splitlines()))
+
     def test_every_repo_path_it_names_exists(self):
         named = set(re.findall(r"`((?:plugins|patches|port|aports|results|scripts|docs)/[^`\s]*)`", self.text))
         self.assertTrue(named)

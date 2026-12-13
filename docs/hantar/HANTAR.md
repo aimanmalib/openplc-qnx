@@ -95,8 +95,8 @@ target's `uname -a`.
 
 ## Tested on the target
 
-OpenPLC's own suites ran on QNX: end-to-end 21 of 21, C++ 6 of 6, pytest 466 of 489. Linux passes 468 of the
-same 489 at the same upstream commit, and the 2 that differ are explained in `results/qnx/T2.md`. 8 of 11 OpenPLC programs from other people's repositories compiled and ran.
+OpenPLC's own suites ran on QNX: end-to-end 21 of 21, C++ 6 of 6, pytest 466 of 489.
+Linux passes 468 of the same 489 at the same upstream commit, and the 2 that differ are explained in `results/qnx/T2.md`. 8 of 11 OpenPLC programs from other people's repositories compiled and ran.
 
 ## Upstream
 
