@@ -35,7 +35,7 @@
   "links": []
  },
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nChecked with OpenPLC's own tests, on the target\n21 of 21\nend-to-end steps passed (T3)\n6 of 6\nupstream C++ host test programs passed (T1)\n466 of 489\napplicable upstream pytest tests passed (T2); each failure has a written reason\n\nSources: results/status-port.md, results/qnx/T1.md, results/qnx/T2.md",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nChecked with OpenPLC's own tests, on the target\n21 of 21\nend-to-end steps passed (T3)\n6 of 6\nupstream C++ host test programs passed (T1)\n466 of 489\napplicable upstream pytest tests passed (T2). Linux passes 468 of the same 489; the 2 that differ are explained in T2\n\nSources: results/status-port.md, results/qnx/T1.md, results/qnx/T2.md, results/linux/T2.md",
   "links": []
  },
  {

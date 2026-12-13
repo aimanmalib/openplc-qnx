@@ -33,6 +33,7 @@ MSG_MAX = 160
 # (results/linux/T1.md, T2.md); "platform difference" = documented QNX behaviour the test assumes
 # away; "port gap" = a feature the port does not provide yet (named slice or ADR in the reason).
 EXCEPTION_CLASSES = ("upstream baseline", "platform difference", "port gap")
+BASELINE_CLASS = EXCEPTION_CLASSES[0]
 
 
 def short(text, limit=MSG_MAX):
@@ -263,6 +264,12 @@ def render_exceptions(failed, rules):
         out.append("None.")
     out += ["", f"Unexplained failures: {len(unexplained)}"]
     out += [f"- `{short(t, 120)}`" for t in unexplained]
+    differ = [(t, cls) for t, _o, cls, _r in rows if cls != BASELINE_CLASS]
+    out += ["", f"## Not failing in the Linux reference ({len(differ)})", ""]
+    out.append(f"Every explained failure not classed `{BASELINE_CLASS}` passes in the Linux reference "
+               "at the same upstream commit; the reason for each is in the table above.")
+    out.append("")
+    out += [f"- `{short(t, 120)}` ({cls})" for t, cls in differ] or ["None."]
     if stale:
         out += ["", f"Rules that matched no failure in this run: {len(stale)}"]
         out += [f"- `{short(m, 120)}`" for m in stale]

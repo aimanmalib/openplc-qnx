@@ -16,6 +16,10 @@
   "proof": [
     {"test": "End-to-end: upload the tank program, run it, read and write through /dev/openplc",
      "file": "results/qnx/T3.md", "pattern": "(\\d+) of (\\d+) steps passed", "result": "{0} of {1} steps passed"},
+    {"test": "OpenPLC's own pytest suites, run on the QNX target",
+     "file": "results/qnx/T2.md", "pattern": "\\*\\*all\\*\\* \\|[^\\n]*\\| (\\d+)/(\\d+) \\|", "result": "{0} of {1} passed"},
+    {"test": "The same pytest suites on Linux at the same upstream commit, as a baseline; each test that differs is explained in results/qnx/T2.md",
+     "file": "results/linux/T2.md", "pattern": "\\*\\*all\\*\\* \\|[^\\n]*\\| (\\d+)/(\\d+) \\|", "result": "{0} of {1} passed"},
     {"test": "Attacks on the PLC by other local users, including one with the service's own abilities",
      "file": "results/qnx/serangan.md", "pattern": "(\\d+) of (\\d+) attacks refused", "result": "{0} of {1} refused"},
     {"test": "Heartbeat watchdog: a frozen PLC core gets safe outputs and a restart",

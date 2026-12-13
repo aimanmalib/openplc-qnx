@@ -131,6 +131,8 @@ class ExceptionsTest(unittest.TestCase):
         self.assertIn("Unexplained failures: 1", md)
         self.assertIn("Rules that matched no failure in this run: 1", md)
         self.assertIn("- `tests.pytest.never::*`", md)
+        self.assertIn("## Not failing in the Linux reference (1)", md)
+        self.assertIn("- `tests.pytest.restapi.test_api::test_err` (platform difference)", md)
 
     def test_no_section_without_exceptions_file(self):
         self.assertNotIn("Explained failures", tr.render_t2({"core": tr.parse_junit(JUNIT)}, HEADER))

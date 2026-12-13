@@ -86,9 +86,9 @@
       "angka": [
         {"nilai": "21 of 21", "label": "end-to-end steps passed (T3)"},
         {"nilai": "6 of 6", "label": "upstream C++ host test programs passed (T1)"},
-        {"nilai": "466 of 489", "label": "applicable upstream pytest tests passed (T2); each failure has a written reason"}
+        {"nilai": "466 of 489", "label": "applicable upstream pytest tests passed (T2). Linux passes 468 of the same 489; the 2 that differ are explained in T2"}
       ],
-      "kaki": ["Sources: results/status-port.md, results/qnx/T1.md, results/qnx/T2.md"]
+      "kaki": ["Sources: results/status-port.md, results/qnx/T1.md, results/qnx/T2.md, results/linux/T2.md"]
     },
     {
       "id": "design",

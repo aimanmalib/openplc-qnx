@@ -41,13 +41,12 @@ Technologies.
 <!-- huraian mula -->
 ## Who it is for
 
-OpenPLC is the open-source PLC runtime that schools and small machine builders use. Upstream has 492 stars and
-115 forks. In OpenPLC the scan loop, web UI, Modbus server and plugins all run on one general-purpose OS. While porting it, I found that one stuck log reader could stall the whole runtime. Patch 0009
+OpenPLC is the open-source PLC runtime that schools and small machine builders use. In OpenPLC the scan loop, web UI, Modbus server and plugins all run on one general-purpose OS. While porting it, I found that one stuck log reader could stall the whole runtime. Patch 0009
 fixes that.
 
 QNX already runs controllers that must not stop, and it keeps each part in its own process. In this port the web
-server and the advisor run as other users. They can read the PLC state. They cannot write its outputs. I tested what
-that gives you on the QNX target:
+server and the advisor run as other users. They can read the PLC state. They cannot write its outputs. Measured on the QNX
+target:
 
 - I ran 4 CPU hogs at priority 12, above the REST server (10) and below the PLC's `/dev/openplc` thread (20). The REST
   server stopped answering. The PLC's scan task was put on a CPU 3997 times, the watchdog never tripped, and the tank
@@ -76,13 +75,13 @@ My plugin `qnx_resmgr` is a QNX resource manager that serves the PLC's inputs an
 
 ## How I built it
 
-I used the QNX Quick Start Target Image (QSTI) for QEMU from QNX SDP 8.0. Upstream is pinned at
+I used the QNX 8.0 Quick Start Target Image (QSTI) for QEMU. Upstream is pinned at
 v4.3.2, because v4.4.0 adds a licensing module with a hardware ID. The port is 9 small patches. Each one comes from an
 error I saw on the target and is guarded, so Linux builds do not change.
 
 ## Other OpenPLC work on QNX
 
-Two other people ported OpenPLC to QNX 8.0 in the same week, and I credit both. Zen-cronic cross-built the v4.4.0
+Two other people ported OpenPLC to QNX 8.0 this month, and I credit both. Zen-cronic cross-built the v4.4.0
 core and sent the first QNX changes upstream (openplc-runtime #286, #287, #288, #293 and qnx-ports/build-files#357).
 tsang326 cross-built v4.4.0 for aarch64 with a Modbus TCP plugin and ran 12 published programs, 7 unchanged.
 
@@ -96,13 +95,14 @@ target's `uname -a`.
 
 ## Tested on the target
 
-OpenPLC's own suites ran on QNX: end-to-end 21 of 21, C++ 6 of 6, pytest 466 of 489 applicable; 21 of the 23
-failures also fail on upstream Linux. 8 of 11 OpenPLC programs from other people's repositories compiled and ran.
+OpenPLC's own suites ran on QNX: end-to-end 21 of 21, C++ 6 of 6, pytest 466 of 489. Linux passes 468 of the
+same 489 at the same upstream commit, and the 2 that differ are explained in `results/qnx/T2.md`. 8 of 11 OpenPLC programs from other people's repositories compiled and ran.
 
 ## Upstream
 
-Each patch names its upstream issue or pull request: openplc-runtime #298 to #305, and qnx-ports/aports #983 and #984
-for two Python packages the Modbus plugin needs. When a release includes a fix, the matching patch is deleted here.
+Each patch names its upstream issue: openplc-runtime #298 to #305. The port itself is packaged for qnx-ports in
+`aports/extra/openplc-runtime/`. qnx-ports/aports #983 and #984 add the two Python packages the Modbus plugin needs. When a release
+includes a fix, the matching patch is deleted here.
 
 ## Challenges I ran into
 
@@ -111,7 +111,7 @@ process checks, and QNX refuses `SCHED_OTHER` at priority 0.
 
 ## Limitations
 
-- Tested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.
+- Tested only on the QSTI for QEMU, x86_64.
 - No comparison with other operating systems and no numbers about QNX itself.
 - OPC UA, S7comm and EtherCAT are off.
 - Educational prototype, not for controlling real machinery.
@@ -120,7 +120,7 @@ process checks, and QNX refuses `SCHED_OTHER` at priority 0.
 
 **Technological Implementation.** A real port, built on the target, checked by upstream's own test suites on QNX.
 
-**Design.** One installer, one settings file, and a tank page that shows the PLC's state.
+**Design.** One installer, one settings file, a tank page that shows the PLC's state, and a web replay of it.
 
 **Potential Impact.** A PLC lab with no hardware for QNX courses like UKM's, in English and Malay, and an upstream
 issue or pull request for every port patch. The hog test above is why a PLC belongs on a real-time OS.
@@ -129,6 +129,7 @@ issue or pull request for every port patch. The hog test above is why a PLC belo
 start and restart, a service without root under `on -u` with four abilities, and `ThreadCtl` run masks for PLC threads. The AI part stays outside
 the control loop: the advisor is a separate process under its own user. It explains the tank in English and Malay,
 cannot write an output, and the PLC never waits for it.
+
 <!-- huraian akhir -->
 
 ## Built with

@@ -78,9 +78,10 @@ These are results of OpenPLC's own tests on my port:
 
 - End-to-end (T3): 21 of 21 steps passed on the target.
 - Upstream C++ host tests (T1): 6 of 6 test programs passed on the target.
-- Upstream pytest suites (T2): 466 of 489 applicable tests passed on the target. Each of the 23
-  failures has a written reason in `port/qnx/test-exceptions.json`; 21 of them are the upstream
-  baseline, tests that also fail on upstream Linux.
+- Upstream pytest suites (T2): 466 of 489 applicable tests passed on the target. Linux passes 468
+  of the same 489 at the same upstream commit ([Linux T2](results/linux/T2.md)); the 2 that differ
+  are explained in [`results/qnx/T2.md`](results/qnx/T2.md) (1 platform difference, 1 port gap).
+  Each of the 23 failures has a written reason in `port/qnx/test-exceptions.json`.
 - 30 minute run (T4): the tank program stayed `RUNNING`, with no watchdog fault.
 - Fresh image (T5): the English codelab's commands, run in order on a fresh QSTI image, end with
   the tank running.
@@ -98,7 +99,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 |---|---|---|
 | <a name="e1"></a>E1 | The target is QNX 8.0.0 on x86_64; QNX clang, Python and apk-tools are on the target | [g0-inventori.log](results/qnx/g0-inventori.log) |
 | <a name="e2"></a>E2 | Upstream C++ host tests: 6 of 6 | [T1.md](results/qnx/T1.md) |
-| <a name="e3"></a>E3 | Upstream pytest suites: 466 of 489 applicable; each failure has a written reason | [T2.md](results/qnx/T2.md), [`test-exceptions.json`](port/qnx/test-exceptions.json) |
+| <a name="e3"></a>E3 | Upstream pytest suites: 466 of 489 applicable (Linux: 468 of the same 489); the 2 that differ and every other failure have a written reason | [T2.md](results/qnx/T2.md), [`test-exceptions.json`](port/qnx/test-exceptions.json) |
 | <a name="e4"></a>E4 | End-to-end: 21 of 21 steps; again 21 of 21 on the same PLC core after `kill -9` of the REST server; a REST stop and start on both cores without a watchdog trip, 9 of 9 | [T3.md](results/qnx/T3.md), [T3.log](results/qnx/T3.log), [T3-after-kill.md](results/qnx/T3-after-kill.md), [upload-selepas-kill.log](results/qnx/upload-selepas-kill.log) |
 | <a name="e5"></a>E5 | 30 minute run: every status read `RUNNING`, no watchdog fault | [T4.log](results/qnx/T4.log) |
 | <a name="e6"></a>E6 | The English codelab's commands, run in order on a fresh image, end with the tank running | [T5.log](results/qnx/T5.log) |
@@ -310,7 +311,7 @@ changes upstream. Each cell for their work comes from their own README or pull r
 | Built where | on a Linux host with `qcc` | on a Linux host with `qcc` | on the QNX target with its own clang |
 | I/O | a test plugin that reads files (not in the PR) | a native Modbus TCP plugin | `/dev/openplc` resource manager, Modbus TCP, REST, debug WebSocket |
 | Web server and Editor upload | not included | not included; programs built on a host | included; uploads compiled on the target |
-| Tests on QNX | upstream's host tests, 26 of 26 programs (#293) | 12 published programs, 7 run unchanged | upstream's suites: T3 21 of 21, C++ 6 of 6, pytest 466 of 489 |
+| Tests on QNX | upstream's host tests, 26 of 26 programs (#293) | 12 published programs, 7 run unchanged | upstream's suites: T3 21 of 21, C++ 6 of 6, pytest 466 of 489 (Linux 468) |
 | Delivered as | upstream PRs [#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288), [#293](https://github.com/Autonomy-Logic/openplc-runtime/pull/293); issues [#286](https://github.com/Autonomy-Logic/openplc-runtime/issues/286), [#287](https://github.com/Autonomy-Logic/openplc-runtime/issues/287); [qnx-ports/build-files#357](https://github.com/qnx-ports/build-files/pull/357) | its own repository, GPL-3.0 | this repository; upstream issues [openplc-runtime#298–#305](https://github.com/Autonomy-Logic/openplc-runtime/issues/298), one per patch; open PRs [aports#983](https://github.com/qnx-ports/aports/pull/983), [#984](https://github.com/qnx-ports/aports/pull/984), [psutil#2](https://github.com/qnx-ports/psutil/pull/2) |
 
 Patches 0002 and 0007 here fix the same two problems as Zen-cronic's `prctl` guard and #288. They came
