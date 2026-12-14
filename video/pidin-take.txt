@@ -1,0 +1,10 @@
+# The two pidin runs in the kill -9 scene, read from frames of video/assets/tank-term.mp4 (made from the take tank-term.mp4 in results/qnx/video-takes.log).
+# "media" = seconds into the take when the output is on screen. The kill panel in the film uses these numbers.
+media 94.5 before
+150269985 opt/openplc-runtime/venvs/runtime/bin/python3
+150347810 ./build/plc_main
+media 106.4 status
+running (pid 151724065, supervised by slm /dev/slm-openplc)
+media 107.75 after
+150347810 ./build/plc_main
+151724065 opt/openplc-runtime/venvs/runtime/bin/python3

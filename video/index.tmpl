@@ -26,7 +26,7 @@
       #full-page { left: 160px; top: 128px; width: 1500px; height: 760px; }
       #s1-term { right: 64px; top: 48px; width: 740px; height: 457px; }
       #install-a, #install-b { left: 288px; top: 120px; width: 1344px; height: 831px; }
-      #t-a, #t-b, #t-c, #t-d, #t-e { left: 64px; top: 150px; width: 1060px; height: 655px; }
+      #t-a, #t-b, #t-c, #t-d, #t-e, #t-f { left: 64px; top: 150px; width: 1060px; height: 655px; }
       #p-a, #p-b, #p-c { right: 64px; top: 218px; width: 700px; height: 394px; }
       #vm-page { left: 160px; top: 128px; width: 1500px; height: 760px; }
       /* kill -9: the terminal on the left, the PIDs it printed on the right (mono = they are data) */
@@ -237,7 +237,8 @@
         <div class="src" style="left:1176px; top:640px; width:680px">{{pid_sumber}}</div>
       </div>
       <video id="t-d" class="clip frame" src="assets/tank-term.mp4" data-start="50.4" data-duration="5.1" data-media-start="{{td}}" data-track-index="21" muted playsinline></video>
-      <video id="t-e" class="clip frame" src="assets/tank-term.mp4" data-start="55.5" data-duration="5.1" data-media-start="{{te}}" data-track-index="22" muted playsinline></video>
+      <video id="t-e" class="clip frame" src="assets/tank-term.mp4" data-start="55.5" data-duration="2.6" data-media-start="{{te}}" data-track-index="22" muted playsinline></video>
+      <video id="t-f" class="clip frame" src="assets/tank-term.mp4" data-start="58.1" data-duration="2.5" data-media-start="{{tf}}" data-track-index="30" muted playsinline></video>
 
       <!-- 5. The heartbeat watchdog (results/qnx/watchdog.log) -->
       <div id="s-wd" class="clip scene" data-start="60.6" data-duration="9.6" data-track-index="1" data-track-kind="graphics">
@@ -359,8 +360,9 @@
         tl.fromTo(g + " rect, " + g + " text", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "expo.out" }, t);
         tl.fromTo(g + " .wire", { strokeDasharray: 400, strokeDashoffset: 400 }, { strokeDashoffset: 0, duration: 0.8, ease: "expo.out" }, t + 0.3);
       });
-      // kill -9: the After column wipes in when the second pidin prints.
-      wipe(".pids .after", 57.2, 0.6);
+      // kill -9: t-e shows the kill, t-f the same take later (slm has restarted the server);
+      // the After column wipes in when the second pidin prints (media 107.75 s = film 58.85 s).
+      wipe(".pids .after", 58.8, 0.6);
       [["#w1", 62.4], ["#w2", 63.4], ["#w3", 64.6], ["#w4", 65.6], ["#w5", 66.6]].forEach(([id, t]) => rise(id, t));
       [["#a1", 73.6], ["#a2", 75.0], ["#a3", 76.2], ["#a-n", 77.6]].forEach(([id, t]) => rise(id, t));
       tl.fromTo(".patches2 .row", { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.25, ease: "expo.out" }, 90.8);
