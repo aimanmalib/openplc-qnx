@@ -5,12 +5,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1010">
 <title>OpenPLC on QNX 8.0</title>
 <meta name="description" content="OpenPLC Runtime v4 ported to QNX 8.0: built on the target, PLC inputs and outputs as files under /dev/openplc, a recorded tank demo and two codelabs in English and Malay.">
 <link rel="canonical" href="https://aimanmalib.github.io/openplc-qnx/">
 <link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/figtree-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aimanmalib.github.io/openplc-qnx/">
 <meta property="og:title" content="OpenPLC on QNX 8.0">
@@ -22,103 +24,168 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Landing page (scripts/landing.py inlines this file). The world of the tank page and the codelabs:
-   a grey control-panel face, ink for text and rules, steel blue for liquid and links, colour for state only. */
+/* Landing page (scripts/landing.py inlines this file; ADR 0059, ADR 0063). The world: a control-room
+   instrument at night. One opaque dark face, hairline rules, Figtree for words, Geist Mono only for readings
+   and counts, one signal colour (--signal) for the action and for the thing that failed. The replay canvas
+   reads its colours from these properties, so this file is the only place a colour lives. No blur, no glass. */
 @font-face {
-  font-family: "Barlow Semi Condensed";
+  font-family: "Figtree";
   font-style: normal;
-  font-weight: 700;
+  font-weight: 300 900;
   font-display: swap;
-  src: url("codelab/fonts/barlow-semi-condensed-700-latin.woff2") format("woff2");
+  src: url("fonts/figtree-latin-wght.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/geist-mono-latin-500.woff2") format("woff2");
 }
 :root {
-  --panel: #dcdeda; --surface: #eceeea; --ink: #1a221f; --quiet: #4c5550; --rule: #a3a9a4;
-  --liquid: #5a7f94; --link: #1f5f8b; --focus: #1f5f8b; --run: #2f6b3a;
-  --display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
-  --wrap: 1132px; --gutter: 24px;
+  --night: #0b1010; --face: #111818; --rule: #282c2c; --rule-strong: #3d4443;
+  --text: #fafafa; --quiet: #a7b0ae; --faint: #7d8786;
+  --liquid: #7fb0c4; --liquid-deep: #24414c; --signal: #ff2f00; --on-signal: #0b1010;
+  --bezel: #1b2222; --shadow: 0 24px 48px -28px rgba(0, 0, 0, .9);
+  --font: "Figtree", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 65px; --s9: 112px;
+  --wrap: 1280px; --gutter: 32px;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { background: var(--panel); color: var(--ink); font: 17px/1.6 var(--font); -webkit-text-size-adjust: 100%; }
+html { background: var(--night); color: var(--text); font: 17.6px/1.6 var(--font); -webkit-text-size-adjust: 100%; }
 body { margin: 0; }
-::selection { background: var(--liquid); color: var(--surface); }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+::selection { background: var(--liquid); color: var(--night); }
+:focus-visible { outline: 2px solid var(--liquid); outline-offset: 3px; }
+a { color: var(--text); text-decoration-color: var(--liquid); text-underline-offset: 4px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
-/* Width by margins, not padding: the section rules then stop where the text does, and the sections keep
-   their own vertical padding at every width. */
+code { font-family: var(--mono); font-size: .88em; }
 .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-left: auto; margin-right: auto; }
-h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.05; text-wrap: balance; margin: 0; }
-h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+h1, h2 { font-weight: 700; line-height: 1.02; text-wrap: balance; margin: 0; letter-spacing: -.025em; }
+h2 { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.2rem); line-height: 1.1; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 
-.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5);
-  padding-top: var(--s5); padding-bottom: var(--s5); }
-.mark { display: inline-flex; align-items: center; gap: var(--s3); color: var(--ink); text-decoration: none;
-  font-family: var(--display); font-weight: 700; font-size: 1.3rem; }
-.mark img { width: 36px; height: 36px; border-radius: 8px; }
-.top nav { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: .95rem; }
-.top nav a { min-height: 44px; display: inline-flex; align-items: center; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s5);
+  padding-top: var(--s4); padding-bottom: var(--s4); border-bottom: 1px solid var(--rule); }
+.mark { display: inline-flex; align-items: center; gap: var(--s3); color: var(--text); text-decoration: none;
+  font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; min-height: 44px; }
+.mark svg { width: 36px; height: 36px; flex: none; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 var(--s5); font-size: .95rem; }
+.top nav a { min-height: 44px; display: inline-flex; align-items: center; color: var(--quiet); text-decoration: none; }
+.top nav a:hover { color: var(--text); }
 
-/* Hero: the words on the left, the real page from the target on the right, sharing one baseline rule. */
-.hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: var(--s7); align-items: center;
-  padding-top: var(--s7); padding-bottom: var(--s8); }
-.hero h1 { font-size: clamp(2.6rem, 1.4rem + 4.4vw, 4.6rem); letter-spacing: -.015em; max-width: 13ch; }
-.lede { font-size: 1.15rem; max-width: 46ch; margin: var(--s5) 0 0; color: var(--quiet); }
-.lede code { font-size: .92em; color: var(--ink); }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s5); margin: var(--s6) 0 0; }
-.go { display: inline-flex; align-items: center; min-height: 48px; padding: var(--s3) var(--s5); border-radius: 6px;
-  background: var(--ink); color: var(--surface); font-weight: 650; text-decoration: none; }
-.go:hover { background: #2c3833; }
-.watch { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
-.note { margin: var(--s5) 0 0; font-size: .9rem; color: var(--quiet); }
-.shot { margin: 0; }
-.shot a { display: block; border-radius: 8px; }
-.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px;
-  background: var(--surface); box-shadow: 0 18px 40px -22px rgba(26, 34, 31, .55); }
-.shot figcaption { margin-top: var(--s3); font-size: .9rem; color: var(--quiet); }
+/* Hero: the claim set big across the full width, then the replay instrument that proves it. */
+.hero { padding-top: var(--s7); padding-bottom: var(--s8); }
+.hero h1 { font-size: clamp(2.5rem, 1rem + 4.2vw, 4.5rem); max-width: 22ch; }
+.hero h1 > span { display: block; }
+.hero h1 > span:first-child { color: var(--quiet); font-weight: 600; }
+.hero h1 .num, .lede .num { font-family: inherit; letter-spacing: inherit; font-variant-numeric: tabular-nums lining-nums; }
+.stage { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--s6) var(--s7);
+  margin-top: var(--s6); align-items: start; }
+.side .lede { font-size: 1.1rem; margin: 0; color: var(--quiet); max-width: 44ch; }
+.side .lede code { color: var(--text); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); margin: var(--s6) 0 0; }
+.go, .watch { display: inline-flex; align-items: center; min-height: 48px; padding: var(--s3) var(--s5); border-radius: 999px;
+  font-weight: 650; text-decoration: none; }
+.go { background: var(--signal); color: var(--on-signal); }
+.go:hover { background: var(--text); }
+.watch { border: 1px solid var(--rule-strong); color: var(--text); }
+.watch:hover { border-color: var(--text); }
+.note { margin: var(--s5) 0 0; font-size: .85rem; color: var(--faint); max-width: 44ch; }
 
-/* The test record: drawn like a signed-off test sheet, a heavy rule on top and one row per test. */
-.record { padding-top: var(--s7); padding-bottom: var(--s8); border-top: 2px solid var(--ink); }
-.record-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s5) var(--s7); align-items: end; }
-.record-head p { margin: 0; color: var(--quiet); max-width: 52ch; }
-.sheet { width: 100%; border-collapse: collapse; margin-top: var(--s6); font-variant-numeric: tabular-nums; }
-.sheet th { text-align: left; font-size: .85rem; font-weight: 600; color: var(--quiet); padding: 0 var(--s4) var(--s2) 0;
-  border-bottom: 1px solid var(--ink); }
-.sheet td { padding: var(--s4) var(--s4) var(--s4) 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
-.sheet td:nth-child(2) { font-family: var(--display); font-weight: 700; font-size: 1.45rem; line-height: 1.2; white-space: nowrap; }
-.sheet td:nth-child(2)::before { content: ""; display: inline-block; width: .5em; height: .5em; border-radius: 50%;
-  background: var(--run); margin-right: .45em; vertical-align: .12em; }
-.sheet td:last-child { padding-right: 0; font-size: .92rem; white-space: nowrap; }
+/* The replay instrument. Opaque face, one hairline frame; the canvas draws the trace. */
+.hud { margin: 0; border: 1px solid var(--rule); border-radius: 14px; background: var(--face); overflow: hidden; }
+.hud-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4);
+  padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); }
+.hud-head h2 { font-size: .95rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+.hud-ctl { display: flex; align-items: center; gap: var(--s3); }
+.hud-step { font-size: .8rem; color: var(--quiet); white-space: nowrap; }
+.hud button { font: inherit; font-size: .85rem; font-weight: 600; min-height: 36px; min-width: 76px; padding: var(--s1) var(--s4);
+  border-radius: 999px; border: 1px solid var(--rule-strong); background: transparent; color: var(--text); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); }
+.hud button:hover { border-color: var(--text); }
+.hud button:disabled { opacity: .45; cursor: default; }
+.hud button svg { width: 12px; height: 12px; fill: currentColor; }
+.hud-body { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; }
+.hud canvas { display: block; width: 100%; height: clamp(220px, 28vw, 340px); background: var(--face); }
+.reads { margin: 0; border-left: 1px solid var(--rule); display: grid; grid-auto-rows: 1fr; }
+.reads div { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; }
+.reads div:last-child { border-bottom: 0; }
+.reads dt { font-size: .8rem; color: var(--quiet); }
+.reads dd { margin: 0; font-family: var(--mono); font-size: 1.45rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.reads dd[data-state="on"] { color: var(--liquid); }
+.reads dd[data-state="fail"] { color: var(--signal); }
+.hud-foot { margin: 0; padding: var(--s3) var(--s4); border-top: 1px solid var(--rule); font-size: .85rem; color: var(--quiet);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s4); }
+.hud-foot a { white-space: nowrap; }
+.hud noscript img { display: block; width: 100%; height: auto; }
 
-.who { padding-bottom: var(--s8); }
+/* The test record: one row per test, the count set in mono against a hairline. */
+.record { padding-top: var(--s8); padding-bottom: var(--s8); border-top: 1px solid var(--rule); }
+.record-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s4) var(--s7); align-items: end; }
+.record-head p, .product-head p { margin: 0; color: var(--quiet); max-width: 52ch; }
+.sheet { width: 100%; border-collapse: collapse; margin-top: var(--s6); }
+.sheet th { text-align: left; font-size: .8rem; font-weight: 600; color: var(--faint); padding: 0 var(--s4) var(--s2) 0;
+  border-bottom: 1px solid var(--rule-strong); }
+.sheet td { padding: var(--s4) var(--s4) var(--s4) 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; color: var(--quiet); }
+.sheet td:nth-child(2) { font-family: var(--mono); font-size: 1.35rem; line-height: 1.2; color: var(--text); white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+.sheet td:last-child { padding-right: 0; font-size: .9rem; white-space: nowrap; }
+
+/* The real page, framed as it is seen: a desktop browser and a phone. */
+.product { padding-top: var(--s8); padding-bottom: var(--s8); border-top: 1px solid var(--rule); }
+.product-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s4) var(--s7); align-items: end; }
+.frames { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: var(--s6); align-items: end; margin-top: var(--s6); }
+.browser, .phone { margin: 0; background: var(--bezel); border: 1px solid var(--rule-strong); overflow: hidden;
+  box-shadow: var(--shadow); }
+.browser { border-radius: 12px; }
+.browser .bar { height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 var(--s3); border-bottom: 1px solid var(--rule-strong); }
+.browser .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--rule-strong); }
+.browser img { display: block; width: 100%; height: auto; }
+.phone { border-radius: 36px; padding: 10px; }
+.phone img { display: block; width: 100%; height: auto; border-radius: 27px; }
+
+.who { padding-top: var(--s8); padding-bottom: var(--s8); border-top: 1px solid var(--rule); }
 .who dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6); margin: var(--s6) 0 0; }
-.who dl div { border-top: 1px solid var(--rule); padding-top: var(--s4); }
-.who dt { font-family: var(--display); font-weight: 700; font-size: 1.3rem; }
+.who dl div { border-top: 1px solid var(--rule-strong); padding-top: var(--s4); }
+.who dt { font-weight: 700; font-size: 1.25rem; }
 .who dd { margin: var(--s2) 0 0; color: var(--quiet); }
 
 .learn { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s5) var(--s7);
-  padding-top: var(--s7); padding-bottom: var(--s8); border-top: 2px solid var(--ink); }
+  padding-top: var(--s8); padding-bottom: var(--s8); border-top: 1px solid var(--rule); }
 .learn > div > p { margin: var(--s4) 0 0; color: var(--quiet); max-width: 40ch; }
 .labs { list-style: none; margin: 0; padding: 0; }
 .labs li { padding: var(--s4) 0; border-bottom: 1px solid var(--rule); }
 .labs li:first-child { padding-top: 0; }
 .labs a { font-weight: 650; font-size: 1.05rem; }
 .labs p { margin: var(--s1) 0 0; color: var(--quiet); font-size: .95rem; max-width: 64ch; }
-.labs .lang { font-size: .85rem; color: var(--quiet); margin-left: var(--s2); }
-.more { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); margin: var(--s6) 0 0; padding: 0; list-style: none; }
+.labs .lang { font-size: .8rem; color: var(--faint); margin-left: var(--s2); }
+.more { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); margin: var(--s6) 0 0; padding: 0; list-style: none; }
 .more a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
 
-.foot { border-top: 1px solid var(--rule); padding-top: var(--s5); padding-bottom: var(--s7); font-size: .9rem; color: var(--quiet); }
+.foot { border-top: 1px solid var(--rule); padding-top: var(--s5); padding-bottom: var(--s7); font-size: .85rem; color: var(--faint); }
 .foot p { margin: 0 0 var(--s2); }
 
-@media (max-width: 960px) {
-  .hero { grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding-top: var(--s5); padding-bottom: var(--s7); }
-  .record-head, .learn { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1000px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .record-head, .product-head, .learn { grid-template-columns: minmax(0, 1fr); }
   .who dl { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
 }
 @media (max-width: 640px) {
   :root { --gutter: 16px; }
+  html { font-size: 16px; }
+  .hero { padding-top: var(--s5); padding-bottom: var(--s7); }
+  .stage { margin-top: var(--s5); }
+  .hud-body { grid-template-columns: minmax(0, 1fr); }
+  .hud canvas { height: 210px; }
+  .reads { border-left: 0; border-top: 1px solid var(--rule); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reads div { border-bottom: 1px solid var(--rule); }
+  .reads div:nth-child(odd) { border-right: 1px solid var(--rule); }
+  .reads div:nth-last-child(-n+2) { border-bottom: 0; }
+  .reads dd { font-size: 1.2rem; }
+  .frames { grid-template-columns: minmax(0, 1fr); }
+  .phone { width: min(100%, 15rem); margin: 0 auto; }
   .sheet thead { display: none; }
   .sheet, .sheet tbody, .sheet tr, .sheet td { display: block; }
   .sheet tr { padding: var(--s4) 0; border-bottom: 1px solid var(--rule); }
@@ -126,26 +193,43 @@ h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
   .sheet td:nth-child(2) { margin-top: var(--s2); }
   .sheet td:last-child { margin-top: var(--s1); }
 }
+@media (max-width: 360px) {
+  .hud-head { padding: var(--s2) var(--s3); }
+  .reads div { padding: var(--s2) var(--s3); }
+}
 </style>
 </head>
 <body>
-<header class="wrap top"><a class="mark" href="./"><img src="img/logo-72.png" width="36" height="36" alt="">openplc-qnx</a>
+<header class="wrap top"><a class="mark" href="./"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="113" fill="#12261F"/><text x="50%" y="241" text-anchor="middle" dominant-baseline="central" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="205" letter-spacing="-8" fill="#F4F1EA">OQ</text><rect x="174" y="379" width="164" height="18" rx="9" fill="#E8A23A"/></svg>openplc-qnx</a>
 <nav aria-label="Site"><a href="demo/index.html">Replay</a><a href="codelab/en/index.html">Codelab</a><a href="https://github.com/aimanmalib/openplc-qnx">Source</a></nav></header>
 <main>
 <section class="wrap hero" aria-labelledby="hero-title">
-<div>
-<h1 id="hero-title">An open-source PLC, running natively on QNX 8.0</h1>
-<p class="lede">I ported OpenPLC Runtime v4 to QNX 8.0. It builds on the target with QNX&#x27;s own clang, and a small resource manager shows the PLC&#x27;s inputs and outputs as files under <code>/dev/openplc</code>.</p>
+<h1 id="hero-title"><span><span class="num">4</span> CPU hogs starved the web server.</span><span><span class="num">0</span> of <span class="num">5398</span> PLC scans ran late.</span></h1>
+<div class="stage">
+<figure class="hud" aria-labelledby="hud-title">
+<div class="hud-head"><h2 id="hud-title">Replay: the hog run, read on the QNX target</h2><div class="hud-ctl"><span class="hud-step num" id="hud-step" aria-live="off"></span><button type="button" id="hud-play" aria-controls="hud-canvas"><svg viewBox="0 0 12 12" aria-hidden="true"></svg><span>Pause</span></button></div></div>
+<div class="hud-body"><canvas id="hud-canvas" role="img" aria-label="Tank level read from /dev/openplc while the CPU hogs ran. Readings recorded on the QNX target, played back here."></canvas>
+<dl class="reads"><div><dt>Level</dt><dd id="hud-level">-</dd></div><div><dt>Pump</dt><dd id="hud-pump">-</dd></div><div><dt>PLC</dt><dd id="hud-plc">-</dd></div><div><dt>Web page</dt><dd id="hud-web">-</dd></div></dl></div>
+<figcaption class="hud-foot"><span>Tank level read from /dev/openplc while the CPU hogs ran. Readings recorded on the QNX target, played back here.</span><a href="demo/index.html">Open the full replay</a></figcaption>
+<noscript><img src="img/tank-3d-1280.png" width="1280" height="860" alt="The tank demo page served by the QNX target, in its 3D view: a pump, a tank with its level, and the PLC&#x27;s readouts"></noscript>
+</figure>
+<div class="side">
+<p class="lede">I ported OpenPLC Runtime v4 to QNX 8.0. On the target I started <span class="num">4</span> busy processes at priority <span class="num">12</span>: above the web server (<span class="num">10</span>), below the PLC&#x27;s <code>/dev/openplc</code> service (<span class="num">20</span>). The web page stopped answering. The PLC kept filling and draining the tank.</p>
 <p class="actions"><a class="go" href="demo/index.html">Watch the recorded run</a><a class="watch" href="https://youtu.be/u3mHDdgZCHU">Video, 135 s</a></p>
 <p class="note">Educational prototype, not for controlling real machinery.</p>
 </div>
-<figure class="shot"><a href="demo/index.html"><img src="img/tank-3d-1280.png" width="1280" height="860" alt="The tank demo page served by the QNX target, in its 3D view: a pump, a tank with its level, and the PLC&#x27;s readouts" fetchpriority="high"></a>
-<figcaption>The tank page, served by the QNX target. The replay plays readings recorded there.</figcaption></figure>
+</div>
 </section>
+<script type="application/json" id="hud-config">{"recording": "demo/data/hog.jsonl", "step_ms": 1000, "max_level": 1000, "max_pixel_ratio": 2, "words": {"level": "Level", "pump": "Pump", "plc": "PLC", "web": "Web page", "on": "on", "off": "off", "no_answer": "no answer", "reading": "Reading {n} of {total}", "pump_on_below": "pump on below {low}", "pump_off_above": "pump off above {high}", "pause": "Pause", "play": "Play", "loading": "Loading the recording…", "failed": "The recording did not load. The full replay page has it too."}}</script>
 <section class="wrap record" aria-labelledby="record-title">
 <div class="record-head"><h2 id="record-title">Tested on the QNX target</h2><p>Each line is a test I ran on QNX 8.0 in QEMU. The count comes from its log.</p></div>
 <table class="sheet"><thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Log</th></tr></thead>
 <tbody><tr><td>End-to-end: upload the tank program, run it, read and write through /dev/openplc</td><td>21 of 21 steps passed</td><td><a href="https://github.com/aimanmalib/openplc-qnx/blob/main/results/qnx/T3.md">T3.md</a></td></tr><tr><td>OpenPLC&#x27;s own pytest suites, run on the QNX target</td><td>466 of 489 passed</td><td><a href="https://github.com/aimanmalib/openplc-qnx/blob/main/results/qnx/T2.md">T2.md</a></td></tr><tr><td>The same pytest suites on Linux at the same upstream commit, as a baseline; each test that differs is explained in results/qnx/T2.md</td><td>468 of 489 passed</td><td><a href="https://github.com/aimanmalib/openplc-qnx/blob/main/results/linux/T2.md">T2.md</a></td></tr><tr><td>Attacks on the PLC by other local users, including one with the service&#x27;s own abilities</td><td>34 of 34 refused</td><td><a href="https://github.com/aimanmalib/openplc-qnx/blob/main/results/qnx/serangan.md">serangan.md</a></td></tr><tr><td>Heartbeat watchdog: a frozen PLC core gets safe outputs and a restart</td><td>17 of 17 checks passed</td><td><a href="https://github.com/aimanmalib/openplc-qnx/blob/main/results/qnx/watchdog.log">watchdog.log</a></td></tr><tr><td>CPU hogs above the web server, with a kernel trace: the runtime&#x27;s own scan counter</td><td>0 of 5398 scans late</td><td><a href="https://github.com/aimanmalib/openplc-qnx/blob/main/results/qnx/beban-trace.md">beban-trace.md</a></td></tr></tbody></table>
+</section>
+<section class="wrap product" aria-labelledby="product-title">
+<div class="product-head"><h2 id="product-title">The page the target serves</h2><p>This is the tank page from the QNX target itself, in its 3D view. The hosted replay is the same page, fed with recorded readings.</p></div>
+<div class="frames"><figure class="browser"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><a href="demo/index.html"><img src="img/tank-3d-1280.png" width="1280" height="860" alt="The tank demo page served by the QNX target, in its 3D view: a pump, a tank with its level, and the PLC&#x27;s readouts" loading="lazy"></a></figure>
+<figure class="phone"><img src="img/tank-3d-390.png" width="1170" height="1992" alt="The tank page on a phone width, in its 3D view" loading="lazy"></figure></div>
 </section>
 <section class="wrap who" aria-labelledby="who-title">
 <h2 id="who-title">Who it is for</h2>
@@ -158,5 +242,204 @@ h2 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
 </section>
 </main>
 <footer class="wrap foot"><p>Educational prototype, not for controlling real machinery.</p><p>Built in Malaysia for the QNX Global Hackathon 2026. Licence GPL-3.0-only.</p></footer>
+<script>
+// SPDX-License-Identifier: GPL-3.0-only
+// Landing page replay (scripts/landing.py inlines this file; ADR 0063). Plays the hog recording that
+// docs/demo/ also plays (results/qnx/hog-record.jsonl, copied by scripts/demo-static.py): one reading per
+// step, numbered, no clock. Words come from #hud-config (codelab/site/landing.json), the step and the tank's
+// full scale from demo/tank/tank.toml, colours from the CSS custom properties of codelab/site/landing.css.
+(function (root) {
+  "use strict";
+
+  // Text of a .jsonl recording -> { head, rows }. The first line is the header ({"kind": ...}).
+  function parse(text) {
+    const lines = text.split("\n").filter((l) => l.trim());
+    const head = JSON.parse(lines[0]);
+    return { head, rows: lines.slice(1).map((l) => JSON.parse(l)) };
+  }
+
+  function fill(template, vars) {
+    return template.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { parse, fill };
+    return;
+  }
+
+  const doc = root.document;
+  const conf = JSON.parse(doc.getElementById("hud-config").textContent);
+  const words = conf.words;
+  const canvas = doc.getElementById("hud-canvas");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const btn = doc.getElementById("hud-play");
+  const step = doc.getElementById("hud-step");
+  const out = {
+    level: doc.getElementById("hud-level"), pump: doc.getElementById("hud-pump"),
+    plc: doc.getElementById("hud-plc"), web: doc.getElementById("hud-web"),
+  };
+  const still = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let rec = null, i = 0, frac = 0, paused = still, last = 0, seen = true, raf = 0;
+
+  function colours() {
+    const cs = root.getComputedStyle(doc.documentElement);
+    const get = (n) => cs.getPropertyValue(n).trim();
+    return { face: get("--face"), rule: get("--rule"), strong: get("--rule-strong"), text: get("--text"),
+      quiet: get("--quiet"), liquid: get("--liquid"), deep: get("--liquid-deep"), mono: get("--mono") };
+  }
+  let c = colours();
+
+  function size() {
+    const ratio = Math.min(root.devicePixelRatio || 1, conf.max_pixel_ratio);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    draw();
+  }
+
+  function setRead(el, text, state) {
+    if (el.textContent !== text) el.textContent = text;
+    if (state) el.dataset.state = state; else delete el.dataset.state;
+  }
+
+  function readouts(row) {
+    setRead(out.level, String(row.level));
+    setRead(out.pump, row.pump ? words.on : words.off, row.pump ? "on" : "");
+    setRead(out.plc, row.plc);
+    const rest = rec.head.rest;
+    setRead(out.web, rest === "no answer" ? words.no_answer : String(rest || "-"), rest === "no answer" ? "fail" : "");
+    step.textContent = fill(words.reading, { n: i + 1, total: rec.rows.length });
+  }
+
+  function draw() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    ctx.fillStyle = c.face;
+    ctx.fillRect(0, 0, w, h);
+    if (!rec) return;
+    const rows = rec.rows, max = conf.max_level, pad = 16, tankW = Math.max(36, Math.min(64, w * 0.09));
+    const top = pad + 6, bottom = h - pad - 14, plotH = bottom - top;
+    const x0 = pad + tankW + 24, x1 = w - pad, plotW = x1 - x0;
+    const y = (v) => bottom - (v / max) * plotH;
+    const x = (k) => x0 + (k / (rows.length - 1)) * plotW;
+    const now = Math.min(i + frac, rows.length - 1);
+    const lo = Math.floor(now), t = now - lo;
+    const level = lo + 1 < rows.length ? rows[lo].level + (rows[lo + 1].level - rows[lo].level) * t : rows[lo].level;
+
+    // Grid: quarters of full scale.
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = c.rule;
+    ctx.beginPath();
+    for (let q = 0; q <= 4; q++) {
+      const yy = Math.round(y((max * q) / 4)) + 0.5;
+      ctx.moveTo(x0, yy); ctx.lineTo(x1, yy);
+    }
+    ctx.stroke();
+
+    // The program's switch points (from the recording header), dashed, with their words.
+    ctx.font = "500 11px " + c.mono;
+    ctx.textBaseline = "bottom";
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = c.strong;
+    [["high", words.pump_off_above], ["low", words.pump_on_below]].forEach(([k, label]) => {
+      const v = rec.head[k];
+      if (typeof v !== "number") return;
+      const yy = Math.round(y(v)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); ctx.stroke();
+      ctx.fillStyle = c.quiet;
+      ctx.fillText(fill(label, { [k]: v }), x0 + 6, yy - 4);
+    });
+    ctx.setLineDash([]);
+
+    // Pump strip under the plot: a mark for every reading with the pump on.
+    for (let k = 0; k <= lo; k++) {
+      if (!rows[k].pump || k + 1 >= rows.length) continue;
+      ctx.fillStyle = c.deep;
+      ctx.fillRect(x(k), bottom + 6, Math.max(1, x(Math.min(k + 1, now)) - x(k)), 6);
+    }
+
+    // The trace so far.
+    ctx.strokeStyle = c.liquid;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(rows[0].level));
+    for (let k = 1; k <= lo; k++) ctx.lineTo(x(k), y(rows[k].level));
+    ctx.lineTo(x(now), y(level));
+    ctx.stroke();
+    ctx.fillStyle = c.text;
+    ctx.beginPath(); ctx.arc(x(now), y(level), 4, 0, Math.PI * 2); ctx.fill();
+
+    // The tank: outline and liquid at the current level.
+    const tx = pad, ty = top, th = plotH;
+    ctx.fillStyle = c.deep;
+    ctx.fillRect(tx, y(level), tankW, bottom - y(level));
+    ctx.fillStyle = c.liquid;
+    ctx.fillRect(tx, y(level), tankW, 2);
+    ctx.strokeStyle = c.strong;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(tx + 0.5, ty + 0.5, tankW - 1, th - 1);
+  }
+
+  function frame(ts) {
+    raf = 0;
+    if (!rec || paused || !seen) return;
+    if (!last) last = ts;
+    frac += (ts - last) / conf.step_ms;
+    last = ts;
+    while (frac >= 1) {
+      frac -= 1;
+      i = (i + 1) % rec.rows.length;
+      if (i === 0) frac = 0;
+      readouts(rec.rows[i]);
+    }
+    draw();
+    raf = root.requestAnimationFrame(frame);
+  }
+
+  function run() {
+    last = 0;
+    if (!raf && !paused && seen && rec) raf = root.requestAnimationFrame(frame);
+  }
+
+  function drawButton() {
+    btn.disabled = !rec;
+    btn.setAttribute("aria-pressed", String(paused));
+    btn.lastChild.textContent = paused ? words.play : words.pause;
+    btn.firstChild.innerHTML = paused ? '<path d="M2 1l9 5-9 5z"/>' : '<path d="M2 1h3v10H2zM7 1h3v10H7z"/>';
+  }
+
+  btn.addEventListener("click", () => {
+    if (!rec) return;
+    paused = !paused;
+    drawButton();
+    run();
+  });
+  if ("IntersectionObserver" in root) {
+    new root.IntersectionObserver((es) => { seen = es[0].isIntersecting; run(); }).observe(canvas);
+  }
+  doc.addEventListener("visibilitychange", () => { seen = !doc.hidden; run(); });
+  if ("ResizeObserver" in root) new root.ResizeObserver(size).observe(canvas);
+  else root.addEventListener("resize", size);
+
+  step.textContent = words.loading;
+  drawButton();
+  size();
+  fetch(conf.recording, { cache: "no-cache" })
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+    .then((text) => {
+      rec = parse(text);
+      if (!rec.rows.length) throw new Error("empty");
+      // Reduced motion: show the whole run at once, paused at its last reading.
+      if (still) i = rec.rows.length - 1;
+      readouts(rec.rows[i]);
+      drawButton();
+      if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => { c = colours(); draw(); });
+      draw();
+      run();
+    })
+    .catch(() => { step.textContent = words.failed; });
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
 </body>
 </html>

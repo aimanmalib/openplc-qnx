@@ -13,6 +13,7 @@ demo/tank/). Educational prototype, not for controlling real machinery.
 """
 import argparse
 import importlib.util
+import html
 import json
 import sys
 from pathlib import Path
@@ -53,6 +54,31 @@ def check_recording(text, name):
     return len(lines) - 1
 
 
+SHARE_MAX = 300 * 1024
+
+
+def share_tags():
+    """Icon and share card for the replay page, from codelab/site/landing.json (replay_share)."""
+    conf = json.loads((ROOT / "codelab" / "site" / "landing.json").read_text())
+    sh, base = conf["replay_share"], conf["site_url"]
+    img = ROOT / "docs" / sh["image"]
+    if not img.is_file() or img.stat().st_size > SHARE_MAX:
+        raise BuildError(f"docs/{sh['image']} missing or above {SHARE_MAX} bytes")
+    q = lambda v: html.escape(str(v), quote=True)  # noqa: E731
+    return (
+        '<link rel="icon" type="image/png" sizes="32x32" href="../img/icon-32.png">\n'
+        '<link rel="apple-touch-icon" href="../img/icon-180.png">\n'
+        f'<meta name="description" content="{q(sh["description"])}">\n'
+        f'<meta property="og:type" content="website">\n<meta property="og:url" content="{q(base)}demo/">\n'
+        f'<meta property="og:title" content="{q(sh["title"])}">\n'
+        f'<meta property="og:description" content="{q(sh["description"])}">\n'
+        f'<meta property="og:image" content="{q(base + sh["image"])}">\n'
+        f'<meta property="og:image:width" content="{q(sh["width"])}">\n'
+        f'<meta property="og:image:height" content="{q(sh["height"])}">\n'
+        f'<meta property="og:image:alt" content="{q(sh["alt"])}">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n')
+
+
 def build():
     """{path relative to docs/demo: bytes}."""
     web = load_web()
@@ -71,6 +97,9 @@ def build():
     if 'src="/' in page:
         raise BuildError("page.html: a script still loads from the server root")
     page = page.replace("<html", NOTE + "<html", 1)
+    if page.count("</title>\n") != 1:
+        raise BuildError("page.html: expected one <title>")
+    page = page.replace("</title>\n", "</title>\n" + share_tags(), 1)
     files = {"index.html": page.encode()}
     for rel in COPIES:
         files[f"dist/{rel}"] = (TANK / rel).read_bytes()

@@ -63,6 +63,41 @@ class Landing(unittest.TestCase):
         for m in re.finditer(r'(?:src|href)="(img/[^"]+)"', self.page):
             self.assertTrue((REPO / "docs" / m.group(1)).is_file(), m.group(1))
 
+    def test_headline_numbers_come_from_the_results(self):
+        conf = json.loads((REPO / "codelab" / "site" / "landing.json").read_text())
+        values = landing.facts(conf)
+        h1 = re.search(r'<h1 id="hero-title">(.*?)</h1>', self.page, re.S).group(1)
+        words = re.sub(r"<[^>]+>", "", h1)
+        for line in conf["headline"]:
+            self.assertIn(line.format(**values), words)
+        for name in re.findall(r"\{(\w+)\}", " ".join(conf["headline"])):
+            self.assertRegex(values[name], r"^\d+$", name)
+
+    def test_a_fact_that_no_longer_matches_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "r.md").write_text("under the hog: nothing counted\n")
+            conf = {"facts": [{"file": "r.md", "pattern": r"late scans: (\d+) of (\d+)", "names": ["late", "scans"]}]}
+            with self.assertRaises(landing.BuildError):
+                landing.facts(conf, Path(tmp))
+
+    def test_hero_replay_plays_the_hog_recording_on_its_own(self):
+        cfg = json.loads(re.search(r'<script type="application/json" id="hud-config">(.*?)</script>', self.page, re.S).group(1))
+        self.assertEqual(cfg["recording"], "demo/data/hog.jsonl")
+        self.assertTrue((REPO / "docs" / cfg["recording"]).is_file())
+        self.assertGreater(cfg["step_ms"], 0)
+        self.assertGreater(cfg["max_level"], 0)
+        self.assertLess(self.page.index('id="hud-canvas"'), self.page.index('class="wrap record"'))  # first screen
+        self.assertIn('id="hud-play"', self.page)
+        self.assertIn("prefers-reduced-motion", self.page)
+
+    def test_no_animated_blur_and_fonts_are_shipped(self):
+        css = re.search(r"<style>(.*?)</style>", self.page, re.S).group(1)
+        self.assertNotIn("backdrop-filter", css)
+        self.assertNotIn("filter:", css)
+        for m in re.finditer(r'url\("(fonts/[^"]+)"\)', css):
+            self.assertTrue((REPO / "docs" / m.group(1)).is_file(), m.group(1))
+        self.assertTrue((REPO / "docs" / "fonts" / "OFL-figtree.txt").is_file())
+
     def test_links_reach_the_replay_the_codelabs_and_the_video(self):
         self.assertIn('href="demo/index.html"', self.page)
         self.assertIn('href="codelab/en/index.html"', self.page)
@@ -88,6 +123,18 @@ class Replay(unittest.TestCase):
         for r in conf["recordings"]:
             self.assertGreater(demo_static.check_recording((REPO / "docs" / "demo" / r["file"]).read_text(), r["file"]), 0)
         self.assertLess(page.index("dist/replay.js"), page.index("const SOURCE"))
+
+    def test_replay_page_has_an_icon_and_an_absolute_share_card(self):
+        page = (REPO / "docs" / "demo" / "index.html").read_text()
+        img = re.search(r'<meta property="og:image" content="([^"]+)">', page).group(1)
+        self.assertTrue(img.startswith("https://"), img)
+        base = json.loads((REPO / "codelab" / "site" / "landing.json").read_text())["site_url"]
+        local = REPO / "docs" / img.removeprefix(base)
+        self.assertLessEqual(local.stat().st_size, demo_static.SHARE_MAX)
+        self.assertIn('<meta property="og:title"', page)
+        self.assertIn('<meta name="twitter:card" content="summary_large_image">', page)
+        icon = re.search(r'<link rel="icon"[^>]* href="([^"]+)"', page).group(1)
+        self.assertTrue((REPO / "docs" / "demo" / icon).resolve().is_file(), icon)
 
     def test_vendored_copy_carries_its_pin_and_licence(self):
         vendor = REPO / "docs" / "demo" / "dist" / "vendor"
@@ -147,6 +194,17 @@ class Player(unittest.TestCase):
         run = subprocess.run(["node", "--test", str(REPO / "demo" / "tank" / "tests" / "replay.test.mjs")],
                              capture_output=True, text=True, timeout=120)
         self.assertEqual(run.returncode, 0, run.stdout[-2000:] + run.stderr[-2000:])
+
+    def test_landing_replay_reads_the_recording(self):
+        js = (
+            "const h = require(process.argv[1]);"
+            "const r = h.parse(require('fs').readFileSync(process.argv[2], 'utf8'));"
+            "if (r.head.kind !== 'hog' || !r.rows.length || r.rows.some((x, i) => x.n !== i)) process.exit(3);"
+            "if (h.fill('Reading {n} of {total}', {n: 2, total: 40}) !== 'Reading 2 of 40') process.exit(4);"
+            "if (h.fill('{x}', {}) !== '{x}') process.exit(5);")
+        run = subprocess.run(["node", "-e", js, str(REPO / "codelab" / "site" / "landing-hud.js"),
+                              str(REPO / "docs" / "demo" / "data" / "hog.jsonl")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(run.returncode, 0, run.stderr[-2000:])
 
 
 if __name__ == "__main__":

@@ -1,45 +1,161 @@
 {
-  "_note": "Words, links and proof rows of the landing page docs/index.html (scripts/landing.py, ADR 0059). Change text here, then run the script again. Each proof row reads its number from the named results file with the pattern; the page never carries a number typed here.",
+  "_note": "Words, links and proof rows of the landing page docs/index.html (scripts/landing.py, ADR 0059, ADR 0063). Change text here, then run the script again. Every number on the page is read from a results file with a pattern (\"facts\" for the headline and the replay, \"proof\" for the table); the page never carries a number typed here.",
   "site_url": "https://aimanmalib.github.io/openplc-qnx/",
   "title": "OpenPLC on QNX 8.0",
-  "headline": "An open-source PLC, running natively on QNX 8.0",
-  "lede": "I ported OpenPLC Runtime v4 to QNX 8.0. It builds on the target with QNX's own clang, and a small resource manager shows the PLC's inputs and outputs as files under /dev/openplc.",
+  "headline": [
+    "{hogs} CPU hogs starved the web server.",
+    "{late} of {scans} PLC scans ran late."
+  ],
+  "lede": "I ported OpenPLC Runtime v4 to QNX 8.0. On the target I started {hogs} busy processes at priority {hog_priority}: above the web server ({web_priority}), below the PLC's /dev/openplc service ({plc_priority}). The web page stopped answering. The PLC kept filling and draining the tank.",
   "description": "OpenPLC Runtime v4 ported to QNX 8.0: built on the target, PLC inputs and outputs as files under /dev/openplc, a recorded tank demo and two codelabs in English and Malay.",
   "replay_link": "Watch the recorded run",
   "video_link": "Video, {seconds} s",
   "shot_alt": "The tank demo page served by the QNX target, in its 3D view: a pump, a tank with its level, and the PLC's readouts",
-  "shot_caption": "The tank page, served by the QNX target. The replay plays readings recorded there.",
-  "nav": {"replay": "Replay", "codelab": "Codelab", "source": "Source"},
+  "nav": {
+    "replay": "Replay",
+    "codelab": "Codelab",
+    "source": "Source"
+  },
   "proof_heading": "Tested on the QNX target",
   "proof_intro": "Each line is a test I ran on QNX 8.0 in QEMU. The count comes from its log.",
-  "proof_columns": ["Test", "Result", "Log"],
+  "proof_columns": [
+    "Test",
+    "Result",
+    "Log"
+  ],
   "proof": [
-    {"test": "End-to-end: upload the tank program, run it, read and write through /dev/openplc",
-     "file": "results/qnx/T3.md", "pattern": "(\\d+) of (\\d+) steps passed", "result": "{0} of {1} steps passed"},
-    {"test": "OpenPLC's own pytest suites, run on the QNX target",
-     "file": "results/qnx/T2.md", "pattern": "\\*\\*all\\*\\* \\|[^\\n]*\\| (\\d+)/(\\d+) \\|", "result": "{0} of {1} passed"},
-    {"test": "The same pytest suites on Linux at the same upstream commit, as a baseline; each test that differs is explained in results/qnx/T2.md",
-     "file": "results/linux/T2.md", "pattern": "\\*\\*all\\*\\* \\|[^\\n]*\\| (\\d+)/(\\d+) \\|", "result": "{0} of {1} passed"},
-    {"test": "Attacks on the PLC by other local users, including one with the service's own abilities",
-     "file": "results/qnx/serangan.md", "pattern": "(\\d+) of (\\d+) attacks refused", "result": "{0} of {1} refused"},
-    {"test": "Heartbeat watchdog: a frozen PLC core gets safe outputs and a restart",
-     "file": "results/qnx/watchdog.log", "pattern": "result: (\\d+) of (\\d+) checks passed", "result": "{0} of {1} checks passed"},
-    {"test": "CPU hogs above the web server, with a kernel trace: the runtime's own scan counter",
-     "file": "results/qnx/beban-trace.md", "pattern": "under the hog: late scans: (\\d+) of (\\d+)", "result": "{0} of {1} scans late"}
+    {
+      "test": "End-to-end: upload the tank program, run it, read and write through /dev/openplc",
+      "file": "results/qnx/T3.md",
+      "pattern": "(\\d+) of (\\d+) steps passed",
+      "result": "{0} of {1} steps passed"
+    },
+    {
+      "test": "OpenPLC's own pytest suites, run on the QNX target",
+      "file": "results/qnx/T2.md",
+      "pattern": "\\*\\*all\\*\\* \\|[^\\n]*\\| (\\d+)/(\\d+) \\|",
+      "result": "{0} of {1} passed"
+    },
+    {
+      "test": "The same pytest suites on Linux at the same upstream commit, as a baseline; each test that differs is explained in results/qnx/T2.md",
+      "file": "results/linux/T2.md",
+      "pattern": "\\*\\*all\\*\\* \\|[^\\n]*\\| (\\d+)/(\\d+) \\|",
+      "result": "{0} of {1} passed"
+    },
+    {
+      "test": "Attacks on the PLC by other local users, including one with the service's own abilities",
+      "file": "results/qnx/serangan.md",
+      "pattern": "(\\d+) of (\\d+) attacks refused",
+      "result": "{0} of {1} refused"
+    },
+    {
+      "test": "Heartbeat watchdog: a frozen PLC core gets safe outputs and a restart",
+      "file": "results/qnx/watchdog.log",
+      "pattern": "result: (\\d+) of (\\d+) checks passed",
+      "result": "{0} of {1} checks passed"
+    },
+    {
+      "test": "CPU hogs above the web server, with a kernel trace: the runtime's own scan counter",
+      "file": "results/qnx/beban-trace.md",
+      "pattern": "under the hog: late scans: (\\d+) of (\\d+)",
+      "result": "{0} of {1} scans late"
+    }
   ],
   "who_heading": "Who it is for",
   "who": [
-    {"name": "Students and teachers", "text": "A PLC lab with no hardware, for QNX courses, in English and Malay. Two codelabs take you from a fresh QNX image to a running tank."},
-    {"name": "QNX developers", "text": "A real control program to read: a resource manager at /dev/openplc, a fixed-priority channel, a service under slm, and users that may read the PLC but not write it."},
-    {"name": "OpenPLC users", "text": "The same Editor workflow. Every port patch has an upstream issue or pull request."}
+    {
+      "name": "Students and teachers",
+      "text": "A PLC lab with no hardware, for QNX courses, in English and Malay. Two codelabs take you from a fresh QNX image to a running tank."
+    },
+    {
+      "name": "QNX developers",
+      "text": "A real control program to read: a resource manager at /dev/openplc, a fixed-priority channel, a service under slm, and users that may read the PLC but not write it."
+    },
+    {
+      "name": "OpenPLC users",
+      "text": "The same Editor workflow. Every port patch has an upstream issue or pull request."
+    }
   ],
   "learn_heading": "Learn it",
   "learn_intro": "Both codelabs run in QEMU on the QNX Quick Start Target Image.",
   "more_heading": "Look closer",
   "more": [
-    {"text": "Evidence for every claim", "href": "{repo}/blob/main/EVIDENCE.md"},
-    {"text": "Slides (PDF)", "href": "deck.pdf"},
-    {"text": "Source and patches", "href": "{repo}"}
+    {
+      "text": "Evidence for every claim",
+      "href": "{repo}/blob/main/EVIDENCE.md"
+    },
+    {
+      "text": "Slides (PDF)",
+      "href": "deck.pdf"
+    },
+    {
+      "text": "Source and patches",
+      "href": "{repo}"
+    }
   ],
-  "footer": "Built in Malaysia for the QNX Global Hackathon 2026. Licence GPL-3.0-only."
+  "footer": "Built in Malaysia for the QNX Global Hackathon 2026. Licence GPL-3.0-only.",
+  "facts": [
+    {
+      "file": "results/qnx/beban-trace.md",
+      "pattern": "under the hog: late scans: (\\d+) of (\\d+)",
+      "names": [
+        "late",
+        "scans"
+      ]
+    },
+    {
+      "file": "results/qnx/beban-trace.md",
+      "pattern": "(\\d+) hog\\(s\\) running at priority (\\d+)",
+      "names": [
+        "hogs",
+        "hog_priority"
+      ]
+    },
+    {
+      "file": "results/qnx/beban-trace.md",
+      "pattern": "REST server pid \\d+ at priority (\\d+)",
+      "names": [
+        "web_priority"
+      ]
+    },
+    {
+      "file": "results/qnx/beban-trace.md",
+      "pattern": "/dev/openplc service thread at its fixed priority (\\d+)",
+      "names": [
+        "plc_priority"
+      ]
+    }
+  ],
+  "hud": {
+    "recording": "demo/data/hog.jsonl",
+    "title": "Replay: the hog run, read on the QNX target",
+    "label": "Tank level read from /dev/openplc while the CPU hogs ran. Readings recorded on the QNX target, played back here.",
+    "level": "Level",
+    "pump": "Pump",
+    "plc": "PLC",
+    "web": "Web page",
+    "on": "on",
+    "off": "off",
+    "no_answer": "no answer",
+    "reading": "Reading {n} of {total}",
+    "pump_on_below": "pump on below {low}",
+    "pump_off_above": "pump off above {high}",
+    "pause": "Pause",
+    "play": "Play",
+    "loading": "Loading the recording…",
+    "failed": "The recording did not load. The full replay page has it too.",
+    "full": "Open the full replay"
+  },
+  "product_heading": "The page the target serves",
+  "product_intro": "This is the tank page from the QNX target itself, in its 3D view. The hosted replay is the same page, fed with recorded readings.",
+  "phone_alt": "The tank page on a phone width, in its 3D view",
+  "theme_color": "#0b1010",
+  "replay_share": {
+    "title": "Tank replay: OpenPLC on QNX 8.0",
+    "description": "The tank page from the QNX target, playing readings recorded there: a normal run, and a run with CPU hogs above the web server.",
+    "image": "img/replay-1440.png",
+    "width": 1440,
+    "height": 900,
+    "alt": "The hosted tank replay in its 3D view: a pump, a tank with its level, and the PLC's readouts"
+  }
 }

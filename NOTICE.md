@@ -16,6 +16,11 @@ codelab stay under GPL-3.0-only.
 The Barlow Project Authors (https://github.com/jpt/barlow), licensed under the SIL Open Font License 1.1.
 The licence text is in `docs/codelab/fonts/OFL.txt`.
 
+`docs/fonts/figtree-latin-wght.woff2` is Figtree, Copyright 2022 The Figtree Project Authors
+(https://github.com/erikdkennedy/figtree), and `docs/fonts/geist-mono-latin-500.woff2` is Geist Mono,
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font). Both are licensed under the
+SIL Open Font License 1.1; the licence texts are `docs/fonts/OFL-figtree.txt` and `docs/fonts/OFL-geist-mono.txt`.
+
 ## three.js
 
 `demo/tank/vendor/three-hmi.min.js` is a minified build of the parts of three.js 0.187.0 that the tank
