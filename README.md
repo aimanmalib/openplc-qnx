@@ -10,6 +10,8 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href
 I ported OpenPLC Runtime v4, an open-source PLC, to QNX 8.0. It builds on the target with QNX's own
 clang, and a small resource manager shows the PLC's inputs and outputs as files under `/dev/openplc`.
 
+**4 CPU hogs starved the web server. 0 of 5398 PLC scans ran late.** ([E15](#e15))
+
 <p align="center"><img src="docs/img/tank-on-qnx.gif" width="720" alt="The tank demo page served by the QNX target: the PLC turns the pump on below 300 and off above 800 while the level moves"></p>
 
 The animation is the tank demo running on the QNX target: a simulated tank, a PLC program that
@@ -114,7 +116,7 @@ Each row is a claim and the target logs that show it. Every log here starts with
 | <a name="e14"></a>E14 | CPU hog: one busy process per CPU at a priority above the web server; the web server stops answering, the tank stays in its band, the scan count grows and the watchdog never trips; the first run found the `/dev/openplc` service below the hog, now at 20: 26 of 26 checks | [beban-cpu.log](results/qnx/beban-cpu.log) |
 | <a name="e15"></a>E15 | Load with a kernel trace: the CPU hog plus a Modbus and REST flood from an ordinary user above it; the tank stays in its band, the watchdog never trips, and the kernel trace shows the scan task and its heartbeat pulses continuing after every hog was on a CPU, and the runtime counts 0 late scans of 5398 under the hogs: 38 of 38 checks, the REST server holding no epoll ([E17](#e17)) | [beban-trace.md](results/qnx/beban-trace.md), [beban-trace.log](results/qnx/beban-trace.log) |
 | <a name="e16"></a>E16 | One-hour codelab in C: a resource manager refuses root's write (`EACCES`), forces its output off when its writer is killed and refuses `1` until a reset; 6 of 6 run steps checked on the target | [codelab-safe.log](results/qnx/codelab-safe.log) |
-| <a name="e17"></a>E17 | Selectors from 8 threads at once on QNX 8.0, without OpenPLC: opening and closing an epoll in each thread, 6 of 6 runs ended with threads blocked; with poll, as the port now starts the runtime, 9 of 9 runs finished; the load test checks the REST server holds no epoll, and a control shows the check sees one epoll and no poll; 6 of 6 load runs in a row passed 37 of 37 | [epoll-threads.log](results/qnx/epoll-threads.log), [beban-trace.md](results/qnx/beban-trace.md), [beban-trace-ulang.log](results/qnx/beban-trace-ulang.log) |
+| <a name="e17"></a>E17 | The port's selector change: the runtime starts Python with poll as its default selector on QNX (ADR 0054); poll used from 8 threads at once, as the port starts the runtime, finished 9 of 9 runs; the load test checks the REST server holds no epoll, and a control shows the check sees one epoll and no poll; 6 of 6 load runs in a row passed 37 of 37 | [epoll-threads.log](results/qnx/epoll-threads.log), [beban-trace.md](results/qnx/beban-trace.md), [beban-trace-ulang.log](results/qnx/beban-trace-ulang.log) |
 
 ## Why QNX for a PLC
 
@@ -367,11 +369,10 @@ landed first.
 - The QNX licence used is non-commercial.
 - Without root, `on` stays as a root parent that only waits for the server. The service user owns the install
   directory and `core/` (not their files), because an upload recreates `core/generated` (ADR 0035).
-- QNX 8.0's epoll leaves threads blocked for good when several threads open and close it at once
-  ([E17](#e17)). Werkzeug opens one per request: under the load test the blocked threads piled up in
-  the REST server, the VM ran out of memory and the server died with signal 11 (ADR 0050, ADR 0054).
-  The port makes poll Python's default selector on QNX (ADR 0054); code that asks for epoll by name
-  still meets the defect.
+- Under my first load test the REST server died with signal 11 (ADR 0050). Werkzeug opens a selector
+  per request, so I changed the port: on QNX the runtime starts Python with poll as its default
+  selector, and the load test checks the REST server holds no epoll ([E17](#e17), ADR 0054). Code
+  that asks for epoll by name is outside this change.
 - Educational prototype, not for controlling real machinery.
 - Security scope, known limits and how to report a problem: [docs/SECURITY.md](docs/SECURITY.md).
 

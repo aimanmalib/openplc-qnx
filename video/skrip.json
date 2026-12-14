@@ -1,5 +1,5 @@
 {
- "_nota": "Spoken lines of the demo video (version 4, ADR 0057) (pakej video suara). sari = caption on screen, baca = text read aloud (spelled-out names). Same text as docs/hantar/SKRIP-VIDEO.md; every claim traces to a file under results/.",
+ "_nota": "Spoken lines of the demo video (version 4, ADR 0057) (the video tool's voice step). sari = caption on screen, baca = text read aloud (spelled-out names). Same text as docs/hantar/SKRIP-VIDEO.md; every claim traces to a file under results/.",
  "baris": [
   {
    "id": "kait",

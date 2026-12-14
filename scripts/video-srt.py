@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """video-srt.py: write the captions of the built demo video as SubRip (.srt).
 
-Reads the caption clips that `pakej video bina` wrote into video/index.html (their times come from the voice) and
+Reads the caption clips that the video build step wrote into video/index.html (their times come from the voice) and
 writes docs/hantar/sari-kata.srt, so the caption file for an upload matches the real video.
 Usage: python3 scripts/video-srt.py [index.html] [out.srt]
 """
@@ -36,7 +36,7 @@ def main(argv):
     dst = Path(argv[2]) if len(argv) > 2 else ROOT / "docs" / "hantar" / "sari-kata.srt"
     caps = captions(src.read_text(encoding="utf-8"))
     if not caps:
-        sys.exit("video-srt: no captions in %s (run pakej video bina first)" % src)
+        sys.exit("video-srt: no captions in %s (run the video build step first)" % src)
     dst.write_text(srt(caps), encoding="utf-8")
     print("%s: %d captions, last ends at %s" % (dst.name, len(caps), stamp(caps[-1][1])))
 

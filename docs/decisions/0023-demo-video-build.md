@@ -12,7 +12,7 @@ takes from P22 are outside the repository. PRD 4.12 forbids files over 5 MB in g
 
 ## Decision
 
-- The video is built with the shared engine: `python3 -P -E ~/hackathon/pakej video suara|bina|akhir <repo>`
+- The video is built with the shared engine: its voice, build and final steps
   (voice = the owner's voice through `vp`, Hyperframes render, two-pass loudness normalisation).
 - Committed sources in `video/`: `skrip.json` (spoken lines; `sari` = caption = the line in
   `docs/hantar/SKRIP-VIDEO.md`, `baca` = the same line spelled out for the voice), `filem.json` (length, start of
@@ -31,7 +31,7 @@ takes from P22 are outside the repository. PRD 4.12 forbids files over 5 MB in g
 
 ## Consequences
 
-- Changing a word on screen or a cut = edit `filem.json`, then `pakej video bina` and `akhir`. Changing a spoken
+- Changing a word on screen or a cut = edit `filem.json`, then the tool's build and final steps. Changing a spoken
   line = edit `skrip.json` and the matching line in `SKRIP-VIDEO.md` (a test checks they match), then `suara`
   (uses voice credits), `bina`, `akhir`.
 - `tests/unit/test_video_film.py` checks the sources agree (keys, assets, clip ends, length, end card, banned

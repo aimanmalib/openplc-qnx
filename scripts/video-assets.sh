@@ -7,7 +7,7 @@
 # results/qnx/video-takes.log already records their sha256. The list of files is video/assets.txt.
 #
 # Every take becomes H.264 mp4 with a keyframe every half second, so the renderer can start a clip at any
-# media time. Usage: scripts/video-assets.sh   (then: python3 -P -E ~/hackathon/pakej video bina <repo>)
+# media time. Usage: scripts/video-assets.sh   (then rebuild with the shared video build tool)
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

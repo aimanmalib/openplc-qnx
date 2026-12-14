@@ -47,7 +47,7 @@ recorded on the home machine as its default.
 
 ## Consequences
 
-- Recording = `OPENPLC_QNX_ADMIN_FILE=<runtime user file> ~/ops/autopilot/bin/ujian-pelayar.sh bash scripts/editor-clip.sh`
+- Recording = `OPENPLC_QNX_ADMIN_FILE=<runtime user file> bash scripts/editor-clip.sh` (through the host's browser-test queue)
   with the target online, then the transcode, then `scripts/editor-clip.sh --final <clip.mp4>`. End with
   `openplc-ctl restart` on the target (ADR 0015).
 - The Editor's console in the clip shows its own wall-clock stamps on the upload lines; no duration is shown

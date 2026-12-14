@@ -4,7 +4,7 @@
 
 This is the text for the QNX Global Hackathon form, one section per form field. Copy each field as it is. The
 description is the part between the two comment markers in "About the project". Every number in it comes from a log
-under `results/` and is listed in `EVIDENCE.md`. Run `python3 ~/hackathon/semak_hantar.py 2026-qnx-global-hackathon`
+under `results/` and is listed in `EVIDENCE.md`. Run `python3 scripts/verify-numbers.py`
 after any edit. Every form field with its limit, step by step, is in [`BORANG.md`](BORANG.md).
 
 ## Project name

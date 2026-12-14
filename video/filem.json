@@ -1,5 +1,5 @@
 {
- "_nota": "Demo video (version 4, ADR 0057) values that change without touching code: length, start of each spoken line (s), caption size, the words on screen ({{key}} in index.tmpl) and the media time of each terminal/page cut (ta..te = tank-term, pa..pc = tank-page; the page runs about 4 s after the terminal). hog_* = scripts/video-hog.py from results/qnx/hog-record.jsonl (a unit test keeps them equal); p1..p9 = the patch titles with their upstream report; ea/eb = editor cuts, aa..ac/apa..apc = advisor terminal/page cuts. After a change: python3 -P -E ~/hackathon/pakej video bina <repo>",
+ "_nota": "Demo video (version 4, ADR 0057) values that change without touching code: length, start of each spoken line (s), caption size, the words on screen ({{key}} in index.tmpl) and the media time of each terminal/page cut (ta..te = tank-term, pa..pc = tank-page; the page runs about 4 s after the terminal). hog_* = scripts/video-hog.py from results/qnx/hog-record.jsonl (a unit test keeps them equal); p1..p9 = the patch titles with their upstream report; ea/eb = editor cuts, aa..ac/apa..apc = advisor terminal/page cuts. After a change: rebuild with the shared video build tool",
  "tempoh": 135,
  "sari": {
   "maks_perkataan": 8,

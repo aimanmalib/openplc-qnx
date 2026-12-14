@@ -23,7 +23,7 @@
   "links": []
  },
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nNine patches, each from an error on the target\n\nEach patch is guarded for QNX, so Linux builds are unchanged.\n\nSockets live in libsocket; QNX clang ignores -rdynamic, so runtime symbols are exported another way.\nNo /proc/meminfo on QNX: the compile script reads total memory with pidin.\nQNX refuses SCHED_OTHER priority 0, so the transition worker gets a valid priority.\nCPU affinity for PLC task threads uses ThreadCtl next to upstream's Linux branch.\nAfter kill -9 of the web server, a stalled log socket no longer blocks the PLC core.\nHow the port fits together on the target",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nTechnological Implementation\nNine patches, each from an error on the target\n\nEach patch is guarded for QNX, so Linux builds are unchanged.\n\nSockets come from libsocket, and runtime symbols are exported without -rdynamic.\nThe compile script reads total memory with pidin, not /proc/meminfo.\nThe transition worker asks for a priority that QNX accepts.\nCPU affinity for PLC task threads uses ThreadCtl next to upstream's Linux branch.\nAfter kill -9 of the web server, a stalled log socket no longer blocks the PLC.\nHow the port fits together on the target",
   "links": []
  },
  {
@@ -59,7 +59,7 @@
   ]
  },
  {
-  "text": "openplc-qnx, QNX Global Hackathon 2026\nInnovation & AI Creativity\nQNX-specific\n\nThe port uses what QNX offers, not a Linux copy. Each mechanism lives in a file you can read.\n\nResource manager: PLC I/O as files under /dev/openplc, served on a fixed-priority channel (_NTO_CHF_FIXED_PRIORITY). plugins/qnx_resmgr/qnx_resmgr_dev.c\nslm starts the runtime at boot and restarts the REST server after a crash. port/qnx/install-qnx.sh\nAbilities: started with on -u and four abilities, the runtime needs no root process (six cases tested). scripts/qnx-nonroot.sh\nA QNX branch pins PLC task threads with ThreadCtl run masks, tested on its own. patches/0008",
+  "text": "openplc-qnx, QNX Global Hackathon 2026\nInnovation & AI Creativity\nQNX-specific\n\nThe port uses what QNX offers, not a Linux copy. Each mechanism lives in a file you can read.\n\nResource manager: PLC I/O as files under /dev/openplc, served on a fixed-priority channel (_NTO_CHF_FIXED_PRIORITY). plugins/qnx_resmgr/qnx_resmgr_dev.c\nslm starts the runtime at boot and restarts the REST server after a crash. port/qnx/install-qnx.sh\nAbilities: the runtime runs as an unprivileged user with four abilities; the on launcher stays as a root parent that only waits (six cases tested). scripts/qnx-nonroot.sh\nA QNX branch pins PLC task threads with ThreadCtl run masks, tested on its own. patches/0008",
   "links": []
  },
  {

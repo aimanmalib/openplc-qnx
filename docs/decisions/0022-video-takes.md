@@ -32,6 +32,6 @@ asked for an Editor clip recorded on the host through an SSH tunnel to the guest
 
 ## Consequences
 
-- Re-recording = `~/ops/autopilot/bin/ujian-pelayar.sh bash scripts/qnx-video-takes.sh` with the target online.
+- Re-recording = `bash scripts/qnx-video-takes.sh` (through the host's browser-test queue) with the target online.
 - The run ends with `openplc-ctl restart`, because an upload right after `kill -9` of the REST server can hang
   (ADR 0015). The lab image is left with the tank program loaded and `/dev/openplc` on.
