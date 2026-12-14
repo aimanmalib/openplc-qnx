@@ -20,6 +20,7 @@ switches the pump, and a web page that draws both.
 - Codelab (Bahasa Melayu): [Jalankan PLC sumber terbuka atas QNX 8.0 (tanpa perkakasan)](codelab/ms/run-openplc-on-qnx.md)
 - One-hour codelab in C: [A safe-state output as a QNX resource manager](codelab/en/resmgr-safe-state.md) ([Bahasa Melayu](codelab/ms/resmgr-safe-state.md))
 - Evidence for every claim: [`EVIDENCE.md`](EVIDENCE.md)
+- Verify every number: `python3 scripts/verify-numbers.py` recounts each count in this README, the slides and the site from `results/` and fails if any differs
 - Slides: [`docs/deck.pdf`](docs/deck.pdf) · pictures with captions: [`docs/gallery/`](docs/gallery/README.md)
 
 This is an educational prototype, not for controlling real machinery.
