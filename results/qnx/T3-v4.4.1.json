@@ -11,7 +11,7 @@
    "id": 2,
    "step": "log in as the lab admin, JWT issued",
    "ok": true,
-   "detail": "create the first admin: HTTP 201, log in: HTTP 200"
+   "detail": "log in as the stored admin: HTTP 200"
   },
   {
    "id": 3,
@@ -47,7 +47,7 @@
    "id": 8,
    "step": "debug WebSocket reads the variables",
    "ok": true,
-   "detail": "GET_LIST {'level': 150, 'stop_input': 0, 'pump': 1, 'alarm': 0, 'low_level': 300, 'high_level': 800, 'alarm_level': 950}, scan counter 64"
+   "detail": "GET_LIST {'level': 150, 'stop_input': 0, 'pump': 1, 'alarm': 0, 'low_level': 300, 'high_level': 800, 'alarm_level': 950}, scan counter 691"
   },
   {
    "id": 9,
@@ -119,7 +119,7 @@
    "id": 20,
    "step": "stop then start begins from the initial state",
    "ok": true,
-   "detail": "LOW_LEVEL before stop 301, after start 300 (initial 300); scan counter before 304, after 350"
+   "detail": "LOW_LEVEL before stop 301, after start 300 (initial 300); scan counter before 1070, after 1154"
   },
   {
    "id": 21,

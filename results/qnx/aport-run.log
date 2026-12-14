@@ -1,7 +1,7 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.4.1 fe0ccceb95406c3ad35ad9aa6490966b8cd09be7
-# repo: 719fdc0b5efbbd137ebf27fad418e4193aa964c0
-# utc: 2026-12-12T14:12:09Z
+# repo: 1710b6bf9ab47fa16790eafd89eadf9c6de763b0
+# utc: 2026-12-14T05:51:55Z
 # The packaged runtime (aports/extra/openplc-runtime) on the lab image, then the lab install back.
 
 ## stop the lab runtime; install the package from the local repository; setup
@@ -19,6 +19,6 @@ exit=0
 package removed
 left-overs removed (venvs, build output, data)
 python3-psutil back to 7.2.2_alpha-r0
-started (pid 363212833); https://<guest>:8443
-running (pid 363212833, supervised by slm /dev/slm-openplc)
+started (pid 420077601); https://<guest>:8443
+running (pid 420077601, supervised by slm /dev/slm-openplc)
 exit=0

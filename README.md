@@ -164,8 +164,8 @@ issue for 0011 is not opened yet; its `Upstream:` line points at the upstream co
 The first nine patches also apply to upstream v4.4.0. That release needs one more, kept apart in
 `patches/v4.4.0/`: its `compile-clean.sh` calls `sync` with operands, and QNX `sync` takes none, so
 every upload failed to compile ([#305](https://github.com/Autonomy-Logic/openplc-runtime/issues/305)). With it, T3 passes 21 of 21 on v4.4.0 too
-([`results/qnx/T3-v4.4.0.md`](results/qnx/T3-v4.4.0.md)), and 21 of 21 on v4.4.1, released on 10 December, with the same
-ten patches ([`results/qnx/T3-v4.4.1.md`](results/qnx/T3-v4.4.1.md), run log [`results/qnx/e2e-v4.4.1.log`](results/qnx/e2e-v4.4.1.log)).
+([`results/qnx/T3-v4.4.0.md`](results/qnx/T3-v4.4.0.md)), and 21 of 21 on v4.4.1, released on 10 December, with all
+eleven patches, 0011 included ([`results/qnx/T3-v4.4.1.md`](results/qnx/T3-v4.4.1.md); the first run, before 0011, in [`results/qnx/e2e-v4.4.1.log`](results/qnx/e2e-v4.4.1.log)).
 `scripts/qnx-upstream-next.sh` builds a newer tag next to the pinned install, runs T3, then makes
 v4.3.2 active again; CI checks that the series still applies to all three tags (ADR 0034).
 
@@ -213,7 +213,7 @@ instead of reading in a loop; the tank advisor waits this way for the pump and t
 - `port/qnx/openplc-ctl.sh`: service control with `on -d`, `on -A ... -u`, `ln -sP` and `slmctl`.
 - `port/qnx/install-qnx.sh`: start at boot with a second System Launch and Monitor (`slm`) instance.
 - `aports/extra/`: three `APKBUILD` recipes built natively on the target with `abuild`: `python3-pyserial`,
-  `python3-pymodbus` and `openplc-runtime` (upstream v4.4.1 with the 10 patches; the installed package passed
+  `python3-pymodbus` and `openplc-runtime` (upstream v4.4.1 with the 11 patches; the installed package passed
   T3 21 of 21, [T3-apk.md](results/qnx/T3-apk.md)). `python3-dotenv` is now in `qnx-ports/aports` (#947), so I
   dropped my copy.
 - `results/qnx/`: every target log starts with the target's `uname -a`.

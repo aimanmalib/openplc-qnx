@@ -1,7 +1,7 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: c38795e4c327fb4501542364416e0daee8395cfd
-# utc: 2026-12-12T14:09:44Z
+# repo: 1710b6bf9ab47fa16790eafd89eadf9c6de763b0
+# utc: 2026-12-14T05:49:41Z
 # aport: aports/extra/openplc-runtime (built and checked on the target; not published)
 packages: openplc-runtime (4.4.1-r0)
 > apk search -e openplc-runtime | grep . || echo 'not in the configured apk repositories'
@@ -19,6 +19,7 @@ not in the configured apk repositories
 /data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0008-feat-core-pin-PLC-task-threads-with-ThreadCtl-on-QNX.patch: OK
 /data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0009-fix-log-never-block-the-runtime-on-a-stalled-log-con.patch: OK
 /data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0010-fix-compile-call-sync-without-operands-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0011-fix-etherdog-find-leftover-EtherDOG-processes-throug.patch: OK
 /data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/openplc-runtime.sh: OK
 > abuild -m clean >/dev/null 2>&1 && abuild -m -K unpack prepare 2>&1 | grep -E "\.patch|ERROR|FAILED|\.rej" ; find src -name "*.rej" | grep . && exit 1; echo "unpack + prepare ok"
 /data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0001-build-skip-_FORTIFY_SOURCE-on-QNX.patch: OK
@@ -31,6 +32,7 @@ not in the configured apk repositories
 /data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0008-feat-core-pin-PLC-task-threads-with-ThreadCtl-on-QNX.patch: OK
 /data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0009-fix-log-never-block-the-runtime-on-a-stalled-log-con.patch: OK
 /data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0010-fix-compile-call-sync-without-operands-on-QNX.patch: OK
+/data/home/qnxuser/openplc-aports/aports/extra/openplc-runtime/0011-fix-etherdog-find-leftover-EtherDOG-processes-throug.patch: OK
 >>> openplc-runtime: 0001-build-skip-_FORTIFY_SOURCE-on-QNX.patch
 >>> openplc-runtime: 0002-fix-utils-skip-prctl-timer-slack-on-QNX.patch
 >>> openplc-runtime: 0003-fix-retain-compare-the-blob-length-as-size_t.patch
@@ -41,6 +43,7 @@ not in the configured apk repositories
 >>> openplc-runtime: 0008-feat-core-pin-PLC-task-threads-with-ThreadCtl-on-QNX.patch
 >>> openplc-runtime: 0009-fix-log-never-block-the-runtime-on-a-stalled-log-con.patch
 >>> openplc-runtime: 0010-fix-compile-call-sync-without-operands-on-QNX.patch
+>>> openplc-runtime: 0011-fix-etherdog-find-leftover-EtherDOG-processes-throug.patch
 unpack + prepare ok
 options: !check — reason in the APKBUILD:
 # The upstream suite needs pytest and the Flask packages, which are not in the QNX repositories.
@@ -64,7 +67,7 @@ build() {
 	python3-pymodbus
 	python3-pyserial
 >>> openplc-runtime*: Create openplc-runtime-4.4.1-r0.apk
->>> openplc-runtime: Build complete at Sat, 12 Dec 2026 14:11:16 +0000
+>>> openplc-runtime: Build complete at Mon, 14 Dec 2026 05:51:15 +0000
 > echo "shared objects: $(find pkg -name "*.so*" | wc -l)"
 shared objects: 0
 > .PKGINFO of openplc-runtime-4.4.1-r0.apk

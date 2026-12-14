@@ -1,15 +1,15 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 35be64e778e3f17ceb4c637a8ee8bf279746fab0
-# utc: 2026-12-14T05:36:18Z
+# repo: 1710b6bf9ab47fa16790eafd89eadf9c6de763b0
+# utc: 2026-12-14T05:48:54Z
 
 PASS the copy named etherdog-bin is running
 PASS QNX procfs has no /proc/<pid>/exe
 PASS /proc/<pid>/exefile holds the copy's path with a trailing NUL
 PASS the readlink search (upstream, before 0011) finds nothing
 PASS the patched search finds exactly the running copy
-[WARNING] Stopping a leftover EtherDOG (pid 408285213)
-[ERROR] Process 408285213 did not exit
+[WARNING] Stopping a leftover EtherDOG (pid 410300445)
+[ERROR] Process 410300445 did not exit
 PASS _kill_leftovers() stops the copy
 PASS a copy of `sleep` under another name exits at once (toybox: unknown command)
 7 of 7 checks passed

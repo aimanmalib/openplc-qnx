@@ -18,8 +18,9 @@ and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log
 ## openplc-runtime 4.4.1 (new aport, ADR 0058)
 
 - The OpenPLC Runtime itself: upstream release v4.4.1 (GitHub tag archive) with this repository's
-  10 patches, byte for byte the files in `patches/` (`tests/unit/test_aports.py` checks it). Each
-  patch names its upstream issue or pull request in an `Upstream:` line. The same series built and
+  11 patches, byte for byte the files in `patches/` and `patches/v4.4.0/` (`tests/unit/test_aports.py`
+  checks it). Each patch names its upstream issue or pull request in an `Upstream:` line; 0011's
+  issue is not opened yet, so its line points at the upstream code (ADR 0062). The same series built and
   passed T3 on v4.4.1 on the target (`results/qnx/T3-v4.4.1.md`).
 - `build()` runs upstream's CMake build of `plc_main` in `./build`, where the REST server starts it
   and where `scripts/compile.sh` builds a program uploaded from the editor. `package()` installs
@@ -42,7 +43,7 @@ and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log
 - abuild warns `so dependency missing` for `libc++`, `qnx-gcc-libs`, `qnx-io-sock` and
   `qnx-microkernel`: `plc_main` links QNX system libraries that no package in the configured
   repositories provides. `ldd` resolves all of them on the target (smoke check).
-- Results on the target: `results/qnx/apk-openplc-runtime.log` (fetch, checksums, the 10 patches
+- Results on the target: `results/qnx/apk-openplc-runtime.log` (fetch, checksums, the 11 patches
   apply, `abuild -r`, smoke check). `scripts/qnx-aport-run.sh` installs the built package on the lab
   image, runs `openplc-runtime setup` and `run` with an empty data directory, and puts T3 through it:
   upload of the tank program, compile on the target, the PLC running, Modbus, stop and start, 21 of 21

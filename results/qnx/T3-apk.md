@@ -4,9 +4,9 @@ Educational prototype, not for controlling real machinery.
 
 - uname: `QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64`
 - upstream: `v4.4.1 fe0ccceb95406c3ad35ad9aa6490966b8cd09be7`
-- repo: `719fdc0b5efbbd137ebf27fad418e4193aa964c0`
+- repo: `1710b6bf9ab47fa16790eafd89eadf9c6de763b0`
 - program MD5: `0a181c286e28035cd8b416dcd1ada085`
-- generated: 2026-12-12 14:15:52Z
+- generated: 2026-12-14 05:55:30Z
 - result: **21 of 21 steps passed**
 
 | # | Step | Result | Detail |
@@ -18,7 +18,7 @@ Educational prototype, not for controlling real machinery.
 | 5 | start, status RUNNING | PASS | STATUS:RUNNING |
 | 6 | debug WebSocket: program MD5 matches the payload | PASS | GET_MD5 0a181c286e28035cd8b416dcd1ada085 (payload 0a181c286e28035cd8b416dcd1ada085), byte order little |
 | 7 | level below LOW_LEVEL: pump on | PASS | inputs level=150 stop_input=False; want {'pump': True, 'level': 150, 'stop_input': False}; got {'pump': True, 'alarm': False, 'level': 150, 'stop_input': False} |
-| 8 | debug WebSocket reads the variables | PASS | GET_LIST {'level': 150, 'stop_input': 0, 'pump': 1, 'alarm': 0, 'low_level': 300, 'high_level': 800, 'alarm_level': 950}, scan counter 82 |
+| 8 | debug WebSocket reads the variables | PASS | GET_LIST {'level': 150, 'stop_input': 0, 'pump': 1, 'alarm': 0, 'low_level': 300, 'high_level': 800, 'alarm_level': 950}, scan counter 93 |
 | 9 | level between thresholds: pump stays on | PASS | inputs level=550 stop_input=None; want {'pump': True, 'level': 550}; got {'pump': True, 'alarm': False, 'level': 550, 'stop_input': False} |
 | 10 | level above HIGH_LEVEL: pump off | PASS | inputs level=875 stop_input=None; want {'pump': False, 'alarm': False, 'level': 875}; got {'pump': False, 'alarm': False, 'level': 875, 'stop_input': False} |
 | 11 | level between thresholds: pump stays off | PASS | inputs level=550 stop_input=None; want {'pump': False, 'level': 550}; got {'pump': False, 'alarm': False, 'level': 550, 'stop_input': False} |
@@ -30,22 +30,22 @@ Educational prototype, not for controlling real machinery.
 | 17 | stop, status STOPPED | PASS | STATUS:STOPPED |
 | 18 | start again, status RUNNING | PASS | STATUS:RUNNING |
 | 19 | debug WebSocket after restart: MD5 still matches | PASS | GET_MD5 0a181c286e28035cd8b416dcd1ada085 (payload 0a181c286e28035cd8b416dcd1ada085), byte order little |
-| 20 | stop then start begins from the initial state | PASS | LOW_LEVEL before stop 301, after start 300 (initial 300); scan counter before 361, after 427 |
+| 20 | stop then start begins from the initial state | PASS | LOW_LEVEL before stop 301, after start 300 (initial 300); scan counter before 341, after 407 |
 | 21 | final stop | PASS | STATUS:STOPPED |
 
 Runtime log, last 12 lines:
 
 ```
-[2026-12-12 14:15:47] [INFO] [MODBUS_MASTER] No threads to stop
-[2026-12-12 14:15:47] [INFO] [MODBUS_MASTER] Cleanup completed successfully
-[2026-12-12 14:15:47] [INFO] Plugin modbus_master cleaned up successfully
-[2026-12-12 14:15:47] [INFO] [MODBUS_SLAVE] Plugin cleaned up
-[2026-12-12 14:15:47] [INFO] Plugin modbus_slave cleaned up successfully
-[2026-12-12 14:15:47] [INFO] [image_tables] cleared all pointers
-[2026-12-12 14:15:47] [INFO] [Python loader] Cleaning up 0 Python function block(s)...
-[2026-12-12 14:15:47] [INFO] [Python loader] Cleanup complete
-[2026-12-12 14:15:47] [INFO] PLC program unloaded successfully
-[2026-12-12 14:15:47] [INFO] PLC State: STOPPED
-127.0.0.1 - - [12/Dec/2026 14:15:47] "GET /api/status HTTP/1.1" 200 -
-127.0.0.1 - - [12/Dec/2026 14:15:48] "GET /api/status HTTP/1.1" 200 -
+[2026-12-14 05:55:23] [INFO] [MODBUS_MASTER] No threads to stop
+[2026-12-14 05:55:23] [INFO] [MODBUS_MASTER] Cleanup completed successfully
+[2026-12-14 05:55:23] [INFO] Plugin modbus_master cleaned up successfully
+[2026-12-14 05:55:23] [INFO] [MODBUS_SLAVE] Plugin cleaned up
+[2026-12-14 05:55:23] [INFO] Plugin modbus_slave cleaned up successfully
+[2026-12-14 05:55:23] [INFO] [image_tables] cleared all pointers
+[2026-12-14 05:55:23] [INFO] [Python loader] Cleaning up 0 Python function block(s)...
+[2026-12-14 05:55:23] [INFO] [Python loader] Cleanup complete
+[2026-12-14 05:55:23] [INFO] PLC program unloaded successfully
+[2026-12-14 05:55:23] [INFO] PLC State: STOPPED
+127.0.0.1 - - [14/Dec/2026 05:55:24] "GET /api/status HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 05:55:24] "GET /api/status HTTP/1.1" 200 -
 ```
