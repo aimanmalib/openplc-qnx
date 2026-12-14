@@ -95,7 +95,9 @@ class Version4(unittest.TestCase):
 
     def test_patch_titles_and_reports_are_the_patches_in_order(self):
         import email
-        files = sorted((ROOT / "patches").glob("0*.patch"))
+        # The film shows the nine patches that make the runtime build and run. 0011 came after the
+        # video (ADR 0062) and is not in it.
+        files = [p for p in sorted((ROOT / "patches").glob("0*.patch")) if p.name[:4] <= "0009"]
         self.assertEqual(len(files), 9)
         self.assertNotIn("p10", FILM["teks"])
         for i, path in enumerate(files, 1):

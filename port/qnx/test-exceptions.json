@@ -64,8 +64,8 @@
   },
   {
    "match": "tests.pytest.discovery.test_etherdog_manager::test_leftover_etherdog_is_killed",
-   "class": "port gap",
-   "reason": "EtherCAT is disabled in the QNX configuration (results/status-port.md). The leftover search reads the /proc/<pid>/exe link, which QNX procfs does not have; it has /proc/<pid>/exefile (ADR 0012)."
+   "class": "platform difference",
+   "reason": "The fixture copies `sleep` under another name. On the QSTI `sleep` is the toybox multi-call binary, which picks the command from its own name, so the copy exits at once and there is nothing to find. The leftover search itself works on QNX with patch 0011 (/proc/<pid>/exefile); results/qnx/exefile-check.log runs the same steps with a single-purpose binary, 7 of 7 checks (ADR 0062)."
   },
   {
    "match": "tests.pytest.discovery.test_etherdog_manager::test_session_file_is_not_written_through_a_symlink",

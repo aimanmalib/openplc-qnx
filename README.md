@@ -33,9 +33,9 @@ to a line in a target log.
 
 | Criterion | What I did | Where to look |
 |---|---|---|
-| Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Nine guarded patches, each one from an error seen on the target. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) · evidence [E2](#e2), [E3](#e3), [E4](#e4), [E5](#e5), [E10](#e10) |
+| Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Nine guarded patches, each one from an error seen on the target, and 0011 so the EtherDOG leftover search works on QNX. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) · evidence [E2](#e2), [E3](#e3), [E4](#e4), [E5](#e5), [E10](#e10) |
 | Design | One installer with `--dry-run`, one settings file, a tank page served by the target in the ISA-101 manner (alarm list with acknowledgement, level trend, watchdog state, a 3D view of the plant), and "what you should see" after each codelab step. | [Verify in 3 steps](#verify-in-3-steps), [3D view on the target](docs/img/tank-3d-1280.png), [gallery](docs/gallery/README.md), [slides](docs/deck.pdf), [Reproduce](#reproduce-install-and-run) · evidence [E6](#e6), [E7](#e7) |
-| Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, in English and Malay. Every port patch has an upstream issue or pull request: openplc-runtime #298 to #305, aports #983 and #984. OpenPLC users keep the same Editor workflow. | [Who it is for](#who-it-is-for), [Upstream](#upstream), [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
+| Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, in English and Malay. Every port patch up to 0010 has an upstream issue or pull request: openplc-runtime #298 to #305, aports #983 and #984. OpenPLC users keep the same Editor workflow. | [Who it is for](#who-it-is-for), [Upstream](#upstream), [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
 | Innovation & AI Creativity | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. An advisor outside the PLC loop, run as a user that is not root, reads those files and explains the tank in English and Malay, by rules or through an optional language model; its write opens are refused and the PLC keeps running when it is killed. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c), [advisor](demo/advisor/README.md), [`results/qnx/advisor.log`](results/qnx/advisor.log) · evidence [E8](#e8) |
 | Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log), [`results/qnx/serangan.md`](results/qnx/serangan.md) · evidence [E8](#e8), [E9](#e9), [E12](#e12), [E14](#e14), [E15](#e15) |
 | Best Codelab | Two codelabs in English and Bahasa Melayu. The first, 12 steps, installs and runs the PLC; its English commands ran in order on a fresh image (T5). The second, one hour in C, builds a resource manager that only its owner may write and that forces its output off when the writes stop; every step ran on the target and was checked. | [English](codelab/en/run-openplc-on-qnx.md), [Bahasa Melayu](codelab/ms/run-openplc-on-qnx.md), [`results/qnx/T5.log`](results/qnx/T5.log), [safe-state codelab](codelab/en/resmgr-safe-state.md), [`results/qnx/codelab-safe.log`](results/qnx/codelab-safe.log) · evidence [E6](#e6), [E16](#e16) |
@@ -81,7 +81,7 @@ These are results of OpenPLC's own tests on my port:
 - Upstream C++ host tests (T1): 6 of 6 test programs passed on the target.
 - Upstream pytest suites (T2): 466 of 489 applicable tests passed on the target. Linux passes 468
   of the same 489 at the same upstream commit ([Linux T2](results/linux/T2.md)); the 2 that differ
-  are explained in [`results/qnx/T2.md`](results/qnx/T2.md) (1 platform difference, 1 port gap).
+  are explained in [`results/qnx/T2.md`](results/qnx/T2.md) (2 platform differences of the QSTI image).
   Each of the 23 failures has a written reason in `port/qnx/test-exceptions.json`.
 - 30 minute run (T4): the tank program stayed `RUNNING`, with no watchdog fault.
 - Fresh image (T5): the English codelab's commands, run in order on a fresh QSTI image, end with
@@ -138,11 +138,15 @@ project publishes no timing figures.
 
 Nine patches, each one from an error seen on the target, each one guarded so Linux builds are
 unchanged. The first eight make the runtime build and run; the ninth keeps it answering after the web
-server is killed. `scripts/apply-patches.sh` applies them to the pinned upstream tag.
+server is killed. A tenth, 0011, is not needed to build or run: it lets the EtherDOG leftover search
+find processes on QNX, which has `/proc/<pid>/exefile` instead of the `exe` link
+([`results/qnx/exefile-check.log`](results/qnx/exefile-check.log), 7 of 7 checks on the target, ADR 0062).
+`scripts/apply-patches.sh` applies them to the pinned upstream tag.
 
 Each patch names its upstream report in an `Upstream:` line. Eight of them have their own issue on
 Autonomy-Logic/openplc-runtime; 0002 and 0007 fix the same problems as Zen-cronic's open pull requests #293
-and #288, so I confirmed those on my QNX target in a comment instead of opening a second report.
+and #288, so I confirmed those on my QNX target in a comment instead of opening a second report. The
+issue for 0011 is not opened yet; its `Upstream:` line points at the upstream code line.
 
 | Patch | File | Why | Upstream |
 |---|---|---|---|
@@ -155,8 +159,9 @@ and #288, so I confirmed those on my QNX target in a comment instead of opening 
 | 0007 fix(socket): give the transition worker a valid priority | `core/src/plc_app/unix_socket.c` | QNX refuses `SCHED_OTHER` priority 0 | [#288 (PR)](https://github.com/Autonomy-Logic/openplc-runtime/pull/288) |
 | 0008 feat(core): pin PLC task threads with `ThreadCtl` | `core/src/plc_app/thread_affinity.h` | QNX branch next to the Linux one | [#303](https://github.com/Autonomy-Logic/openplc-runtime/issues/303) |
 | 0009 fix(log): never block the runtime on a stalled log connection | `core/src/plc_app/utils/log.c` | after `kill -9` of the server, a full log socket blocked every thread that logs (ADR 0032) | [#304](https://github.com/Autonomy-Logic/openplc-runtime/issues/304) |
+| 0011 fix(etherdog): find leftover EtherDOG processes through `exefile` | `webserver/etherdog_manager.py` | QNX procfs has no `/proc/<pid>/exe` link (ADR 0062) | not opened yet |
 
-The same nine patches also apply to upstream v4.4.0. That release needs one more, kept apart in
+The first nine patches also apply to upstream v4.4.0. That release needs one more, kept apart in
 `patches/v4.4.0/`: its `compile-clean.sh` calls `sync` with operands, and QNX `sync` takes none, so
 every upload failed to compile ([#305](https://github.com/Autonomy-Logic/openplc-runtime/issues/305)). With it, T3 passes 21 of 21 on v4.4.0 too
 ([`results/qnx/T3-v4.4.0.md`](results/qnx/T3-v4.4.0.md)), and 21 of 21 on v4.4.1, released on 10 December, with the same
