@@ -1,0 +1,69 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Aiman Malib <84276911+aimanmalib@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 05:31:58 +0000
+Subject: [PATCH] fix(etherdog): find leftover EtherDOG processes through
+ exefile on QNX
+
+The leftover search reads the /proc/<pid>/exe link. QNX procfs has no such
+link; it has /proc/<pid>/exefile, a file that holds the executable path with a
+trailing NUL. On QNX every readlink() failed, so a leftover EtherDOG from a
+crashed runtime was never found and never stopped.
+
+On QNX the search now reads exefile. Like exe on Linux, it is readable by the
+process owner and root, and an unreadable entry is skipped as before. Linux and
+Windows are unchanged.
+
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/blob/v4.4.1/webserver/etherdog_manager.py#L486 (issue not opened yet)
+---
+ webserver/etherdog_manager.py | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/webserver/etherdog_manager.py b/webserver/etherdog_manager.py
+index 5557e38..8f84e65 100644
+--- a/webserver/etherdog_manager.py
++++ b/webserver/etherdog_manager.py
+@@ -30,6 +30,7 @@ from webserver.logger import get_logger
+ logger, _ = get_logger("logger", use_buffer=True)
+ 
+ IS_WINDOWS = platform.system() != "Linux"
++IS_QNX = platform.system() == "QNX"
+ 
+ DEFAULT_BINARY = "./build/etherdog"
+ DEFAULT_RUN_DIR = Path("/run/runtime")
+@@ -473,7 +474,7 @@ def _fatal_exit_reason(code: int, output: list[str]) -> str | None:
+ 
+ 
+ def _processes_running(binary: str) -> list[int]:
+-    """PIDs of processes whose executable is @binary (Linux and MSYS2 both have /proc)."""
++    """PIDs of processes whose executable is @binary (Linux, MSYS2 and QNX all have /proc)."""
+     targets = {os.path.realpath(p) for p in (binary, binary + ".exe") if os.path.isfile(p)}
+     proc = Path("/proc")
+     if not targets or not proc.is_dir():
+@@ -483,7 +484,7 @@ def _processes_running(binary: str) -> list[int]:
+         if not entry.name.isdigit() or int(entry.name) == os.getpid():
+             continue
+         try:
+-            exe = os.readlink(entry / "exe")
++            exe = _executable(entry)
+         except OSError:
+             continue
+         # An executable replaced by a reinstall shows up as "<path> (deleted)"
+@@ -493,6 +494,15 @@ def _processes_running(binary: str) -> list[int]:
+     return pids
+ 
+ 
++def _executable(entry: Path) -> str:
++    """Executable path of the /proc/<pid> directory @entry. OSError when it cannot be read."""
++    if IS_QNX:
++        # QNX procfs has no "exe" link. "exefile" is a file that holds the path, NUL-terminated,
++        # readable by the process owner and root, as "exe" is on Linux.
++        return os.fsdecode((entry / "exefile").read_bytes().split(b"\0", 1)[0])
++    return os.readlink(entry / "exe")
++
++
+ def _terminate(pid: int, timeout: float) -> None:
+     """SIGTERM, then SIGKILL once @timeout passes."""
+     for sig in (signal.SIGTERM, signal.SIGKILL):
+-- 
+2.43.0
+

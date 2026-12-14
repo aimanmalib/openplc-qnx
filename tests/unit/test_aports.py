@@ -53,7 +53,9 @@ class OpenplcRuntimeAportTest(unittest.TestCase):
         self.assertIn(f"pkgver={tag}\n", self.text)
 
     def test_patches_are_the_series_byte_for_byte(self):
-        series = sorted((REPO / "patches").glob("0*.patch")) + sorted((REPO / "patches" / "v4.4.0").glob("0*.patch"))
+        # The aport applies every patch by name order; 0010 sits in patches/v4.4.0 and 0011 in patches/.
+        series = sorted([*(REPO / "patches").glob("0*.patch"), *(REPO / "patches" / "v4.4.0").glob("0*.patch")],
+                        key=lambda p: p.name)
         local = sorted(self.dir.glob("*.patch"))
         self.assertEqual([p.name for p in local], [p.name for p in series])
         for mine, ours in zip(local, series):
