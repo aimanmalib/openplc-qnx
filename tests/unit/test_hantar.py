@@ -73,7 +73,8 @@ class FormText(unittest.TestCase):
         # ADR 0026: the text follows the event rules, which ask for no section on tools.
         self.assertNotIn("Use of AI tools", headings)
         innovation = self.desc.split("**Innovation & AI Creativity.**", 1)[1]
-        for mechanism in ("/dev/openplc", "_NTO_CHF_FIXED_PRIORITY", "slm", "on -u", "ThreadCtl"):
+        # Juri round 7: the form text names four mechanisms; ThreadCtl stays in the README table.
+        for mechanism in ("/dev/openplc", "_NTO_CHF_FIXED_PRIORITY", "slm", "on -u"):
             self.assertIn(mechanism, innovation)
         for c in ("Technological Implementation", "Design", "Potential Impact", "Innovation & AI Creativity"):
             self.assertIn(f"**{c}.**", self.desc)
@@ -99,7 +100,7 @@ class FormText(unittest.TestCase):
         for text in (self.desc, readme):
             self.assertIsNone(re.search(r"licen[cs]e (doesn't|does not) allow", text, re.I))
             self.assertIn("These counts are for my own code on an emulated CPU.", text)
-            self.assertIn("No comparison with other operating systems and no numbers about QNX itself.", text)
+            self.assertRegex(text, r"(?i)no numbers about QNX itself\.")
 
     def _hog_bullet_matches_the_log(self, text):
         log = (REPO / "results" / "qnx" / "beban-trace.log").read_text()
@@ -138,8 +139,21 @@ class FormText(unittest.TestCase):
     def test_linux_baseline_sits_on_one_line(self):
         # Line-based checks (and a reader skimming the raw file) need the Linux count
         # and its denominator together; a soft wrap between them hid it once.
-        line = re.compile(r"Linux[^.\n]{0,40}\d+ of the same \d+", re.IGNORECASE)
-        self.assertTrue(any(line.search(row) for row in self.desc.splitlines()))
+        # Juri round 7: the form text gives the baseline as failures shared with Linux; both
+        # numbers are derived from the two T2 summary rows, so a rerun that changes them fails here.
+        line = re.compile(r"(\d+) of the (\d+) pytest failures also fail on Linux at the same upstream commit")
+        hits = [m for row in self.desc.splitlines() if (m := line.search(row))]
+        self.assertEqual(len(hits), 1)
+        shared, failed = map(int, hits[0].groups())
+        rows = {}
+        for os_ in ("qnx", "linux"):
+            t2 = (REPO / "results" / os_ / "T2.md").read_text()
+            rows[os_] = tuple(map(int, re.search(r"\| (\d+)/(\d+) \|\s*$", next(
+                l for l in t2.splitlines() if l.startswith("| **all**"))).groups()))
+        (q_pass, total), (l_pass, l_total) = rows["qnx"], rows["linux"]
+        self.assertEqual(total, l_total)
+        self.assertEqual(failed, total - q_pass)
+        self.assertEqual(shared, total - l_pass)
 
     def test_every_repo_path_it_names_exists(self):
         named = set(re.findall(r"`((?:plugins|patches|port|aports|results|scripts|docs)/[^`\s]*)`", self.text))
