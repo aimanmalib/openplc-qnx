@@ -97,9 +97,17 @@ class FormSheet(unittest.TestCase):
                 hits = list(REPO.glob(path))
                 self.assertTrue(hits, path)
 
-    def test_owner_fields_are_left_to_the_owner(self):
-        for key in ("3.12", "3.13", "3.14", "3.15", "3.16", "3.17", "4.1"):
-            self.assertTrue(self.rows[key][2].startswith("Owner answers"), key)
+    def test_every_field_has_an_answer(self):
+        self.assertNotIn("Owner answers", self.text)
+        choices = {"3.12": "Very likely", "3.13": "Significantly"}
+        for key, want in choices.items():
+            self.assertIn(want, self.rows[key][1], key)
+            self.assertEqual(self.rows[key][2], want, key)
+        for key in ("3.15", "3.16", "3.17", "4.1"):
+            self.assertTrue(self.rows[key][2].startswith("Checked"), key)
+        for key in ("3.15", "3.16", "3.17"):
+            self.assertRegex(self.rows[key][2], r"Rules section \d", key)
+        self.assertEqual(self.rows["3.14"][2].count(". "), 0, "3.14 is one sentence")
 
     def test_names_no_tool_vendor(self):
         self.assertNotRegex(self.text, r"\bAI\b|Claude|Anthropic|\bLLM\b|ChatGPT|Copilot")
