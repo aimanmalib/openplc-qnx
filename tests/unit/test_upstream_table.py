@@ -10,9 +10,6 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REPO = "https://github.com/Autonomy-Logic/openplc-runtime/"
 TRAILER = re.compile(r"^Upstream: (" + re.escape(REPO) + r"(issues|pull)/(\d+))$", re.M)
-# A patch whose issue waits for the owner's go-ahead points at the upstream code line instead
-# (ADR 0062). Its README row must then say so.
-PENDING = re.compile(r"^Upstream: " + re.escape(REPO) + r"blob/v[\d.]+/\S+#L\d+ \(issue not opened yet\)$", re.M)
 
 
 def reported(paths):
@@ -33,8 +30,12 @@ class UpstreamTrailers(unittest.TestCase):
     def test_every_patch_has_one_upstream_line(self):
         self.assertTrue(patches())
         for p in patches():
-            found = TRAILER.findall(message(p)) + PENDING.findall(message(p))
-            self.assertEqual(len(found), 1, p.name)
+            self.assertEqual(len(TRAILER.findall(message(p))), 1, p.name)
+
+    def test_no_patch_waits_for_its_report(self):
+        # 0011 waited for its issue (ADR 0062); it is #306 now, so the placeholder form is gone.
+        for p in patches():
+            self.assertNotIn("not opened yet", message(p), p.name)
 
     def test_reports_are_distinct(self):
         urls = [TRAILER.search(message(p)).group(1) for p in reported(patches())]
@@ -51,10 +52,6 @@ class UpstreamLinksInDocs(unittest.TestCase):
         rows = {m.group(1): m.group(0) for m in re.finditer(r"^\| (\d{4}) .*\|$", self.readme, re.M)}
         for p in patches():
             num = p.name[:4]
-            if PENDING.search(message(p)):
-                self.assertIn(num, rows, num)
-                self.assertTrue(rows[num].endswith("| not opened yet |"), num)
-                continue
             url = TRAILER.search(message(p)).group(1)
             if num in rows:
                 self.assertIn(url, rows[num], num)

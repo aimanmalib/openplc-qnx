@@ -19,8 +19,8 @@ and `scripts/qnx-pymodbus-suite.sh` (`results/qnx/apk-python3-pymodbus-suite.log
 
 - The OpenPLC Runtime itself: upstream release v4.4.1 (GitHub tag archive) with this repository's
   11 patches, byte for byte the files in `patches/` and `patches/v4.4.0/` (`tests/unit/test_aports.py`
-  checks it). Each patch names its upstream issue or pull request in an `Upstream:` line; 0011's
-  issue is not opened yet, so its line points at the upstream code (ADR 0062). The same series built and
+  checks it). Each patch names its upstream issue or pull request in an `Upstream:` line (0011:
+  openplc-runtime #306, ADR 0062). The same series built and
   passed T3 on v4.4.1 on the target (`results/qnx/T3-v4.4.1.md`).
 - `build()` runs upstream's CMake build of `plc_main` in `./build`, where the REST server starts it
   and where `scripts/compile.sh` builds a program uploaded from the editor. `package()` installs

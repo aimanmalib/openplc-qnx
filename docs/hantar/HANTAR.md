@@ -27,7 +27,7 @@ Technologies.
 - Upstream pull request: https://github.com/qnx-ports/aports/pull/983 (pyserial). Also open:
   https://github.com/qnx-ports/aports/pull/984 (pymodbus), https://github.com/qnx-ports/psutil/pull/2 (psutil),
   https://github.com/qnx/qnx-agent-skills/pull/6 (resource manager skill). Issue: https://github.com/qnx-ports/aports/issues/985
-- Upstream issues, one per port patch: https://github.com/Autonomy-Logic/openplc-runtime/issues/298 to /305
+- Upstream issues, one per port patch: https://github.com/Autonomy-Logic/openplc-runtime/issues/298 to /306
 - Codelab (English): https://aimanmalib.github.io/openplc-qnx/codelab/en/ (live when the repository opens; the
   same codelab is `codelab/en/run-openplc-on-qnx.md` in the repository)
 - Codelab (Bahasa Melayu): https://aimanmalib.github.io/openplc-qnx/codelab/ms/ (live when the repository opens;
@@ -100,7 +100,7 @@ Linux passes 468 of the same 489 at the same upstream commit, and the 2 that dif
 
 ## Upstream
 
-Each patch names its upstream issue: openplc-runtime #298 to #305. The port itself is packaged for qnx-ports in
+Each patch names its upstream issue: openplc-runtime #298 to #306. The port itself is packaged for qnx-ports in
 `aports/extra/openplc-runtime/`. qnx-ports/aports #983 and #984 add the two Python packages the Modbus plugin needs. When a release
 includes a fix, the matching patch is deleted here.
 

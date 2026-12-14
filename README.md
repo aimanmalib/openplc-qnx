@@ -35,7 +35,7 @@ to a line in a target log.
 |---|---|---|
 | Technological Implementation | The full runtime, not only the core: REST API, upload compiled on the target, Modbus, debug WebSocket, HTTPS, a service under `slm`. Nine guarded patches, each one from an error seen on the target, and 0011 so the EtherDOG leftover search works on QNX. | [`results/status-port.md`](results/status-port.md), [`patches/`](patches/), T3 21 of 21 in [`results/qnx/T3.md`](results/qnx/T3.md) · evidence [E2](#e2), [E3](#e3), [E4](#e4), [E5](#e5), [E10](#e10) |
 | Design | One installer with `--dry-run`, one settings file, a tank page served by the target in the ISA-101 manner (alarm list with acknowledgement, level trend, watchdog state, a 3D view of the plant), and "what you should see" after each codelab step. | [Verify in 3 steps](#verify-in-3-steps), [3D view on the target](docs/img/tank-3d-1280.png), [gallery](docs/gallery/README.md), [slides](docs/deck.pdf), [Reproduce](#reproduce-install-and-run) · evidence [E6](#e6), [E7](#e7) |
-| Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, in English and Malay. Every port patch up to 0010 has an upstream issue or pull request: openplc-runtime #298 to #305, aports #983 and #984. OpenPLC users keep the same Editor workflow. | [Who it is for](#who-it-is-for), [Upstream](#upstream), [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
+| Potential Impact | A PLC lab with no hardware for QNX courses, such as the QNX Everywhere elective at UKM, in English and Malay. Every port patch has an upstream issue or pull request: openplc-runtime #298 to #306, aports #983 and #984. OpenPLC users keep the same Editor workflow. | [Who it is for](#who-it-is-for), [Upstream](#upstream), [Adopt](#adopt) · evidence [E6](#e6), [E7](#e7) |
 | Innovation & AI Creativity | PLC inputs and outputs as files: a QNX resource manager serves `/dev/openplc`, so a shell script can be a sensor. Its channel has a fixed priority, so a busy client cannot lift it above the PLC threads. An advisor outside the PLC loop, run as a user that is not root, reads those files and explains the tank in English and Malay, by rules or through an optional language model; its write opens are refused and the PLC keeps running when it is killed. | [`/dev/openplc`](#qnx-native-io-devopenplc), [`qnx_resmgr_dev.c`](plugins/qnx_resmgr/qnx_resmgr_dev.c), [advisor](demo/advisor/README.md), [`results/qnx/advisor.log`](results/qnx/advisor.log) · evidence [E8](#e8) |
 | Best Use of QNX-specific Technologies | Resource manager, fixed-priority channel, `slm` start at boot, four abilities with `on -u`, `ThreadCtl` runmask. | [Where QNX is used](#where-qnx-is-used), [`results/qnx/tanpa-root.log`](results/qnx/tanpa-root.log), [`results/qnx/serangan.md`](results/qnx/serangan.md) · evidence [E8](#e8), [E9](#e9), [E12](#e12), [E14](#e14), [E15](#e15) |
 | Best Codelab | Two codelabs in English and Bahasa Melayu. The first, 12 steps, installs and runs the PLC; its English commands ran in order on a fresh image (T5). The second, one hour in C, builds a resource manager that only its owner may write and that forces its output off when the writes stop; every step ran on the target and was checked. | [English](codelab/en/run-openplc-on-qnx.md), [Bahasa Melayu](codelab/ms/run-openplc-on-qnx.md), [`results/qnx/T5.log`](results/qnx/T5.log), [safe-state codelab](codelab/en/resmgr-safe-state.md), [`results/qnx/codelab-safe.log`](results/qnx/codelab-safe.log) · evidence [E6](#e6), [E16](#e16) |
@@ -143,10 +143,9 @@ find processes on QNX, which has `/proc/<pid>/exefile` instead of the `exe` link
 ([`results/qnx/exefile-check.log`](results/qnx/exefile-check.log), 7 of 7 checks on the target, ADR 0062).
 `scripts/apply-patches.sh` applies them to the pinned upstream tag.
 
-Each patch names its upstream report in an `Upstream:` line. Eight of them have their own issue on
+Each patch names its upstream report in an `Upstream:` line. Nine of them have their own issue on
 Autonomy-Logic/openplc-runtime; 0002 and 0007 fix the same problems as Zen-cronic's open pull requests #293
-and #288, so I confirmed those on my QNX target in a comment instead of opening a second report. The
-issue for 0011 is not opened yet; its `Upstream:` line points at the upstream code line.
+and #288, so I confirmed those on my QNX target in a comment instead of opening a second report.
 
 | Patch | File | Why | Upstream |
 |---|---|---|---|
@@ -159,7 +158,7 @@ issue for 0011 is not opened yet; its `Upstream:` line points at the upstream co
 | 0007 fix(socket): give the transition worker a valid priority | `core/src/plc_app/unix_socket.c` | QNX refuses `SCHED_OTHER` priority 0 | [#288 (PR)](https://github.com/Autonomy-Logic/openplc-runtime/pull/288) |
 | 0008 feat(core): pin PLC task threads with `ThreadCtl` | `core/src/plc_app/thread_affinity.h` | QNX branch next to the Linux one | [#303](https://github.com/Autonomy-Logic/openplc-runtime/issues/303) |
 | 0009 fix(log): never block the runtime on a stalled log connection | `core/src/plc_app/utils/log.c` | after `kill -9` of the server, a full log socket blocked every thread that logs (ADR 0032) | [#304](https://github.com/Autonomy-Logic/openplc-runtime/issues/304) |
-| 0011 fix(etherdog): find leftover EtherDOG processes through `exefile` | `webserver/etherdog_manager.py` | QNX procfs has no `/proc/<pid>/exe` link (ADR 0062) | not opened yet |
+| 0011 fix(etherdog): find leftover EtherDOG processes through `exefile` | `webserver/etherdog_manager.py` | QNX procfs has no `/proc/<pid>/exe` link (ADR 0062) | [#306](https://github.com/Autonomy-Logic/openplc-runtime/issues/306) |
 
 The first nine patches also apply to upstream v4.4.0. That release needs one more, kept apart in
 `patches/v4.4.0/`: its `compile-clean.sh` calls `sync` with operands, and QNX `sync` takes none, so
@@ -318,7 +317,7 @@ changes upstream. Each cell for their work comes from their own README or pull r
 | I/O | a test plugin that reads files (not in the PR) | a native Modbus TCP plugin | `/dev/openplc` resource manager, Modbus TCP, REST, debug WebSocket |
 | Web server and Editor upload | not included | not included; programs built on a host | included; uploads compiled on the target |
 | Tests on QNX | upstream's host tests, 26 of 26 programs (#293) | 12 published programs, 7 run unchanged | upstream's suites: T3 21 of 21, C++ 6 of 6, pytest 466 of 489 (Linux 468) |
-| Delivered as | upstream PRs [#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288), [#293](https://github.com/Autonomy-Logic/openplc-runtime/pull/293); issues [#286](https://github.com/Autonomy-Logic/openplc-runtime/issues/286), [#287](https://github.com/Autonomy-Logic/openplc-runtime/issues/287); [qnx-ports/build-files#357](https://github.com/qnx-ports/build-files/pull/357) | its own repository, GPL-3.0 | this repository; upstream issues [openplc-runtime#298–#305](https://github.com/Autonomy-Logic/openplc-runtime/issues/298), one per patch; open PRs [aports#983](https://github.com/qnx-ports/aports/pull/983), [#984](https://github.com/qnx-ports/aports/pull/984), [psutil#2](https://github.com/qnx-ports/psutil/pull/2) |
+| Delivered as | upstream PRs [#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288), [#293](https://github.com/Autonomy-Logic/openplc-runtime/pull/293); issues [#286](https://github.com/Autonomy-Logic/openplc-runtime/issues/286), [#287](https://github.com/Autonomy-Logic/openplc-runtime/issues/287); [qnx-ports/build-files#357](https://github.com/qnx-ports/build-files/pull/357) | its own repository, GPL-3.0 | this repository; upstream issues [openplc-runtime#298–#306](https://github.com/Autonomy-Logic/openplc-runtime/issues/298), one per patch; open PRs [aports#983](https://github.com/qnx-ports/aports/pull/983), [#984](https://github.com/qnx-ports/aports/pull/984), [psutil#2](https://github.com/qnx-ports/psutil/pull/2) |
 
 Patches 0002 and 0007 here fix the same two problems as Zen-cronic's `prctl` guard and #288. They came
 from errors on my target on 1 December (commit `fb6f5c6`).
@@ -336,7 +335,7 @@ same patches plus one run on v4.4.0 and v4.4.1 as well: T3 21 of 21 on each (`re
 
 ## Upstream
 
-Each patch names its upstream issue or pull request: openplc-runtime #298 to #305, and qnx-ports/aports
+Each patch names its upstream issue or pull request: openplc-runtime #298 to #306, and qnx-ports/aports
 #983 and #984 for two Python packages the Modbus plugin needs. When a release includes a fix, the matching
 patch is deleted here.
 
@@ -348,7 +347,7 @@ What I sent upstream from this work, and where each one stands (state from `gh p
 
 | Upstream | What it adds | From here | State |
 |---|---|---|---|
-| [openplc-runtime #298–#305](https://github.com/Autonomy-Logic/openplc-runtime/issues?q=is%3Aissue+author%3Aaimanmalib) (issues) | one issue per port patch: 0001, 0003–0006, 0008, 0009, 0010, each with its diff | [`patches/`](patches) | open |
+| [openplc-runtime #298–#306](https://github.com/Autonomy-Logic/openplc-runtime/issues?q=is%3Aissue+author%3Aaimanmalib) (issues) | one issue per port patch: 0001, 0003–0006, 0008–0011, each with its diff | [`patches/`](patches) | open |
 | comments on [openplc-runtime#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288#issuecomment-7645385093) and [#293](https://github.com/Autonomy-Logic/openplc-runtime/pull/293#issuecomment-7645385687) | patches 0007 and 0002 confirmed on a second QNX 8.0 target | [`patches/`](patches) | posted |
 | [qnx-ports/aports#983](https://github.com/qnx-ports/aports/pull/983) | `extra/python3-pyserial`, with a QNX `list_ports` patch | [`aports/extra/python3-pyserial`](aports/extra/python3-pyserial) | open |
 | [qnx-ports/aports#984](https://github.com/qnx-ports/aports/pull/984) | `extra/python3-pymodbus` 3.16.3 | [`aports/extra/python3-pymodbus`](aports/extra/python3-pymodbus) | open |

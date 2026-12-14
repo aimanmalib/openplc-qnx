@@ -7,6 +7,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Patch 0011 (ADR 0062): on QNX the EtherDOG leftover search reads `/proc/<pid>/exefile`, since QNX procfs has no `exe` link (`results/qnx/exefile-check.log`, 7 of 7 checks). Reported upstream as [openplc-runtime#306](https://github.com/Autonomy-Logic/openplc-runtime/issues/306); the aport carries it.
+
 - Pages landing page with counts read from `results/`, a share card, and the tank page as a static replay of readings recorded on the QNX target (`docs/demo/`, ADR 0059).
 
 - `demo/tank/tests/scan_stats.py` (ADR 0050, L3): the load test counts late scans before and under the 4 CPU hogs from

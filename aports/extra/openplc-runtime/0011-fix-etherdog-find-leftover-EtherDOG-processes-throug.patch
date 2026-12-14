@@ -13,7 +13,7 @@ On QNX the search now reads exefile. Like exe on Linux, it is readable by the
 process owner and root, and an unreadable entry is skipped as before. Linux and
 Windows are unchanged.
 
-Upstream: https://github.com/Autonomy-Logic/openplc-runtime/blob/v4.4.1/webserver/etherdog_manager.py#L486 (issue not opened yet)
+Upstream: https://github.com/Autonomy-Logic/openplc-runtime/issues/306
 ---
  webserver/etherdog_manager.py | 14 ++++++++++++--
  1 file changed, 12 insertions(+), 2 deletions(-)
