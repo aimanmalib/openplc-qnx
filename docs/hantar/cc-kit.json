@@ -1,0 +1,54 @@
+{
+  "_note": "Community Choice kit (draft only, slice P-Q, ADR 0064). scripts/cc-kit.py reads this file and writes three Instagram post images (1080x1350), a vertical reel cut from video/demo.mp4 and one draft text file with the captions and the LinkedIn post. Every {name} in a text is read from a results file with the pattern under facts. Nothing here is posted by a machine; the owner reads the draft and posts it, or not. The captions do not ask for votes (Devpost terms).",
+  "out_prefix": "openplc-qnx-CC",
+  "size": [1080, 1350],
+  "reel_size": [1080, 1920],
+  "colours": {"bg": "#0b1010", "text": "#fafafa", "muted": "#a9b0ad", "line": "#282c2c", "accent": "#ff2f00"},
+  "fonts": {"display": "docs/fonts/figtree-latin-wght.woff2", "mono": "docs/fonts/geist-mono-latin-500.woff2"},
+  "logo": "brand/logo-512.png",
+  "kicker": "OpenPLC Runtime v4 on QNX 8.0",
+  "footer": "Educational prototype. Every number links to a log in the repository.",
+  "devpost_url": "[Devpost project page link, added after Submit]",
+  "site_url": "https://aimanmalib.github.io/openplc-qnx/",
+  "window": "Community Choice voting runs 15-29 Jan 2027 (Devpost). Suggested schedule: post 1 on 15 Jan, the reel on 18 Jan, post 2 on 21 Jan, post 3 on 25 Jan, LinkedIn on 16 Jan.",
+  "trademark": "QNX is a trademark of BlackBerry Limited. OpenPLC is a project of Autonomy Logic. This port is not affiliated with or endorsed by BlackBerry.",
+  "facts": [
+    {"file": "results/qnx/beban-trace.md", "pattern": "under the hog: late scans: (\\d+) of (\\d+)", "names": ["late", "scans"]},
+    {"file": "results/qnx/beban-trace.md", "pattern": "(\\d+) hog\\(s\\) running at priority (\\d+)", "names": ["hogs", "hog_priority"]},
+    {"file": "results/qnx/T3.md", "pattern": "(\\d+) of (\\d+) steps passed", "names": ["t3_pass", "t3_total"]},
+    {"file": "results/qnx/compat.md", "pattern": "\\*\\*(\\d+) of (\\d+) programs pass\\.\\*\\*", "names": ["prog_pass", "prog_total"]},
+    {"file": "results/qnx/serangan.md", "pattern": "(\\d+) of (\\d+) attacks refused", "names": ["att_refused", "att_total"]}
+  ],
+  "posts": [
+    {
+      "image": "docs/img/replay-1440.png",
+      "headline": "{hogs} CPU hogs starved the web server.",
+      "stat": "{late} of {scans}",
+      "stat_label": "PLC scans ran late",
+      "caption": "I ran {hogs} CPU hogs on every core of a QNX 8.0 target. The web server stopped answering. The PLC did not: {late} of {scans} scans ran late, and the tank stayed between its marks.\n\nThis is OpenPLC Runtime v4, an open-source PLC, ported to run natively on QNX for the QNX Global Hackathon. The replay in the picture is the real recording.\n\nProject: {devpost_url}\nReplay in your browser: {site_url}demo/"
+    },
+    {
+      "image": "docs/img/tank-3d-1280.png",
+      "headline": "An open-source PLC, running natively on QNX 8.0.",
+      "stat": "{t3_pass} of {t3_total}",
+      "stat_label": "end-to-end steps passed on the QNX target",
+      "caption": "One command installs OpenPLC Runtime v4 on a QNX 8.0 target. The tank demo runs on it: a simulated tank, a PLC program that switches the pump, and a web page that draws both.\n\nThe end-to-end check passes {t3_pass} of {t3_total} steps on the target. The log is in the repository.\n\nProject: {devpost_url}\nCodelab in English and Bahasa Melayu: {site_url}"
+    },
+    {
+      "image": "docs/img/editor-tank-build.png",
+      "headline": "The Editor uploads the program. The QNX target compiles it.",
+      "stat": "{prog_pass} of {prog_total}",
+      "stat_label": "public OpenPLC programs pass",
+      "caption": "The stock OpenPLC Editor uploads a program to the QNX target, and the target compiles it. I tried public OpenPLC programs: {prog_pass} of {prog_total} pass. The ones that do not are listed with the reason.\n\nThe PLC's inputs and outputs are also files under /dev/openplc, served by a small QNX resource manager. The service runs without root: {att_refused} of {att_total} attacks from other users were refused.\n\nProject: {devpost_url}"
+    }
+  ],
+  "reel": {
+    "source": "video/demo.mp4",
+    "subtitles": "video/demo.srt",
+    "segments": [[0.0, 9.6], [34.2, 49.6]],
+    "keep_top": 0.88,
+    "headline": "{hogs} CPU hogs. {late} of {scans} PLC scans late.",
+    "caption": "{hogs} CPU hogs take every core. The web server stops. The PLC keeps scanning. Then a shell writes to the PLC's inputs as files, and a write to an output is refused.\n\nOpenPLC Runtime v4 on QNX 8.0, my QNX Global Hackathon entry. No music; the voice is the project video.\n\nFull video: https://youtu.be/{youtube}\nProject: {devpost_url}"
+  },
+  "linkedin": "I ported OpenPLC Runtime v4, an open-source PLC, to run natively on QNX 8.0 for the QNX Global Hackathon.\n\nThe test I care about most: {hogs} CPU hogs on every core. The web server stopped answering. The PLC ran {scans} scans and {late} were late.\n\nWhat else is in it:\n- one command installs the port on a QNX target ({t3_pass} of {t3_total} end-to-end steps pass)\n- the PLC's inputs and outputs as files under /dev/openplc, from a small QNX resource manager\n- {prog_pass} of {prog_total} public OpenPLC programs pass\n- a codelab in English and Bahasa Melayu\n\nEvery number links to a log in the repository.\n\nProject: {devpost_url}\nSite: {site_url}"
+}
