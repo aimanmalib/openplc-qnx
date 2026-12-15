@@ -47,6 +47,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The `python3-pymodbus` aport runs the upstream suite in `check()`, from `test/`, as the review of
+  qnx-ports/aports#984 asked (ADR 0066): 2043 passed, 5 skipped, 0 failed on the target.
 - The `/dev/openplc` service thread runs at a fixed priority 20 (was 10), above ordinary processes such as the
   web server and below io-sock and the PLC task (ADR 0045). At 10 a busy process at 12 cut the tank's I/O.
 

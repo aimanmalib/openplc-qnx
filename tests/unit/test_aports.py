@@ -40,6 +40,23 @@ class AportsTest(unittest.TestCase):
             self.assertNotIn("elapsed time", log.read_text(encoding="utf-8"), log.name)
 
 
+class PymodbusCheckTest(unittest.TestCase):
+    """check() of python3-pymodbus as the review of qnx-ports/aports#984 asked (ADR 0066)."""
+
+    def setUp(self):
+        self.text = (EXTRA / "python3-pymodbus" / "APKBUILD").read_text(encoding="utf-8")
+
+    def test_suite_runs_from_the_test_directory(self):
+        self.assertNotIn("!check", self.text)
+        body = self.text.split("check() {", 1)[1].split("\n}", 1)[0]
+        self.assertRegex(body, r"\n\tcd test\n\t\.\./\.testenv/bin/python3 -m pytest$")
+
+    def test_checkdepends_name_every_plugin_the_suite_uses(self):
+        deps = self.text.split('checkdepends="', 1)[1].split('"', 1)[0].split()
+        for name in ("aiohttp", "asyncio", "cov", "timeout", "xdist"):
+            self.assertIn(f"python3-pytest-{name}", deps)
+
+
 class OpenplcRuntimeAportTest(unittest.TestCase):
     """The openplc-runtime aport carries this repository's patch series unchanged (ADR 0058)."""
 

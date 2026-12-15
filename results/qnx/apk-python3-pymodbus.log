@@ -1,8 +1,9 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 446b863d14eba131b8a3f5be746615c095179d3b
-# utc: 2026-12-12T00:41:01Z
+# repo: d7a7b6f42e2d246c80307636643cb1b4455aa11e
+# utc: 2026-12-15T04:32:37Z
 # aport: aports/extra/python3-pymodbus (built and checked on the target; not published)
+check() left out, not in the configured apk repositories: python3-pytest-aiohttp python3-pytest-asyncio python3-pyserial
 packages: python3-pymodbus (3.16.3-r0)
 > apk search -e python3-pymodbus | grep . || echo 'not in the configured apk repositories'
 not in the configured apk repositories
@@ -11,18 +12,13 @@ not in the configured apk repositories
 /var/cache/distfiles/pymodbus-3.16.3.tar.gz: OK
 > abuild -m clean >/dev/null 2>&1 && abuild -m -K unpack prepare 2>&1 | grep -E "\.patch|ERROR|FAILED|\.rej" ; find src -name "*.rej" | grep . && exit 1; echo "unpack + prepare ok"
 unpack + prepare ok
-options: !check — reason in the APKBUILD:
-# The upstream suite needs pytest-asyncio and pytest-timeout (pyproject.toml
-# "development" extra). pytest-timeout is in extra; pytest-asyncio is not merged
-# yet (qnx-ports/aports#819), so the suite cannot be collected here. On the target the package was checked with a Modbus TCP
-# client/server round trip, and the release's test/ directory was run against
 > abuild -r -c -K
 >>> WARNING: python3-pymodbus: No maintainer
 >>> python3-pymodbus*: Tracing dependencies...
 	python3
 	python3~3.14
 >>> python3-pymodbus*: Create python3-pymodbus-3.16.3-r0.apk
->>> python3-pymodbus: Build complete at Sat, 12 Dec 2026 00:41:25 +0000
+>>> python3-pymodbus: Build complete at Tue, 15 Dec 2026 04:33:05 +0000
 > echo "shared objects: $(find pkg -name "*.so*" | wc -l)"
 shared objects: 0
 > .PKGINFO of python3-pymodbus-3.16.3-r0.apk

@@ -85,13 +85,11 @@ and `tests/apk/smoke.py python3-dotenv` still checks the upstream package.
   into its own venv with pip, so this package does not replace that pin; it makes pymodbus
   available to other QNX users.
 - Source is the GitHub release archive (it has `test/` and `examples/`; the PyPI sdist does not).
-- `options="!check"`: the suite needs `pytest-asyncio` and `pytest-timeout`. `pytest-timeout` is
-  in `extra` now; `pytest-asyncio` is still an open pull request (qnx-ports/aports#819, 10 Dec 2026). Instead, `scripts/qnx-pymodbus-suite.sh` runs the release's `test/`
-  directory against the installed package in a throwaway venv where pip adds only those two
-  tools (versions from the release's `pyproject.toml`). The simulator tests are left out
-  because they need `aiohttp`, which is not packaged for QNX either; the package still installs
-  the `pymodbus.simulator` entry point, which needs `aiohttp` at run time.
-- Result and the cause of every failure: see "pymodbus upstream suite" below.
+- `check()` runs the upstream suite from `test/`, as the review of #984 asked (ADR 0066). Two of the
+  plugins it needs are open pull requests: `pytest-asyncio` (qnx-ports/aports#819) and `pytest-aiohttp`
+  (qnx-ports/aports#995). Until they are merged, `scripts/qnx-aports.sh` builds the package without
+  `check()` and `scripts/qnx-pymodbus-suite.sh` runs `check()` with those two from pip.
+- The package installs the `pymodbus.simulator` entry point, which needs `aiohttp` at run time.
 
 ## Notes for the pull requests
 
@@ -102,14 +100,11 @@ and `tests/apk/smoke.py python3-dotenv` still checks the upstream package.
 
 ## pymodbus upstream suite
 
-From `results/qnx/apk-python3-pymodbus-suite.log` (pymodbus imported from
-`/usr/lib/python3.14/site-packages`, the installed package): 1710 passed, 5 skipped, 3 failed.
-Each failure, with what I found:
+From `results/qnx/apk-python3-pymodbus-suite.log`, the recipe's `check()` through `abuild` on the target:
+2043 passed, 5 skipped, 0 failed, with the simulator tests included.
 
-| Test | Cause |
-|---|---|
-| `test/client/test_client.py::TestClientBase::test_sync_block` | Lab environment. The test expects nothing to listen on 127.0.0.1:502; on my target the OpenPLC runtime's own Modbus TCP server listens there (checked with `netstat -an`). Not a package defect. |
-| `test/examples/test_examples.py::TestExamples::test_simulator3` | Starts the simulator, which needs `aiohttp` (`NameError: name 'web' is not defined`). Same reason the simulator test files are left out. |
-| `test/server/test_server_asyncio.py::TestAsyncioServer::test_async_udp_server_roundtrip` | Open. The test waits for a UDP reply with a short fixed timeout and got `TimeoutError` in the QEMU lab VM. The matching UDP exception test passes. Cause not established (QEMU scheduling or QNX behaviour); I did not skip or patch it. Next step: run it alone, repeated, and on hardware. |
+The target has Python 3.14.0, where asyncio gets -1 for `SC_IOV_MAX` and writes of several buffers fail. The
+fix is in `core/python3` 3.14.11 (qnx-ports/aports#993). The script sets the same limit for the run, and the
+log says so.
 
 The pyserial suite runs inside `check()`; its counts are in its log.

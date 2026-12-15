@@ -1,29 +1,28 @@
 # uname -a: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
 # upstream: v4.3.2 9fb5e1a29b574806f5aea3a4e78202c7a5d658ee
-# repo: 446b863d14eba131b8a3f5be746615c095179d3b
-# utc: 2026-12-12T00:41:53Z
-# upstream suite of pymodbus 3.16.3 against the python3-pymodbus package (not published)
-> sudo -n apk add -q --repository "/data/home/qnxuser/packages/extra" python3-pymodbus python3-pyserial
-> python3 -m venv --system-site-packages venv
-> "/data/home/qnxuser/openplc-aports/suite/venv/bin/pip" install -q --disable-pip-version-check 'pytest-asyncio>=1.4.0' 'pytest-timeout>=2.3.1'
-> "$S/venv/bin/pip" list --disable-pip-version-check 2>/dev/null | grep -E "^(pytest|pytest-asyncio|pytest-timeout) "
-pytest         9.2.0
-pytest-asyncio 1.5.0
-pytest-timeout 2.4.0
-> "$S/venv/bin/python3" -c "import pymodbus; print(pymodbus.__version__, pymodbus.__file__)"
-3.16.3 /usr/lib/python3.14/site-packages/pymodbus/__init__.py
-> pytest (simulator tests left out: aiohttp is not packaged for QNX)
-E   AssertionError: assert not True
-/data/home/qnxuser/openplc-aports/suite/pymodbus/test/client/test_client.py:810: AssertionError: assert not True
-E   NameError: name 'web' is not defined
-/usr/lib/python3.14/site-packages/pymodbus/server/simulator/http_server.py:178: NameError: name 'web' is not defined
-E   asyncio.exceptions.CancelledError
-E   TimeoutError
-/usr/lib/python3.14/asyncio/timeouts.py:114: TimeoutError
-FAILED test/client/test_client.py::TestClientBase::test_sync_block - Assertio...
-FAILED test/examples/test_examples.py::TestExamples::test_simulator3 - NameEr...
-FAILED test/server/test_server_asyncio.py::TestAsyncioServer::test_async_udp_server_roundtrip
-3 failed, 1710 passed, 5 skipped in 375.93s (0:06:15)
-pytest exit=1
-> sudo -n apk del -q python3-pymodbus python3-pyserial
+# repo: d7a7b6f42e2d246c80307636643cb1b4455aa11e
+# utc: 2026-12-15T04:28:11Z
+# check() of aports/extra/python3-pymodbus: upstream suite of pymodbus 3.16.3 (package not published)
+not in the QNX repository yet, from pip for this run: pytest-aiohttp pytest-asyncio
+> sudo -n apk add -q --virtual .check-pymodbus --repository "$HOME/packages/extra" python3-installer python3-gpep517 python3-setuptools python3-wheel python3-pytest python3-pytest-cov python3-pytest-timeout python3-pytest-xdist python3-pyserial
+> python3 -m venv --system-site-packages "$W/tools"
+> "$W/tools/bin/pip" install -q --disable-pip-version-check pytest-aiohttp pytest-asyncio
+Python 3.14.0: asyncio has SC_IOV_MAX = -1 (fixed in python3 3.14.11, qnx-ports/aports#993); set to 16 for this run
+> python3 -m pip list --disable-pip-version-check 2>/dev/null | grep -E "^(pytest|aiohttp|pyserial)"
+aiohttp          3.14.5
+pyserial         3.5
+pytest           8.4.2
+pytest-aiohttp   1.1.1
+pytest-asyncio   1.5.0
+pytest-cov       5.0.0
+pytest-timeout   2.4.0
+pytest-xdist     3.8.0
+> abuild -d -K unpack prepare build check
+rootdir: /data/home/qnxuser/openplc-pymodbus-check/aports/extra/python3-pymodbus/src/pymodbus-3.16.3
+created: 4/4 workers
+4 workers [2048 items]
+================= 2043 passed, 5 skipped ==================
+abuild check exit=0
+> sudo -n apk del -q .check-pymodbus
+package list of the target unchanged
 exit=0
