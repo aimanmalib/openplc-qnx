@@ -200,6 +200,17 @@ class CommittedDeck(unittest.TestCase):
         self.assertIn("not for controlling real machinery", text)
         self.assertIsNone(re.search(r"(?i)e-stop|emergency stop|production ready|unattended", text))
 
+    def test_last_slide_is_whats_next_and_its_steps_come_from_the_readme(self):
+        k = json.loads((ROOT / "deck" / "kandungan.json").read_text(encoding="utf-8"))
+        last = k["slaid"][-1]
+        self.assertEqual((last.get("jenis"), last["tajuk"]), ("seterusnya", "What's next"))
+        self.assertGreaterEqual(len(last["langkah"]), 3)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for step in last["langkah"]:
+            self.assertTrue(step["nama"] and step["buka"])
+            for ref in re.findall(r"[\w-]+/[\w-]+#\d+", step["buka"]):
+                self.assertIn(ref, readme)
+
     def test_slide_images_exist(self):
         k = json.loads((ROOT / "deck" / "kandungan.json").read_text(encoding="utf-8"))
         for s in k["slaid"]:

@@ -3,12 +3,18 @@
   "tajuk": "openplc-qnx",
   "bahasa": "en",
   "label": "openplc-qnx, QNX Global Hackathon 2026",
-  "sumber": ["README.md", "EVIDENCE.md", "results/status-port.md"],
-  "tema": ["deck/tema.css"],
+  "sumber": [
+    "README.md",
+    "EVIDENCE.md",
+    "results/status-port.md"
+  ],
+  "tema": [
+    "deck/tema.css"
+  ],
   "slaid": [
     {
       "id": "cover",
-      "jenis": "kulit",
+      "jenis": "biasa",
       "tajuk": "OpenPLC Runtime v4 on QNX 8.0",
       "lead": "An open-source PLC, built and running natively on QNX, with its inputs and outputs served as QNX files.",
       "kaki": [
@@ -18,7 +24,12 @@
         "Educational prototype, not for controlling real machinery."
       ],
       "gambar": "../docs/codelab/en/img/tank-on-qnx.png",
-      "kapsyen": "The tank demo page, served by the QNX target"
+      "kapsyen": "The tank demo page, served by the QNX target",
+      "permukaan": "cerah",
+      "poin": [
+        "A port of an existing open-source project: nine patches, scripts and tests.",
+        "Runs on the QSTI for QEMU, so a laptop is enough to try it."
+      ]
     },
     {
       "id": "what",
@@ -32,23 +43,25 @@
         "Upstream is pinned at tag v4.3.2; this repository holds patches and scripts only."
       ],
       "gambar": "../docs/img/editor-tank-build.png",
-      "kapsyen": "The tank program in OpenPLC Editor; its build is what the target compiles"
+      "kapsyen": "The tank program in OpenPLC Editor; its build is what the target compiles",
+      "permukaan": "cerah"
     },
     {
       "id": "patches",
       "jenis": "biasa",
-      "tajuk": "Nine patches, each from an error on the target",
+      "tajuk": "Nine patches from target errors",
       "kriteria": "Technological Implementation",
       "lead": "Each patch is guarded for QNX, so Linux builds are unchanged.",
       "poin": [
-        "Sockets come from libsocket, and runtime symbols are exported without -rdynamic.",
-        "The compile script reads total memory with pidin, not /proc/meminfo.",
-        "The transition worker asks for a priority that QNX accepts.",
-        "CPU affinity for PLC task threads uses ThreadCtl next to upstream's Linux branch.",
-        "After kill -9 of the web server, a stalled log socket no longer blocks the PLC."
+        "Sockets come from libsocket; symbols are exported without -rdynamic.",
+        "Total memory comes from pidin, not /proc/meminfo.",
+        "The transition worker asks for a priority QNX accepts.",
+        "CPU affinity for PLC task threads uses ThreadCtl.",
+        "A stalled log socket no longer blocks the PLC after kill -9 of the web server."
       ],
       "gambar": "../docs/gallery/06-architecture.png",
-      "kapsyen": "How the port fits together on the target"
+      "kapsyen": "How the port fits together on the target",
+      "permukaan": "cerah"
     },
     {
       "id": "devfs",
@@ -62,12 +75,13 @@
         "Bad paths, values and writes to outputs each get their own error code."
       ],
       "gambar": "../docs/gallery/03-dev-openplc.png",
-      "kapsyen": "Commands from the codelab, output from the fresh image run"
+      "kapsyen": "Commands from the codelab, output from the fresh image run",
+      "permukaan": "cerah"
     },
     {
       "id": "isolation",
       "jenis": "biasa",
-      "tajuk": "A crash in one service leaves the PLC running",
+      "tajuk": "A service crash leaves the PLC running",
       "kriteria": "Technological Implementation",
       "lead": "On QNX each driver and service is an ordinary process, and the port is built the same way.",
       "poin": [
@@ -76,7 +90,8 @@
         "I show the mechanisms, not their timing; this project publishes no timing figures."
       ],
       "gambar": "../docs/gallery/04-kill-rest.png",
-      "kapsyen": "Lines from the target log of the tank scenarios"
+      "kapsyen": "Lines from the target log of the tank scenarios",
+      "permukaan": "cerah"
     },
     {
       "id": "tests",
@@ -84,26 +99,39 @@
       "tajuk": "Checked with OpenPLC's own tests, on the target",
       "kriteria": "Technological Implementation",
       "angka": [
-        {"nilai": "21 of 21", "label": "end-to-end steps passed (T3)"},
-        {"nilai": "6 of 6", "label": "upstream C++ host test programs passed (T1)"},
-        {"nilai": "466 of 489", "label": "applicable upstream pytest tests passed (T2). Linux passes 468 of the same 489; the 2 that differ are explained in T2"}
+        {
+          "nilai": "21 of 21",
+          "label": "end-to-end steps passed (T3)"
+        },
+        {
+          "nilai": "6 of 6",
+          "label": "upstream C++ host test programs passed (T1)"
+        },
+        {
+          "nilai": "466 of 489",
+          "label": "applicable upstream pytest tests passed (T2). Linux passes 468 of the same 489; the 2 that differ are explained in T2"
+        }
       ],
-      "kaki": ["Sources: results/status-port.md, results/qnx/T1.md, results/qnx/T2.md, results/linux/T2.md"]
+      "kaki": [
+        "Sources: results/status-port.md, results/qnx/T1.md, results/qnx/T2.md, results/linux/T2.md"
+      ],
+      "permukaan": "cerah"
     },
     {
       "id": "design",
       "jenis": "biasa",
       "tajuk": "Made to be learned from",
       "kriteria": "Design",
-      "lead": "A student with no hardware can follow it from a fresh QSTI image to a running tank.",
+      "lead": "From a fresh QSTI image to a running tank, with no hardware.",
       "poin": [
-        "A codelab in English and in Bahasa Melayu, with \"what you should see\" after each step.",
-        "The English codelab's commands were run in order on a fresh image and ended with the tank running (T5).",
-        "One settings file; an idempotent installer with a dry run; a service that starts at boot.",
-        "A tank page in the ISA-101 manner: alarm list with acknowledgement, level trend, watchdog state. English and Malay, no outside assets."
+        "Codelab in English and Bahasa Melayu, with the output to expect.",
+        "The English codelab was run in order on a fresh image and ended with the tank running (T5).",
+        "An installer with a dry run; a service that starts at boot.",
+        "A tank page in the ISA-101 manner: alarm list, level trend, watchdog state."
       ],
       "gambar": "../docs/img/tank-1280.png",
-      "kapsyen": "The tank page served by the QNX target, watchdog armed"
+      "kapsyen": "The tank page served by the QNX target, watchdog armed",
+      "permukaan": "cerah"
     },
     {
       "id": "status",
@@ -116,45 +144,71 @@
         "Off by choice: OPC UA, S7comm and EtherCAT, outside this port's scope."
       ],
       "gambar": "../docs/gallery/05-status.png",
-      "kapsyen": "results/status-port.md, drawn as a card"
+      "kapsyen": "results/status-port.md, drawn as a card",
+      "permukaan": "cerah"
     },
     {
       "id": "impact",
       "jenis": "biasa",
       "tajuk": "Who it helps",
       "kriteria": "Potential Impact",
-      "lead": "Lecturers and students in QNX courses, and OpenPLC users who want their programs on QNX.",
+      "lead": "For lecturers and students in QNX courses, and OpenPLC users.",
       "poin": [
         "UKM is the first university in ASEAN to bring QNX Everywhere into its curriculum, as an elective. A course like that needs a PLC to practise on.",
-        "No lab hardware: QNX in QEMU on a laptop, and a codelab in English and in Bahasa Melayu.",
+        "No lab hardware: QNX in QEMU on a laptop, codelab in English and Malay.",
         "OpenPLC users: an Editor program uploads over the same REST API and is compiled on the QNX target, where slm restarts the runtime.",
-        "Open upstream pull requests: qnx-ports/aports#983 (pyserial, with a QNX list_ports patch), qnx-ports/aports#984 (pymodbus), qnx-ports/psutil#2 (process fixes for QNX 8.0) and qnx/qnx-agent-skills#6 (resource manager skill). Issue: qnx-ports/aports#985 (openssl -addext crash)."
+        "Open upstream: qnx-ports/aports#983, qnx-ports/aports#984, qnx-ports/psutil#2, qnx/qnx-agent-skills#6 and issue qnx-ports/aports#985."
       ],
-      "kaki": ["Source: BlackBerry and UKM press release, 11 June 2026: https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere"]
+      "kaki": [
+        "Source: BlackBerry and UKM press release, 11 June 2026: https://qnx.software/en/press-release/2026/blackberry-and-ukm-partnership-to-advance-industry-5-0-in-malaysia-with-qnx-everywhere"
+      ],
+      "permukaan": "cerah"
     },
     {
       "id": "qnx",
       "jenis": "biasa",
       "tajuk": "QNX-specific",
       "kriteria": "Innovation & AI Creativity",
-      "lead": "The port uses what QNX offers, not a Linux copy. Each mechanism lives in a file you can read.",
+      "lead": "The port uses what QNX offers, in files you can read.",
       "poin": [
         "Resource manager: PLC I/O as files under /dev/openplc, served on a fixed-priority channel (_NTO_CHF_FIXED_PRIORITY). plugins/qnx_resmgr/qnx_resmgr_dev.c",
         "slm starts the runtime at boot and restarts the REST server after a crash. port/qnx/install-qnx.sh",
         "Abilities: the runtime runs as an unprivileged user with four abilities; the on launcher stays as a root parent that only waits (six cases tested). scripts/qnx-nonroot.sh",
         "A QNX branch pins PLC task threads with ThreadCtl run masks, tested on its own. patches/0008"
-      ]
+      ],
+      "permukaan": "cerah"
     },
     {
-      "id": "limits",
-      "jenis": "biasa",
-      "tajuk": "Limitations",
-      "kriteria": "Honest scope",
-      "poin": [
-        "Tested only on the QSTI for QEMU, x86_64. No other board or architecture is claimed.",
-        "QEMU is an emulator. This project makes no timing claims about QNX.",
+      "id": "next",
+      "jenis": "seterusnya",
+      "tajuk": "What's next",
+      "kriteria": "Potential Impact",
+      "langkah": [
+        {
+          "nama": "Finish the open reviews",
+          "buka": "qnx-ports/aports#983 is approved. The changes asked for on qnx-ports/aports#984 are made."
+        },
+        {
+          "nama": "Delete patches",
+          "buka": "Each port patch names its OpenPLC issue or pull request. When a release includes a fix, I delete the matching patch here."
+        },
+        {
+          "nama": "Test a second target",
+          "buka": "Every result here comes from the QSTI for QEMU on x86_64. Until the same tests pass on a board, I claim no board."
+        }
+      ],
+      "permukaan": "cerah",
+      "had_tajuk": "Limitations",
+      "had": [
+        "Tested only on the QSTI for QEMU, x86_64. No timing claims about QNX.",
         "Public CI runs host checks only: QNX software cannot run there under its licence.",
         "Educational prototype, not for controlling real machinery."
+      ],
+      "jalan_tajuk": "Works today",
+      "jalan": [
+        "PLC core, REST API, program upload, Modbus TCP and the debug WebSocket run on the target.",
+        "PLC inputs and outputs are files under /dev/openplc.",
+        "slm starts the REST server again after a crash; the PLC core keeps scanning."
       ]
     }
   ]
