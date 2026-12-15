@@ -217,6 +217,16 @@ class YouTubeDescription(unittest.TestCase):
         # PRD M1: no QNX timing or performance numbers in public material.
         self.assertNotRegex(self.text, r"\d\s*(?:ms|µs|us|ns|Hz|%)\b")
 
+    def test_patch_count_matches_the_video_captions(self):
+        # The description summarises the video, so it names the same number of patches the narration says.
+        pattern = r"\b([a-z]+)\s+(?:(?:small|port)\s+)?patches\b"
+        captions = (REPO / "docs" / "hantar" / "sari-kata.srt").read_text().lower()
+        spoken = re.findall(pattern, captions)
+        written = re.findall(pattern, self.text.lower())
+        self.assertTrue(spoken, "the captions name no patch count")
+        self.assertTrue(written, "the description names no patch count")
+        self.assertEqual(set(written), set(spoken))
+
 class Sheet(unittest.TestCase):
     def test_fields_split_and_description_is_between_markers(self):
         title, items = hh.fields(SAMPLE)
