@@ -8,7 +8,8 @@
 # Steps per package, as the login user with abuild on the target (the validation gate of the
 # qnx-apk-packaging skill): is the name free in the configured apk repositories; abuild fetch +
 # verify (sha512sums); clean unpack + prepare (patches apply); clean abuild -r -c -K (build,
-# upstream tests unless the APKBUILD sets !check, package, sign the local index); shared objects
+# upstream tests unless the APKBUILD sets !check or a checkdepends is not packaged yet, package,
+# sign the local index); shared objects
 # and the depend lines recorded in each built .apk; install the built packages from the local
 # repository, run tests/apk/smoke.py <pkgname>, remove them again (the target keeps no package
 # it did not have before). Needs an abuild signing key on the target whose public half is in
@@ -41,6 +42,9 @@ remote_part() {
   cat <<'R'
 c() { echo "> $*"; sh -c "$*" 2>&1; r=$?; [ "$r" = 0 ] || echo "(exit $r)"; return $r; }
 cd "$WORK/aports/extra/$PKG" || exit 1
+# checkdepends that are still open pull requests upstream: build without check(), and say so.
+missing=; for d in $(. ./APKBUILD; echo $checkdepends); do apk search -e "$d" | grep -q . || missing="$missing $d"; done
+[ -z "$missing" ] || { echo "check() left out, not in the configured apk repositories:$missing"; echo 'options="$options !check"' >> APKBUILD; }
 eval "$(. ./APKBUILD; echo "ver='$pkgver-r$pkgrel'; opts='$options'; subs='$subpackages'")"
 names=$PKG; for s in $subs; do names="$names ${s%%:*}"; done
 echo "packages: $names ($ver)"
@@ -48,7 +52,7 @@ c "apk search -e $PKG | grep . || echo 'not in the configured apk repositories'"
 c 'abuild -m fetch >/dev/null 2>&1 && abuild -m verify 2>&1'
 c 'abuild -m clean >/dev/null 2>&1 && abuild -m -K unpack prepare 2>&1 | grep -E "\.patch|ERROR|FAILED|\.rej" ; find src -name "*.rej" | grep . && exit 1; echo "unpack + prepare ok"'
 abuild -m clean >/dev/null 2>&1
-case " $opts " in *" !check "*) echo "options: !check — reason in the APKBUILD:"; grep -A3 '^# The upstream suite' APKBUILD ;; esac
+case " $opts " in *" !check "*) [ -n "$missing" ] || echo "options: !check — reason in the APKBUILD:"; grep -A3 '^# The upstream suite' APKBUILD ;; esac
 # abuild -r installs depends and makedepends, and may upgrade a package the target has.
 before=$(apk info -v 2>/dev/null | sort); cp /etc/apk/world "$WORK/world.before"
 echo "> abuild -r -c -K"
