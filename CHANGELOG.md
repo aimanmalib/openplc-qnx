@@ -5,6 +5,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
+The version the judges see for the QNX Global Hackathon 2026. Upstream: OpenPLC Runtime `v4.3.2`.
+
 ### Added
 
 - Landing page hero (ADR 0063): the headline is the hog result, numbers read from `results/qnx/beban-trace.md`, and the first screen plays the hog recording from the QNX target with a Pause button. The replay page `docs/demo/` has an icon and a share card.
@@ -47,6 +51,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Slides: the last slide is "What's next", three steps from the README Upstream and Limitations sections; the deck
+  stays at 11 slides (`docs/deck.pdf`, ADR 0067).
+- Video: every link points at the published demo `Y_NB6oy-rJg` (135 s); `video/TERBIT.json` holds the same
+  sha256 as `video/JANA.json`.
+- Submission text: "About the project" in `docs/hantar/HANTAR.md` is the round 8 text, with "What's next" in place
+  of "Challenges I ran into".
+- Upstream table in the README: aports#983 approved, aports#984 updated on 15 December with the reviewer's two
+  changes and in review.
 - The `python3-pymodbus` aport runs the upstream suite in `check()`, from `test/`, as the review of
   qnx-ports/aports#984 asked (ADR 0066): 2043 passed, 5 skipped, 0 failed on the target.
 - The `/dev/openplc` service thread runs at a fixed priority 20 (was 10), above ordinary processes such as the
