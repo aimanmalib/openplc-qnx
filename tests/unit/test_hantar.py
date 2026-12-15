@@ -66,8 +66,9 @@ class FormText(unittest.TestCase):
 
     def test_description_has_the_devpost_and_required_sections(self):
         headings = re.findall(r"^## (.+)$", self.desc, re.M)
-        # ADR 0055: "What I learned" and "What's next" made room for the CPU hog run (the 900-word limit).
-        for h in ("Who it is for", "What it does", "How I built it", "Evidence of QNX use", "Challenges I ran into",
+        # ADR 0055: "What I learned" made room for the CPU hog run (the 900-word limit).
+        # Juri round 8: "What's next" replaces "Challenges I ran into".
+        for h in ("Who it is for", "What it does", "How I built it", "Evidence of QNX use", "What's next",
                   "Tested on the target", "Upstream", "Limitations"):
             self.assertIn(h, headings)
         # ADR 0026: the text follows the event rules, which ask for no section on tools.
@@ -83,7 +84,9 @@ class FormText(unittest.TestCase):
         before = self.desc.split("**Innovation & AI Creativity.**", 1)[0]
         self.assertIsNone(re.search(r"\bAI\b", before))
         self.assertIn("advisor", innovation)
-        self.assertIn("outside", innovation)
+        # Juri round 8: the advisor stays out of the control loop, said as "outside" or as "the PLC never waits for it".
+        self.assertRegex(innovation, r"outside the control loop|the PLC never waits for it")
+        self.assertIn("its own user", innovation)
         self.assertIn("cannot write an output", innovation)
 
     def test_hog_run_numbers_come_from_the_load_log(self):
@@ -109,8 +112,12 @@ class FormText(unittest.TestCase):
         self.assertIn(f"PASS {hogs} hog(s) running at priority {prio}", log)
         rest, dev = re.search(r"REST server \((\d+)\) and below the PLC's `/dev/openplc` thread \((\d+)\)", bullet).groups()
         self.assertIn(f"above the REST server ({rest}), below the /dev/openplc service ({dev})", log)
-        runs = re.search(r"put on a CPU (\d+) times", bullet).group(1)
-        self.assertIn(f"scan task TASK0 was put on a CPU {runs} times under load", log)
+        # Juri round 8: the form text gives the late-scan count; the README keeps the run count too.
+        runs = re.search(r"put on a CPU (\d+) times", bullet)
+        if runs:
+            self.assertIn(f"scan task TASK0 was put on a CPU {runs.group(1)} times under load", log)
+        late, scans = re.search(r"(\d+) of (\d+) scans finished late", bullet).groups()
+        self.assertIn(f"under the hog: late scans: {late} of {scans} (the runtime's own scan counter", log)
         lo, hi, a, b = re.search(r"between (\d+) and (\d+), inside its (\d+) to (\d+) limits", bullet).groups()
         self.assertIn(f"PASS under the hog: level stayed in {a}..{b} ({lo}..{hi})", log)
 
@@ -240,7 +247,7 @@ class Sheet(unittest.TestCase):
         self.assertIn("Title &lt;x&gt;", page)
         self.assertIn("Short &amp; sweet.", page)
         self.assertEqual(page.count("data-copy="), 3)
-        self.assertIn("5 words", page)
+        self.assertIn("4 words", page)  # the gate drops markup: "##" is not a word
         self.assertIn("14 characters", page)
 
     def test_missing_or_reversed_markers_fail(self):

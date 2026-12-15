@@ -349,13 +349,13 @@ What I sent upstream from this work, and where each one stands (state from `gh p
 
 | Upstream | What it adds | From here | State |
 |---|---|---|---|
-| [openplc-runtime #298–#306](https://github.com/Autonomy-Logic/openplc-runtime/issues?q=is%3Aissue+author%3Aaimanmalib) (issues) | one issue per port patch: 0001, 0003–0006, 0008–0011, each with its diff | [`patches/`](patches) | open |
+| [openplc-runtime #298–#306](https://github.com/Autonomy-Logic/openplc-runtime/issues?q=is%3Aissue+author%3Aaimanmalib) (issues) | one issue per port patch: 0001, 0003–0006, 0008–0011, each with its diff | [`patches/`](patches) | open. On 14 December an OpenPLC contributor replied on all nine: "it's now in our pipeline." |
 | comments on [openplc-runtime#288](https://github.com/Autonomy-Logic/openplc-runtime/pull/288#issuecomment-7645385093) and [#293](https://github.com/Autonomy-Logic/openplc-runtime/pull/293#issuecomment-7645385687) | patches 0007 and 0002 confirmed on a second QNX 8.0 target | [`patches/`](patches) | posted |
-| [qnx-ports/aports#983](https://github.com/qnx-ports/aports/pull/983) | `extra/python3-pyserial`, with a QNX `list_ports` patch | [`aports/extra/python3-pyserial`](aports/extra/python3-pyserial) | open, approved in review |
-| [qnx-ports/aports#984](https://github.com/qnx-ports/aports/pull/984) | `extra/python3-pymodbus` 3.16.3 | [`aports/extra/python3-pymodbus`](aports/extra/python3-pymodbus) | open, review changes made; [suite on QNX](results/qnx/apk-python3-pymodbus-suite.log): 2043 passed, 0 failed |
-| [qnx-ports/psutil#2](https://github.com/qnx-ports/psutil/pull/2) | fixes `ppid`, `cpu_times`, `create_time` and `process_iter` on QNX 8.0 | [`docs/upstream/psutil/`](docs/upstream/psutil) | open |
-| [qnx/qnx-agent-skills#6](https://github.com/qnx/qnx-agent-skills/pull/6) | skill `qnx-resmgr-file-per-point`: a resource manager with one file per I/O point | [`docs/upstream/qnx-agent-skills-lesson.md`](docs/upstream/qnx-agent-skills-lesson.md) | open |
-| [qnx-ports/aports#985](https://github.com/qnx-ports/aports/issues/985) (issue) | `openssl req -addext` crashes with a segmentation fault; the config-file form works | [`results/qnx/openssl-addext.log`](results/qnx/openssl-addext.log) | open |
+| [qnx-ports/aports#983](https://github.com/qnx-ports/aports/pull/983) | `extra/python3-pyserial`, with a QNX `list_ports` patch | [`aports/extra/python3-pyserial`](aports/extra/python3-pyserial) | approved on 14 December by a qnx-ports reviewer who tested it on a Raspberry Pi 5; not merged yet |
+| [qnx-ports/aports#984](https://github.com/qnx-ports/aports/pull/984) | `extra/python3-pymodbus` 3.16.3 | [`aports/extra/python3-pymodbus`](aports/extra/python3-pymodbus) | updated on 15 December with the reviewer's two changes; in review; [suite on QNX](results/qnx/apk-python3-pymodbus-suite.log): 2043 passed, 0 failed |
+| [qnx-ports/psutil#2](https://github.com/qnx-ports/psutil/pull/2) | fixes `ppid`, `cpu_times`, `create_time` and `process_iter` on QNX 8.0 | [`docs/upstream/psutil/`](docs/upstream/psutil) | open, no reply yet |
+| [qnx/qnx-agent-skills#6](https://github.com/qnx/qnx-agent-skills/pull/6) | skill `qnx-resmgr-file-per-point`: a resource manager with one file per I/O point | [`docs/upstream/qnx-agent-skills-lesson.md`](docs/upstream/qnx-agent-skills-lesson.md) | open, no reply yet |
+| [qnx-ports/aports#985](https://github.com/qnx-ports/aports/issues/985) (issue) | `openssl req -addext` crashes with a segmentation fault; the config-file form works | [`results/qnx/openssl-addext.log`](results/qnx/openssl-addext.log) | open, no reply yet |
 
 `python3-dotenv` needed no pull request: [qnx-ports/aports#947](https://github.com/qnx-ports/aports/pull/947)
 landed first.

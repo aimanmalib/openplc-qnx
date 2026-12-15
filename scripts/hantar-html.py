@@ -23,6 +23,7 @@ START, END = "<!-- huraian mula -->", "<!-- huraian akhir -->"
 DESCRIPTION = "About the project"
 NOTE_FIELDS = ("How to use this file", "Questions on the form that only I answer")
 WORD = re.compile(r"\S+")
+MARKUP = re.compile(r"[#*`]")
 
 CSS = """
 :root { --ink: #12261f; --paper: #f7f4ec; --line: #d8d2c2; --accent: #e8a23a; }
@@ -96,7 +97,8 @@ def fields(text):
 
 
 def words(text):
-    return len(WORD.findall(text))
+    # Same count as the submission gate: markup characters # * ` are dropped before splitting.
+    return len(WORD.findall(MARKUP.sub("", text)))
 
 
 def render(text):
