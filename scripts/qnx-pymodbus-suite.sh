@@ -9,7 +9,9 @@
 # python3-pytest-aiohttp (#995, with aiohttp). This script fills that gap outside the package: pip
 # puts those two in a throwaway venv, and abuild sees them through PYTHONPATH. pytest itself and the
 # other plugins come from the QNX repository, pyserial from scripts/qnx-aports.sh. abuild -d skips
-# only the dependency check; unpack, build and check() are the aport's own. Afterwards the packages
+# only the dependency check; unpack, build and check() are the aport's own. python3 before 3.14.11
+# on QNX breaks asyncio writes of several buffers (os.sysconf("SC_IOV_MAX") is -1; fixed in
+# qnx-ports/aports#993); on such a target the venv sets the limit the fix uses. Afterwards the packages
 # this script added are removed and the directory is deleted. The suite expects 127.0.0.1:502 to be
 # free, so stop the OpenPLC runtime first.
 set -euo pipefail
@@ -48,6 +50,10 @@ if [ "$rc" = 0 ] && [ -n "$pip" ]; then
   export AIOHTTP_NO_EXTENSIONS MULTIDICT_NO_EXTENSIONS YARL_NO_EXTENSIONS FROZENLIST_NO_EXTENSIONS PROPCACHE_NO_EXTENSIONS
   c 'python3 -m venv --system-site-packages "$W/tools"' && c "\"\$W/tools/bin/pip\" install -q --disable-pip-version-check$pip"; rc=$?
   PYTHONPATH=$(echo "$W"/tools/lib/python3*/site-packages); export PYTHONPATH
+  if python3 -c 'import sys, asyncio.selector_events as s; sys.exit(s.SC_IOV_MAX != -1)'; then
+    echo "$(python3 -V): asyncio has SC_IOV_MAX = -1 (fixed in python3 3.14.11, qnx-ports/aports#993); set to 16 for this run"
+    echo 'import asyncio.selector_events as s; s.SC_IOV_MAX = 16' > "$PYTHONPATH/sitecustomize.py"
+  fi
 fi
 if [ "$rc" = 0 ]; then
   c 'python3 -m pip list --disable-pip-version-check 2>/dev/null | grep -E "^(pytest|aiohttp|pyserial)"'
