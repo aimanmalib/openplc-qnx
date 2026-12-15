@@ -135,3 +135,4 @@ One line per work slice, newest last. Dates are UTC.
 - 2026-12-15 Judges round 8, P6: version 1.1.0 in `CHANGELOG.md` (last slide "What's next", published video `Y_NB6oy-rJg`, round 8 form text, Upstream table), tagged `v1.1.0` with a GitHub Release that carries `docs/deck.pdf`.
 - 2026-12-15 Side entry qnx-parity: its About text now says that the video was recorded with three suites and 771 tests, while the repository has six suites and 1465 tests (qnx-parity `0b1bbf2`).
 - 2026-12-15 Side entry twinslot-qnx: the architecture figure now marks the install and trial-boot layer as run on QNX 8.0 and names the seeded attacker; gallery card 2 and the slides are rendered again from it (twinslot `c900075`).
+- 2026-12-15 Side entry twinslot-qnx: the README now says that the dashboard replays the host runs, and names the three files that report the QNX 8.0 runs (twinslot `94bb035`).
