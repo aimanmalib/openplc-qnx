@@ -1,12 +1,12 @@
 # qnx/codelabs branch openplc-qnx-codelabs: the English codelabs in that repository's layout (host side, no QNX target involved)
-date: 2026-12-12T14:32:33Z
-openplc-qnx: 0b61735
+date: 2026-12-15T05:06:06Z
+openplc-qnx: 0d176bc
 qnx/codelabs: eaddbfb (2026-11-23)
 claat: 2.2.5-2023-06-15T18:32:06Z-872cbcf, sha256 b7415471bd823562…
 node: v22.23.1
 pages: run-openplc-on-qnx qnx-safe-state-resmgr
 
-$ python3 scripts/codelab-upstream.py --out <qnx/codelabs> --published 2026-12-16
+$ python3 scripts/codelab-upstream.py --out <qnx/codelabs> --published 2026-12-15
 markdown/run-openplc-on-qnx/run-openplc-on-qnx.md
 markdown/run-openplc-on-qnx/tank-on-qnx.png
 markdown/qnx-safe-state-resmgr/qnx-safe-state-resmgr.md
@@ -33,7 +33,7 @@ $ git status --short   # files the branch carries: markdown/<id>/ only
 ?? markdown/run-openplc-on-qnx/run-openplc-on-qnx.md
 ?? markdown/run-openplc-on-qnx/tank-on-qnx.png
 
-commit 144bac2 run-openplc-on-qnx (2 files)
-commit 5e91f40 qnx-safe-state-resmgr (1 files)
+commit 6e81b9c run-openplc-on-qnx (2 files)
+commit 919b158 qnx-safe-state-resmgr (1 files)
 branch openplc-qnx-codelabs = eaddbfb + 2 commits; not pushed
 RESULT: PASS
