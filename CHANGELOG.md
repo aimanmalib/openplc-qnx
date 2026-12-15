@@ -5,9 +5,19 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15
+
+The version to judge for the QNX Global Hackathon 2026. Upstream: OpenPLC Runtime `v4.3.2`. The code, the results,
+the README and the slides are the same as in 1.1.0.
+
+### Changed
+
+- `docs/BUILD-LOG.md` records the last text and figure fixes in the side entries qnx-parity and twinslot-qnx.
+- The GitHub Release carries the demo video and a `SHA256SUMS` file next to the slides.
+
 ## [1.1.0] - 2026-12-15
 
-The version the judges see for the QNX Global Hackathon 2026. Upstream: OpenPLC Runtime `v4.3.2`.
+First version prepared for the judges of the QNX Global Hackathon 2026. Upstream: OpenPLC Runtime `v4.3.2`.
 
 ### Added
 

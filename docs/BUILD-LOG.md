@@ -137,3 +137,4 @@ One line per work slice, newest last. Dates are UTC.
 - 2026-12-15 Side entry twinslot-qnx: the architecture figure now marks the install and trial-boot layer as run on QNX 8.0 and names the seeded attacker; gallery card 2 and the slides are rendered again from it (twinslot `c900075`).
 - 2026-12-15 Side entry twinslot-qnx: the README now says that the dashboard replays the host runs, and names the three files that report the QNX 8.0 runs (twinslot `94bb035`).
 - 2026-12-15 Side entry qnx-parity: the tutorial now defines the `qnx-parity` command (an alias for `python3 -m qnxparity`) before the first step that uses it, so its commands run from a plain checkout without `pip install` (qnx-parity `8792fac`).
+- 2026-12-15 Judges round 2, P11: version 1.1.1 in `CHANGELOG.md`, tagged `v1.1.1` on the last commit, because four build log entries came after `v1.1.0`. The GitHub Release carries `docs/deck.pdf`, the demo video and `SHA256SUMS`.
