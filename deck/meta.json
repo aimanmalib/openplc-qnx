@@ -1,9 +1,9 @@
 [
  {
-  "text": "OPENPLC-QNX, QNX GLOBAL HACKATHON 2026\nOPENPLC RUNTIME V4 ON QNX 8.0\n\nAn open-source PLC, built and running natively on QNX, with its inputs and outputs served as QNX files.\n\nA port of an existing open-source project: nine patches, scripts and tests.\nRuns on the QSTI for QEMU, so a laptop is enough to try it.\nThe tank demo page, served by the QNX target\n\nCategory: Open-Source Contribution & Ports. Built in Malaysia by Aiman Malib.\n\nVideo (135 s): https://youtu.be/u3mHDdgZCHU\n\nUpstream, referenced by URL: https://github.com/Autonomy-Logic/openplc-runtime\n\nEducational prototype, not for controlling real machinery.",
+  "text": "OPENPLC-QNX, QNX GLOBAL HACKATHON 2026\nOPENPLC RUNTIME V4 ON QNX 8.0\n\nAn open-source PLC, built and running natively on QNX, with its inputs and outputs served as QNX files.\n\nA port of an existing open-source project: nine patches, scripts and tests.\nRuns on the QSTI for QEMU, so a laptop is enough to try it.\nThe tank demo page, served by the QNX target\n\nCategory: Open-Source Contribution & Ports. Built in Malaysia by Aiman Malib.\n\nVideo (135 s): https://youtu.be/Y_NB6oy-rJg\n\nUpstream, referenced by URL: https://github.com/Autonomy-Logic/openplc-runtime\n\nEducational prototype, not for controlling real machinery.",
   "links": [
    {
-    "href": "https://youtu.be/u3mHDdgZCHU",
+    "href": "https://youtu.be/Y_NB6oy-rJg",
     "x": 370.046875,
     "y": 821.828125,
     "w": 436.875,

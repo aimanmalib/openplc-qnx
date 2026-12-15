@@ -130,8 +130,7 @@ input (simulated) from `%IX0.3`, and drives the pump on `%QX0.0` and a high leve
 There are two ways to load it.
 
 **With OpenPLC Editor (optional).** Open the project in `demo/tank/editor/`, choose the remote
-runtime at `https://<guest>:8443` and press upload. `docs/hantar/RAKAM-EDITOR.md` lists the
-clicks. The runtime turns on only the plugins whose settings file is inside the uploaded bundle,
+runtime at `https://<guest>:8443` and press upload. The runtime turns on only the plugins whose settings file is inside the uploaded bundle,
 and Editor's bundle has no `conf/qnx_resmgr.json`, so `/dev/openplc` stays off after an Editor
 upload. Use the curl path below for the steps that use `/dev/openplc`.
 

@@ -1,6 +1,6 @@
 {
- "_nota": "The video the README, form text and slides link to (uploaded). video/JANA.json is the latest render; they differ until the new render is uploaded (slice P9b), then this file takes its id, length and sha256.",
- "youtube": "u3mHDdgZCHU",
+ "_nota": "The video the README, form text and slides link to (uploaded, Public). Its id, length and sha256 match video/JANA.json.",
+ "youtube": "Y_NB6oy-rJg",
  "tempoh_video": 135.0,
- "sha256_mp4": "83da114157dce6bdb9790e88a85cdee1ff1deccf005f2047a6e2be74fc54f2ea"
+ "sha256_mp4": "ab1ca64dc8e6cf51d5430115cbca349c2d26ff7e3d49efee73ff3a5c26535f7d"
 }

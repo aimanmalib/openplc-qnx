@@ -133,8 +133,7 @@ apabila paras melebihi 950.
 Ada dua cara untuk memuatkannya.
 
 **Dengan OpenPLC Editor (pilihan).** Buka projek dalam `demo/tank/editor/`, pilih runtime jauh di
-`https://<guest>:8443` dan tekan muat naik (*upload*). `docs/hantar/RAKAM-EDITOR.md` menyenaraikan
-setiap klik. Runtime hanya menghidupkan *plugin* yang fail tetapannya ada di dalam berkas
+`https://<guest>:8443` dan tekan muat naik (*upload*). Runtime hanya menghidupkan *plugin* yang fail tetapannya ada di dalam berkas
 (*bundle*) yang dimuat naik. Berkas Editor tidak mengandungi `conf/qnx_resmgr.json`, jadi
 `/dev/openplc` kekal mati selepas muat naik dari Editor. Untuk langkah yang memakai `/dev/openplc`,
 guna laluan curl di bawah.
